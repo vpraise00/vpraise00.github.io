@@ -10836,5 +10836,485 @@
         "2502.19645"
       ]
     }
+  },
+  "2307.15818": {
+    "summary_ko": "웹 시각·언어 학습을 직접 로봇 행동 토큰에 연결한 초기 VLA. RT-1 대비 미지 조건 평균 32→62%의 근거와 물리적 기술 전이의 한계를 분석한다.",
+    "reading_minutes": 24,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-11-29",
+    "editorial_published_at": "2026-11-29",
+    "source_scope_ko": "§3–5, Appendix B–H (특히 E/F/G/H), Table 6–8, Figure 1·3. 원문 HTML v1과 실제 이미지 확인. 독립 재현 아님. https://arxiv.org/html/2307.15818v1",
+    "review": {
+      "one_line": "웹 시각·언어 학습을 직접 로봇 행동 토큰에 연결한 초기 VLA. RT-1 대비 미지 조건 평균 32→62%의 근거와 물리적 기술 전이의 한계를 분석한다.",
+      "problem": "로봇이 사과를 잡을 줄 아는 것과 ‘사과와 같은 색의 컵 옆에 놓아라’를 이해하는 것은 별개 능력이다. 기존의 고수준 VLM 계획자는 텍스트로 하위 기술을 호출해도 실제 제어기의 학습 자체를 개선하지 못한다. 반대로 로봇 전용 모방학습은 시연에 포함되지 않은 상징이나 명령 해석에 취약하다. RT-2는 웹 데이터에서 얻은 의미 지식과 로봇의 운동 능력을 하나의 다음 토큰 예측 목표로 묶을 수 있는지를 묻는다.",
+      "idea": "직관적 예로, 로봇 시연에는 캔을 이동하는 동작이 충분하지만 숫자 3이 적힌 카드 옆에 캔을 놓는 시연은 없다고 하자. 웹 학습에서 얻은 숫자 인식과 시연의 이동 행동을 함께 사용하는 것이 목표다. 새 팔 동작을 인터넷에서 그대로 복사하는 것은 아니다. 핵심은 별도 행동 head를 추가하기보다 이미 학습된 VLM의 출력 어휘를 행동으로 재해석하고 웹 과제도 유지하는 것이다.",
+      "method": "01. 행동 공간 정하기: 말단 위치 변화 3축, 회전 변화 3축, 그리퍼 개방 정도와 종료 명령으로 8개 항목을 구성한다. 연속 항목은 범위 내 균일 256-bin으로 양자화한다. RT-1의 이동 베이스까지 포함하는 11차원과 다르다.\n\n02. 어휘 연결: PaLI-X의 정수 토큰은 그대로 사용하고 PaLM-E는 저빈도 256개 토큰을 행동 어휘로 재할당한다. 같은 정수라도 축마다 물리 단위와 범위가 다르므로 디코더가 필요하다.\n\n03. VQA 형태의 시연: 카메라 관측과 언어 지시를 질문 형태로 만들고 각 제어 시점의 정답을 행동 토큰 시퀀스로 변환한다. 로봇 행동에 대한 다음 토큰 손실은 이산 행동 모방학습에 해당한다.\n\n04. 공동 미세조정: PaLI-X 5B/55B 및 PaLM-E 12B의 웹 VQA·캡션 데이터를 로봇 데이터와 혼합한다. 부록 B에 따라 로봇 샘플 비중은 각각 약 50%, 66%이다. 입력의 종류가 다른 두 학습 목표가 같은 파라미터를 갱신한다.\n\n05. 제약된 디코딩: 로봇 지시일 때 유효 행동 어휘만 샘플링하고 일반 시각언어 질문에는 자연어 어휘 전체를 허용한다. 숫자로 디코딩한 뒤 물리 행동으로 환산한다. 문법적 유효성은 충돌 없음과 동의어가 아니다.\n\n06. 폐루프 실행: 멀티 TPU 서버에서 네트워크를 통해 추론하고 매 관측마다 다음 행동을 갱신한다. §3.3은 55B 1–3 Hz, 5B 약 5 Hz를 보고한다. 긴 action chunk를 병렬 생성하는 현대 방식과 구별한다.",
+      "findings": "Table 6: Seen: RT-1 92 / PaLI-X 91 / PaLM-E 93% (200개 이상 지시 평가; 이전 RT-1 논문의 97%와 별도 평가다.)\nTable 6: Unseen 평균: 32 / 62 / 62% (RT-1 / RT-2-PaLI-X-55B / RT-2-PaLM-E-12B. R3M 12, VC-1 10, MOO 35%.)\nTable 6: 미지 물체 easy/hard: RT-1 31/43 → PaLM-E 84/76% (같은 로봇 데이터; PaLM-E 사전학습에 유사 로봇 VQA 이미지가 포함될 수 있다는 표 각주 주의.)\nTable 6: 미지 배경 easy/hard: RT-1 71/9 → PaLI-X 96/48% (hard 조건에는 미지 물체도 등장할 수 있다.)\nTable 6: 미지 환경 hard: RT-1 14 / PaLI-X 35 / PaLM-E 33% (의미 학습만으로 실제 환경 변화가 해결되지 않는다.)\nTable 7: 새로운 의미 지시: RT-1 17 / PaLI-X 60 / PaLM-E 40% (상징·추론·사람 인식의 저자 집계; 동일 장면 A/B 평가, 지시당 5회.)\nTable 7: 상징/추론: PaLI-X 82/46%, RT-1 16/16% (범주 평균이며 일반 추론 능력의 포괄적 측정은 아니다.)\nTable 8: 5B ablation: scratch 9 / FT 42 / co-FT 44% (미지 6조건 집계. co-FT의 배경 hard는 50→29로 하락.)\nTable 8: 55B ablation: FT 52 / co-FT 63% (Table 6의 평균 62와 표기 차이 존재; 각각 원표의 수치를 유지한다.)",
+      "limitations": "약 6,000회는 연구 전체의 여러 모델 및 조건을 포함하는 평가 수다. 부록 F에 따르면 일반화 지시당 1–5회, 의미 지시당 5회로 개별 지시의 불확실성은 크다. 웹에서 본 새로운 의미와 물리 기술의 획득은 구분해야 한다. 원문 Appendix G는 손잡이만 집기, 새 동작, 수건 접기와 긴 추론에 실패한다고 기록한다. 학습비와 모델 접근성, 서버 지연도 제약이다. Table 6과 8의 평균 표기가 62와 63으로 다르므로 임의 통합하지 않는다.",
+      "questions": [
+        "같은 VLM에서 웹 공동 미세조정이 새로운 의미 지시의 성공률을 개선하되 물리 동역학 실패율은 크게 바꾸지 않을 것이라는 가설을 검증한다.",
+        "공개 VLM과 공개 RT 계열 데이터를 사용해 동일 robot 샘플 수·학습 step을 고정하고 3개 seed로 robot-only, co-FT를 학습한다. 의미 novelty와 형상/마찰 novelty를 독립적으로 구성한다.",
+        "scratch, robot-only FT, co-FT, frozen encoder+action head; 웹 비중 0/25/50/66%, 동일 용량 내 비교; 출력 제약 on/off는 시뮬레이터에서 먼저 검증.",
+        "지시별 성공률 및 95% CI, 물체 선택 정확도, 선택 후 파지 성공률, 유효 행동률, p50/p95 end-to-end 지연과 GPU 비용.",
+        "공개 재구현은 원본 PaLI-X의 수치 재현과 구별한다. 평가 물체·지시의 사전학습 중복을 기록하고 실제 로봇은 안전 제한 내에서만 실행한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "로봇이 사과를 잡을 줄 아는 것과 ‘사과와 같은 색의 컵 옆에 놓아라’를 이해하는 것은 별개 능력이다. 기존의 고수준 VLM 계획자는 텍스트로 하위 기술을 호출해도 실제 제어기의 학습 자체를 개선하지 못한다. 반대로 로봇 전용 모방학습은 시연에 포함되지 않은 상징이나 명령 해석에 취약하다. RT-2는 웹 데이터에서 얻은 의미 지식과 로봇의 운동 능력을 하나의 다음 토큰 예측 목표로 묶을 수 있는지를 묻는다. 직관적 예로, 로봇 시연에는 캔을 이동하는 동작이 충분하지만 숫자 3이 적힌 카드 옆에 캔을 놓는 시연은 없다고 하자. 웹 학습에서 얻은 숫자 인식과 시연의 이동 행동을 함께 사용하는 것이 목표다. 새 팔 동작을 인터넷에서 그대로 복사하는 것은 아니다. 핵심은 별도 행동 head를 추가하기보다 이미 학습된 VLM의 출력 어휘를 행동으로 재해석하고 웹 과제도 유지하는 것이다.",
+      "pipeline": [
+        {
+          "title": "행동 공간 정하기",
+          "detail": "말단 위치 변화 3축, 회전 변화 3축, 그리퍼 개방 정도와 종료 명령으로 8개 항목을 구성한다. 연속 항목은 범위 내 균일 256-bin으로 양자화한다. RT-1의 이동 베이스까지 포함하는 11차원과 다르다.",
+          "io": "continuous action → 8 integer fields"
+        },
+        {
+          "title": "어휘 연결",
+          "detail": "PaLI-X의 정수 토큰은 그대로 사용하고 PaLM-E는 저빈도 256개 토큰을 행동 어휘로 재할당한다. 같은 정수라도 축마다 물리 단위와 범위가 다르므로 디코더가 필요하다.",
+          "io": "bins → text tokens"
+        },
+        {
+          "title": "VQA 형태의 시연",
+          "detail": "카메라 관측과 언어 지시를 질문 형태로 만들고 각 제어 시점의 정답을 행동 토큰 시퀀스로 변환한다. 로봇 행동에 대한 다음 토큰 손실은 이산 행동 모방학습에 해당한다.",
+          "io": "image + instruction → action sequence"
+        },
+        {
+          "title": "공동 미세조정",
+          "detail": "PaLI-X 5B/55B 및 PaLM-E 12B의 웹 VQA·캡션 데이터를 로봇 데이터와 혼합한다. 부록 B에 따라 로봇 샘플 비중은 각각 약 50%, 66%이다. 입력의 종류가 다른 두 학습 목표가 같은 파라미터를 갱신한다.",
+          "io": "web + robot → shared VLM"
+        },
+        {
+          "title": "제약된 디코딩",
+          "detail": "로봇 지시일 때 유효 행동 어휘만 샘플링하고 일반 시각언어 질문에는 자연어 어휘 전체를 허용한다. 숫자로 디코딩한 뒤 물리 행동으로 환산한다. 문법적 유효성은 충돌 없음과 동의어가 아니다.",
+          "io": "tokens → controller commands"
+        },
+        {
+          "title": "폐루프 실행",
+          "detail": "멀티 TPU 서버에서 네트워크를 통해 추론하고 매 관측마다 다음 행동을 갱신한다. §3.3은 55B 1–3 Hz, 5B 약 5 Hz를 보고한다. 긴 action chunk를 병렬 생성하는 현대 방식과 구별한다.",
+          "io": "camera feedback → next action"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "기존 VLM 보존",
+          "body": "웹 지식 전이를 위해 행동 학습 중에도 원래 VLM의 언어·이미지 목적을 유지한다. 로봇만으로 미세조정할 때 의미 표현이 변할 가능성을 비교한다.",
+          "watch": "Table 8은 같은 크기에서도 학습 전략의 효과가 다름을 보여 준다."
+        },
+        {
+          "title": "양자화의 의미",
+          "body": "각 축의 256개 범주는 연속 제어를 언어 모델의 분류 문제로 바꾼다. 차원별 해상도는 실제 행동 범위에 의해 결정되며 토큰 수만으로 정밀도를 단정하지 않는다.",
+          "watch": "별도 continuous expert나 diffusion은 사용하지 않는다."
+        },
+        {
+          "title": "학습량의 비대칭",
+          "body": "Appendix E: PaLI-X 55B는 batch 2048, LR 0.001, 80k step; 5B는 같은 LR/batch에서 270k step; PaLM-E 12B는 batch 512, LR 0.0004, 1M step이다.",
+          "watch": "크기 비교가 동일 계산량 실험은 아니다."
+        },
+        {
+          "title": "의미와 동역학 분리",
+          "body": "지시가 의미적으로 낯설어도 익숙한 집기와 이동을 재조합할 수 있다. 반면 새로운 마찰·관성·형상 때문에 같은 동작이 실패할 수 있다.",
+          "watch": "Appendix G의 펜 굴러 떨어짐과 바나나 밀기 실패가 반례다."
+        },
+        {
+          "title": "일반화 평가 구획",
+          "body": "새 물체, 배경, 환경 각각 easy/hard로 분리한다. 환경 변화에는 싱크대나 사무용 책상 등 공간 배치도 포함된다.",
+          "watch": "Figure 3은 설정의 예시이며 성공률은 Table 6에서 읽는다."
+        },
+        {
+          "title": "추론과 안전",
+          "body": "출력 토큰의 범위를 제한해도 실제 실행의 충돌, 파지 안정성, 종료 오류는 별도 문제다. 저주파 서버 정책은 정밀 고속 작업에 직접 적용하기 어렵다.",
+          "watch": "1–3 Hz는 시스템 보고치이며 독립 안전 인증이 아니다."
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 6: Seen",
+          "value": "RT-1 92 / PaLI-X 91 / PaLM-E 93%",
+          "context": "200개 이상 지시 평가; 이전 RT-1 논문의 97%와 별도 평가다."
+        },
+        {
+          "metric": "Table 6: Unseen 평균",
+          "value": "32 / 62 / 62%",
+          "context": "RT-1 / RT-2-PaLI-X-55B / RT-2-PaLM-E-12B. R3M 12, VC-1 10, MOO 35%."
+        },
+        {
+          "metric": "Table 6: 미지 물체 easy/hard",
+          "value": "RT-1 31/43 → PaLM-E 84/76%",
+          "context": "같은 로봇 데이터; PaLM-E 사전학습에 유사 로봇 VQA 이미지가 포함될 수 있다는 표 각주 주의."
+        },
+        {
+          "metric": "Table 6: 미지 배경 easy/hard",
+          "value": "RT-1 71/9 → PaLI-X 96/48%",
+          "context": "hard 조건에는 미지 물체도 등장할 수 있다."
+        },
+        {
+          "metric": "Table 6: 미지 환경 hard",
+          "value": "RT-1 14 / PaLI-X 35 / PaLM-E 33%",
+          "context": "의미 학습만으로 실제 환경 변화가 해결되지 않는다."
+        },
+        {
+          "metric": "Table 7: 새로운 의미 지시",
+          "value": "RT-1 17 / PaLI-X 60 / PaLM-E 40%",
+          "context": "상징·추론·사람 인식의 저자 집계; 동일 장면 A/B 평가, 지시당 5회."
+        },
+        {
+          "metric": "Table 7: 상징/추론",
+          "value": "PaLI-X 82/46%, RT-1 16/16%",
+          "context": "범주 평균이며 일반 추론 능력의 포괄적 측정은 아니다."
+        },
+        {
+          "metric": "Table 8: 5B ablation",
+          "value": "scratch 9 / FT 42 / co-FT 44%",
+          "context": "미지 6조건 집계. co-FT의 배경 hard는 50→29로 하락."
+        },
+        {
+          "metric": "Table 8: 55B ablation",
+          "value": "FT 52 / co-FT 63%",
+          "context": "Table 6의 평균 62와 표기 차이 존재; 각각 원표의 수치를 유지한다."
+        }
+      ],
+      "evidence_note": "수치는 원저자 보고치이며 서로 다른 평가 설정의 수치를 직접 비교하지 않는다. §3–5, Appendix B–H (특히 E/F/G/H), Table 6–8, Figure 1·3. 원문 HTML v1과 실제 이미지 확인. 독립 재현 아님.",
+      "comparison": "RT-1은 로봇 전용 시연의 다중 작업 학습, RT-2는 기존 VLM의 웹 학습 목표를 보존한 직접 행동 학습이다. MOO는 VLM으로 의미 맵을 만들어 별도 정책에 전달하지만 RT-2는 토큰 출력을 실제 행동으로 환산한다. VC-1/R3M도 사전학습 표현을 활용하되 RT-1 기반 정책을 사용한다. 동일 로봇 데이터라고 해서 웹 데이터와 모델 용량까지 같지는 않다.",
+      "reading_guide": [
+        "§3–5, Appendix B–H (특히 E/F/G/H), Table 6–8, Figure 1·3. 원문 HTML v1과 실제 이미지 확인. 독립 재현 아님.",
+        "약 6,000회는 연구 전체의 여러 모델 및 조건을 포함하는 평가 수다. 부록 F에 따르면 일반화 지시당 1–5회, 의미 지시당 5회로 개별 지시의 불확실성은 크다. 웹에서 본 새로운 의미와 물리 기술의 획득은 구분해야 한다. 원문 Appendix G는 손잡이만 집기, 새 동작, 수건 접기와 긴 추론에 실패한다고 기록한다. 학습비와 모델 접근성, 서버 지연도 제약이다. Table 6과 8의 평균 표기가 62와 63으로 다르므로 임의 통합하지 않는다.",
+        "지시별 성공률 및 95% CI, 물체 선택 정확도, 선택 후 파지 성공률, 유효 행동률, p50/p95 end-to-end 지연과 GPU 비용.",
+        "공개 재구현은 원본 PaLI-X의 수치 재현과 구별한다. 평가 물체·지시의 사전학습 중복을 기록하고 실제 로봇은 안전 제한 내에서만 실행한다."
+      ],
+      "replication": {
+        "hypothesis": "같은 VLM에서 웹 공동 미세조정이 새로운 의미 지시의 성공률을 개선하되 물리 동역학 실패율은 크게 바꾸지 않을 것이라는 가설을 검증한다.",
+        "setup": "공개 VLM과 공개 RT 계열 데이터를 사용해 동일 robot 샘플 수·학습 step을 고정하고 3개 seed로 robot-only, co-FT를 학습한다. 의미 novelty와 형상/마찰 novelty를 독립적으로 구성한다.",
+        "baselines": "scratch, robot-only FT, co-FT, frozen encoder+action head; 웹 비중 0/25/50/66%, 동일 용량 내 비교; 출력 제약 on/off는 시뮬레이터에서 먼저 검증.",
+        "metrics": "지시별 성공률 및 95% CI, 물체 선택 정확도, 선택 후 파지 성공률, 유효 행동률, p50/p95 end-to-end 지연과 GPU 비용.",
+        "risks": "공개 재구현은 원본 PaLI-X의 수치 재현과 구별한다. 평가 물체·지시의 사전학습 중복을 기록하고 실제 로봇은 안전 제한 내에서만 실행한다."
+      },
+      "related": [
+        "2212.06817",
+        "2406.09246",
+        "2410.24164"
+      ]
+    }
+  },
+  "2410.06158": {
+    "summary_ko": "38M 영상의 미래 예측 사전학습을 로봇의 영상·행동 공동 예측에 연결한다. CALVIN 4.64/5와 실물 일반화의 조건, 데이터 증강의 반례를 분석한다.",
+    "reading_minutes": 24,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-11-29",
+    "editorial_published_at": "2026-11-29",
+    "source_scope_ko": "공식 HTML v1 §2–3, Figure 1·6 직접 열람, Figure 9–11 결과 본문과 대조. 별도 Appendix 및 번호가 붙은 Table은 제공되지 않음. 독립 재현 아님. https://arxiv.org/html/2410.06158v1",
+    "review": {
+      "one_line": "38M 영상의 미래 예측 사전학습을 로봇의 영상·행동 공동 예측에 연결한다. CALVIN 4.64/5와 실물 일반화의 조건, 데이터 증강의 반례를 분석한다.",
+      "problem": "정책이 현재 영상만 보고 다음 행동을 복제하면 관측 변화의 시간적 맥락을 학습하는 데이터는 값비싼 로봇 시연에 의존한다. 사람의 일상 영상에는 물체가 이동하고 뚜껑이 열리는 정보가 있지만 로봇 관절 명령은 없다. GR-2는 로봇 행동 라벨이 없는 영상으로 먼저 시간적 지식을 학습하고 이후 실제 로봇 궤적을 이용해 행동과 미래 관측을 함께 예측한다. GR-1보다 영상 규모를 확장하고 다중 시점과 궤적 생성을 지원한다.",
+      "idea": "컵을 들어 올릴 때 어떤 영상 변화가 다음 프레임에 나타날지를 예측하는 일과 그 변화를 일으킬 로봇의 손끝 궤적을 정하는 일은 다르다. GR-2는 앞의 능력을 대규모 비디오에서 학습하고 뒤의 능력을 실제 로봇 시연으로 연결한다. 이는 명시적인 물리 상태 시뮬레이터나 후보 행동마다 비용을 계산하는 MPC가 아니라 GPT형 시각 토큰 예측과 cVAE 궤적 생성의 결합이다.",
+      "method": "01. 영상 사전학습 자료 구성: Howto100M, Ego4D, Something-Something V2, EPIC-KITCHENS, Kinetics-700 등에서 손 등장 여부와 재캡션을 이용해 조작 관련 영상을 정리하고 RT-1·Bridge 로봇 영상도 포함한다. 총 38M clip, 약 50B token.\n\n02. 관측 토큰화: 동결 text encoder로 명령을, 동결 VQGAN으로 각 프레임을 이산 시각 토큰으로 만든다. VQGAN은 웹과 in-domain 로봇 자료로 학습되었다. 로봇의 말단 pose와 이진 gripper 상태는 별도 선형층으로 인코딩한다.\n\n03. GPT형 영상 예측: 언어와 과거 영상 토큰에서 미래 영상 토큰을 예측한다. VQGAN decoder로 미래 프레임을 복원할 수 있다. 픽셀 변화 학습은 힘이나 접촉을 직접 감독하는 방식이 아니다.\n\n04. 로봇 공동 후속학습: 단일 시점 웹 영상에서 다중 카메라 관측으로 확장하고 로봇 상태열을 함께 입력한다. 각 시점의 미래 이미지 및 행동 궤적을 출력한다. 원문은 Eq.2로 이 인터페이스를 제시한다.\n\n05. cVAE 궤적 생성: 조건부 VAE로 한 시점이 아니라 Cartesian 행동 궤적을 생성한다. 저자는 궤적 방식이 smoothness와 실시간성에 중요하다고 설명하나 정확한 chunk 길이·독립 제거 실험 수치는 공개 본문에서 확인되지 않는다.\n\n06. 실물 추종: Kinova Gen3 7-DoF와 Robotiq 2F-85, 고정·손목 카메라를 사용한다. 궤적 최적화와 whole-body control이 관절 명령으로 변환하며 충돌·manipulability 제약을 고려한다. 저수준 200 Hz와 모델 자체 추론 속도를 혼동하지 않는다.",
+      "findings": "§3.1 Figure 6: Simple: 97.7% (105개 작업, 작업당 평균 400 시연 조건. 50개 조건은 73.9%; 초록의 표현을 별도 조건으로 해석한다.)\n§3.1: 미지 배경: 71.4% (GR-2 기본 조건, 두 새로운 테이블보; GR-1 대비 향상.)\n§3.1: 미지 환경: 71.7 → 87.0% (기본 GR-2→GR-2 w/ DA, 두 미지 주방; distractor도 존재.)\n§3.1: 세 일반화 평균: 74.7% (DA 적용, 세 unseen 조건의 평균. Simple 성공률과 다른 값.)\n§3.1: 미지 조작: 55.8% (새 형상의 물체 파지 및 객체 선택 오류가 대표 실패. Figure 6에서 DA 막대가 기본보다 낮은 경우도 보인다.)\n§3.2 Figure 9: bin-picking: GR-1 33.3 → GR-2 79.0% (122종(55 seen, 67 unseen), 일반 5–9개 물체, clutter 12–17개. 작업당 50 시연 조건 아님.)\n§3.3 Figure 10: CALVIN 1 task: 94.9 → 98.6% (GR-1→GR-2; ABCD-D split, 1,000개 5-task 지시 체인, 34 기술.)\n§3.3 Figure 10: CALVIN 5 tasks: 73.1 → 85.9% (첫 실패 전 5개 연속 완료. 평균 길이 4.21→4.64/5, 단일 작업 성공률이 아님.)\n§3.5 Figure 11: scaling: 30M/95M/312M/719M trainable (영상 검증 손실과 실물 일부 조건의 성능 개선을 보고; 독립적인 데이터·크기 factorial ablation 아님.)",
+      "limitations": "공식 v1에는 독립 Appendix가 없고 수치 결과가 Figure와 본문으로 보고된다. 실물 105작업별 평가 횟수 및 seed, 정밀 신뢰구간, cVAE 제거의 수치, 실제 모델 inference latency는 확인되지 않아 추정하지 않는다. 초록과 서론의 5,000 시연 강조에도 §3.1은 97.7%를 Simple의 약 400시연/작업 조건으로 보고하고 50시연/작업 조건은 73.9%라고 명시하므로 이를 분리한다. 55.8%의 미지 조작은 여전히 상당한 실패를 보인다. 시각 예측은 접촉력, 실행 가능성, 충돌 안전성의 증명은 아니다.",
+      "questions": [
+        "영상 사전학습이 동등한 로봇 자료 예산에서 시간적 일반화에 기여하며 단순 시각 인코더 사전학습을 넘어서는지 검증한다.",
+        "공개 CALVIN ABCD-D split에서 동일 backbone·VQGAN·action head를 두고 scratch, 이미지 사전학습, video pretrain을 비교한다. 50/400 trajectories per task에 대응하는 고정 하위집합과 3 seed로 평가한다.",
+        "video objective on/off, 한 시점/두 시점, 단일 행동/cVAE chunk, 증강 on/off, 손 필터링 on/off를 독립 변경. 모든 variant의 학습 계산량 기록.",
+        "CALVIN 1–5 연속 완료 및 평균 길이, 새로운 객체·배경별 성공률, 미래 프레임 오류와 실제 행동 실패의 상관, action latency 및 low-level tracking error.",
+        "영상 외관 유사도를 물리적 성공의 대용으로 쓰지 않는다. 실제 실험에서 물체 종류 및 reset 분포를 고정하고 동일 제어기 사용, WBC와 모델 효과를 분리한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "정책이 현재 영상만 보고 다음 행동을 복제하면 관측 변화의 시간적 맥락을 학습하는 데이터는 값비싼 로봇 시연에 의존한다. 사람의 일상 영상에는 물체가 이동하고 뚜껑이 열리는 정보가 있지만 로봇 관절 명령은 없다. GR-2는 로봇 행동 라벨이 없는 영상으로 먼저 시간적 지식을 학습하고 이후 실제 로봇 궤적을 이용해 행동과 미래 관측을 함께 예측한다. GR-1보다 영상 규모를 확장하고 다중 시점과 궤적 생성을 지원한다. 컵을 들어 올릴 때 어떤 영상 변화가 다음 프레임에 나타날지를 예측하는 일과 그 변화를 일으킬 로봇의 손끝 궤적을 정하는 일은 다르다. GR-2는 앞의 능력을 대규모 비디오에서 학습하고 뒤의 능력을 실제 로봇 시연으로 연결한다. 이는 명시적인 물리 상태 시뮬레이터나 후보 행동마다 비용을 계산하는 MPC가 아니라 GPT형 시각 토큰 예측과 cVAE 궤적 생성의 결합이다.",
+      "pipeline": [
+        {
+          "title": "영상 사전학습 자료 구성",
+          "detail": "Howto100M, Ego4D, Something-Something V2, EPIC-KITCHENS, Kinetics-700 등에서 손 등장 여부와 재캡션을 이용해 조작 관련 영상을 정리하고 RT-1·Bridge 로봇 영상도 포함한다. 총 38M clip, 약 50B token.",
+          "io": "text-video pairs"
+        },
+        {
+          "title": "관측 토큰화",
+          "detail": "동결 text encoder로 명령을, 동결 VQGAN으로 각 프레임을 이산 시각 토큰으로 만든다. VQGAN은 웹과 in-domain 로봇 자료로 학습되었다. 로봇의 말단 pose와 이진 gripper 상태는 별도 선형층으로 인코딩한다.",
+          "io": "language + frame + state"
+        },
+        {
+          "title": "GPT형 영상 예측",
+          "detail": "언어와 과거 영상 토큰에서 미래 영상 토큰을 예측한다. VQGAN decoder로 미래 프레임을 복원할 수 있다. 픽셀 변화 학습은 힘이나 접촉을 직접 감독하는 방식이 아니다.",
+          "io": "history → future visual tokens"
+        },
+        {
+          "title": "로봇 공동 후속학습",
+          "detail": "단일 시점 웹 영상에서 다중 카메라 관측으로 확장하고 로봇 상태열을 함께 입력한다. 각 시점의 미래 이미지 및 행동 궤적을 출력한다. 원문은 Eq.2로 이 인터페이스를 제시한다.",
+          "io": "multi-view observation → video + action"
+        },
+        {
+          "title": "cVAE 궤적 생성",
+          "detail": "조건부 VAE로 한 시점이 아니라 Cartesian 행동 궤적을 생성한다. 저자는 궤적 방식이 smoothness와 실시간성에 중요하다고 설명하나 정확한 chunk 길이·독립 제거 실험 수치는 공개 본문에서 확인되지 않는다.",
+          "io": "conditional trajectory"
+        },
+        {
+          "title": "실물 추종",
+          "detail": "Kinova Gen3 7-DoF와 Robotiq 2F-85, 고정·손목 카메라를 사용한다. 궤적 최적화와 whole-body control이 관절 명령으로 변환하며 충돌·manipulability 제약을 고려한다. 저수준 200 Hz와 모델 자체 추론 속도를 혼동하지 않는다.",
+          "io": "Cartesian → joint commands"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "영상 토큰의 정보 병목",
+          "body": "VQGAN으로 픽셀의 연속 값을 유한 코드로 표현해 GPT형 예측 목표와 연결한다. 미세한 접촉이나 투명 물체의 상태 변화는 양자화에 의해 소실될 수 있으므로 별도 평가가 필요하다.",
+          "watch": "코드북 크기나 latent 채널을 본문에 없는 값으로 단정하지 않는다."
+        },
+        {
+          "title": "훈련용 예측의 의미",
+          "body": "Eq.2는 미래 이미지와 action trajectory를 함께 출력한다. §3.4의 영상 계획 설명과 대표 rollout은 일치 가능성을 보여 주지만 물리적 반사실 검증이나 후보 계획의 최적화 증거는 아니다.",
+          "watch": "영상이 실제 관측과 닮았다는 것만으로 행동 성공을 증명하지 않는다."
+        },
+        {
+          "title": "후속학습 자료",
+          "body": "105개 작업, 약 40k 실물 시연을 수집했고 부족한 데이터 조건은 약 1/8, 작업당 평균 50개이다. 별도 bin-picking은 55종 객체의 약 94k 시연을 사용한다.",
+          "watch": "두 실험의 데이터 규모를 합쳐 동일 정책의 평가처럼 표현하지 않는다."
+        },
+        {
+          "title": "증강 방법",
+          "body": "확산 inpainting으로 방해 물체를 추가하고 SAM으로 배경 영역을 추출하며 비디오 생성 모델로 원래 로봇 움직임을 보존한 증강 영상을 만든다.",
+          "watch": "라벨 보존은 가정이며 실물 접촉과 충돌 변화의 정확성을 별도로 검증할 필요가 있다."
+        },
+        {
+          "title": "모델 크기",
+          "body": "기본 전체 230M 중 95M trainable. §3.5의 trainable 크기 S/B/L/XL는 30/95/312/719M이다. 규모 실험에서는 in-domain 영상 포함 후 사전학습 파라미터를 동결한다고 명시한다.",
+          "watch": "전체 모델 크기와 trainable 크기는 다른 개념이다."
+        },
+        {
+          "title": "저수준 제어 분리",
+          "body": "정책이 제안한 Cartesian 목표가 즉시 모터 명령이 되는 것이 아니라 최적화와 WBC로 추종된다. 접촉 안정성은 시각 예측 외에 제어기의 영향을 받는다.",
+          "watch": "정책 latency와 200Hz 서보 주기를 각각 보고해야 한다."
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "§3.1 Figure 6: Simple",
+          "value": "97.7%",
+          "context": "105개 작업, 작업당 평균 400 시연 조건. 50개 조건은 73.9%; 초록의 표현을 별도 조건으로 해석한다."
+        },
+        {
+          "metric": "§3.1: 미지 배경",
+          "value": "71.4%",
+          "context": "GR-2 기본 조건, 두 새로운 테이블보; GR-1 대비 향상."
+        },
+        {
+          "metric": "§3.1: 미지 환경",
+          "value": "71.7 → 87.0%",
+          "context": "기본 GR-2→GR-2 w/ DA, 두 미지 주방; distractor도 존재."
+        },
+        {
+          "metric": "§3.1: 세 일반화 평균",
+          "value": "74.7%",
+          "context": "DA 적용, 세 unseen 조건의 평균. Simple 성공률과 다른 값."
+        },
+        {
+          "metric": "§3.1: 미지 조작",
+          "value": "55.8%",
+          "context": "새 형상의 물체 파지 및 객체 선택 오류가 대표 실패. Figure 6에서 DA 막대가 기본보다 낮은 경우도 보인다."
+        },
+        {
+          "metric": "§3.2 Figure 9: bin-picking",
+          "value": "GR-1 33.3 → GR-2 79.0%",
+          "context": "122종(55 seen, 67 unseen), 일반 5–9개 물체, clutter 12–17개. 작업당 50 시연 조건 아님."
+        },
+        {
+          "metric": "§3.3 Figure 10: CALVIN 1 task",
+          "value": "94.9 → 98.6%",
+          "context": "GR-1→GR-2; ABCD-D split, 1,000개 5-task 지시 체인, 34 기술."
+        },
+        {
+          "metric": "§3.3 Figure 10: CALVIN 5 tasks",
+          "value": "73.1 → 85.9%",
+          "context": "첫 실패 전 5개 연속 완료. 평균 길이 4.21→4.64/5, 단일 작업 성공률이 아님."
+        },
+        {
+          "metric": "§3.5 Figure 11: scaling",
+          "value": "30M/95M/312M/719M trainable",
+          "context": "영상 검증 손실과 실물 일부 조건의 성능 개선을 보고; 독립적인 데이터·크기 factorial ablation 아님."
+        }
+      ],
+      "evidence_note": "수치는 원저자 보고치이며 서로 다른 평가 설정의 수치를 직접 비교하지 않는다. 공식 HTML v1 §2–3, Figure 1·6 직접 열람, Figure 9–11 결과 본문과 대조. 별도 Appendix 및 번호가 붙은 Table은 제공되지 않음. 독립 재현 아님.",
+      "comparison": "GR-1과 비교하면 영상 사전학습 규모를 0.8M에서 38M으로 확대하고 다중 시점 후속학습 및 행동 궤적을 연결한다. RT-2가 VLM의 웹 의미 지식과 행동 토큰을 직접 연결했다면 GR-2는 시간적 영상 예측을 기반으로 한다. DreamVLA처럼 미래 특징만 감독하는 방법이나 V-JEPA 2의 MPC와 달리 영상 토큰의 생성과 행동 궤적을 함께 학습한다. 그러나 GR-1 대비 모델·데이터·증강 차이가 함께 바뀌어 영상 데이터만의 인과 효과를 분리하기는 어렵다.",
+      "reading_guide": [
+        "공식 HTML v1 §2–3, Figure 1·6 직접 열람, Figure 9–11 결과 본문과 대조. 별도 Appendix 및 번호가 붙은 Table은 제공되지 않음. 독립 재현 아님.",
+        "공식 v1에는 독립 Appendix가 없고 수치 결과가 Figure와 본문으로 보고된다. 실물 105작업별 평가 횟수 및 seed, 정밀 신뢰구간, cVAE 제거의 수치, 실제 모델 inference latency는 확인되지 않아 추정하지 않는다. 초록과 서론의 5,000 시연 강조에도 §3.1은 97.7%를 Simple의 약 400시연/작업 조건으로 보고하고 50시연/작업 조건은 73.9%라고 명시하므로 이를 분리한다. 55.8%의 미지 조작은 여전히 상당한 실패를 보인다. 시각 예측은 접촉력, 실행 가능성, 충돌 안전성의 증명은 아니다.",
+        "CALVIN 1–5 연속 완료 및 평균 길이, 새로운 객체·배경별 성공률, 미래 프레임 오류와 실제 행동 실패의 상관, action latency 및 low-level tracking error.",
+        "영상 외관 유사도를 물리적 성공의 대용으로 쓰지 않는다. 실제 실험에서 물체 종류 및 reset 분포를 고정하고 동일 제어기 사용, WBC와 모델 효과를 분리한다."
+      ],
+      "replication": {
+        "hypothesis": "영상 사전학습이 동등한 로봇 자료 예산에서 시간적 일반화에 기여하며 단순 시각 인코더 사전학습을 넘어서는지 검증한다.",
+        "setup": "공개 CALVIN ABCD-D split에서 동일 backbone·VQGAN·action head를 두고 scratch, 이미지 사전학습, video pretrain을 비교한다. 50/400 trajectories per task에 대응하는 고정 하위집합과 3 seed로 평가한다.",
+        "baselines": "video objective on/off, 한 시점/두 시점, 단일 행동/cVAE chunk, 증강 on/off, 손 필터링 on/off를 독립 변경. 모든 variant의 학습 계산량 기록.",
+        "metrics": "CALVIN 1–5 연속 완료 및 평균 길이, 새로운 객체·배경별 성공률, 미래 프레임 오류와 실제 행동 실패의 상관, action latency 및 low-level tracking error.",
+        "risks": "영상 외관 유사도를 물리적 성공의 대용으로 쓰지 않는다. 실제 실험에서 물체 종류 및 reset 분포를 고정하고 동일 제어기 사용, WBC와 모델 효과를 분리한다."
+      },
+      "related": [
+        "2507.04447",
+        "2506.21539",
+        "2506.09985"
+      ]
+    }
+  },
+  "2212.06817": {
+    "summary_ko": "13대 로봇·17개월·13만 시연을 학습한 실시간 35M Transformer. 데이터 다양성, FiLM·TokenLearner, 이종 시연 혼합 및 행동 표현 ablation을 분석한다.",
+    "reading_minutes": 24,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-11-29",
+    "editorial_published_at": "2026-11-29",
+    "source_scope_ko": "공식 arXiv HTML v2 §4–7, Appendix B/C.1/D.1/D.3–5, Table 1/2/4/6/7/13, Figure 2·3 실제 이미지 대조. 독립 재현 아님. https://arxiv.org/html/2212.06817v2",
+    "review": {
+      "one_line": "13대 로봇·17개월·13만 시연을 학습한 실시간 35M Transformer. 데이터 다양성, FiLM·TokenLearner, 이종 시연 혼합 및 행동 표현 ablation을 분석한다.",
+      "problem": "실물 로봇에 새 기술을 추가할 때마다 전용 정책을 학습하면 데이터 수집과 유지 비용이 커진다. 하나의 모델로 많은 지시를 처리하더라도 네트워크가 너무 느리거나 새로운 배경과 방해 물체에 취약하면 실제로 사용할 수 없다. RT-1은 다양한 언어 지시 시연을 단일 정책으로 학습하면서 제한된 계산 예산에서 폐루프 제어를 유지하는 방법을 제시한다. 핵심 질문은 데이터 양뿐 아니라 기술과 객체의 다양성이 일반화에 어떻게 영향을 미치는가이다.",
+      "idea": "예를 들어 같은 탁자에 사과, 캔, 서랍이 있을 때 '캔을 집어라'와 '서랍을 열어라'는 서로 다른 영역과 행동을 요구한다. 언어를 이미지 인코더의 중간 특징부터 적용하면 명령에 관련된 정보를 먼저 강화하고 적은 수의 토큰으로도 판단할 수 있다는 것이 RT-1의 직관이다. 이 논문은 인터넷 VLM을 직접 행동으로 변환한 RT-2와 달리 실물 로봇 모방학습에서 출발한다.",
+      "method": "01. 자료 수집 및 과제 표현: 13대 이동형 로봇으로 17개월간 약 130k 사람 시연을 수집한다. Table 1의 744개는 동사와 객체 조합으로 정의한 언어 지시 수이며 744개의 서로 완전히 독립된 운동 기술이라는 뜻은 아니다.\n\n02. 언어 임베딩 및 시각 조건화: 6장의 300×300 RGB 영상, Universal Sentence Encoder의 문장 임베딩을 ImageNet 사전학습 EfficientNet-B3에 FiLM으로 주입한다. FiLM의 scale/shift 변환은 초기 항등 함수로 시작한다.\n\n03. 공간 특징 압축: 각 이미지의 9×9×512 feature map을 81개 토큰으로 펼치고 TokenLearner가 학습한 공간 가중 조합으로 8개를 얻는다. 6개 시점의 토큰을 결합하면 48개가 된다.\n\n04. 시간적 통합: 위치 인코딩을 더해 8개 self-attention 층의 decoder-only Transformer로 입력한다. 이미지·언어 쪽 16M, transformer 19M으로 합계 약 35M 규모다.\n\n05. 이산 행동 모방: 팔 이동 7항목, 베이스 3항목, 팔/베이스/종료 모드 1항목으로 11차원이다. 연속값은 균일 256-bin으로 변환하고 categorical CE 및 causal mask로 학습한다. 최종 모델은 행동 차원을 자기회귀적으로 생성하지 않는다.\n\n06. 실시간 폐루프: 겹치는 이미지 history에서 기존 토큰을 재사용한다. 현재 명령에 대한 행동을 복원하여 3 Hz로 실행하고 종료 명령 또는 시간 제한에서 멈춘다. Appendix C.1은 상태 캡처 이후 280ms 고정 대기 방식으로 jitter를 줄인다.",
+      "findings": "Table 2: Seen: RT-1 97 / BC-Z 72 / Gato 65% (기존 지시이지만 배치·조명·로봇 위치 변화 포함; 연구 전체 3,000회 이상 실물 평가.)\nTable 2: Unseen: RT-1 76 / Gato 52 / BC-Z 19% (학습 중 보았던 기술과 물체의 새로운 조합; 미지 운동 기술 학습 아님.)\nTable 2: Distractors/Backgrounds: RT-1 83/59%; BC-Z 47/41% (방해 물체 및 배경 변화; 실제 주방 조건은 별도.)\nTable 4: Real+Sim: 92→90 / 23→87 / 7→33% (기존 실물 물체, 시뮬레이션 전용 물체의 seen/unseen skill을 실물에서 평가. 부록 D.2에 518k sim 성공 궤적.)\nTable 6: SayCan: 계획 87%, 실행 67%/67% (Kitchen1/2, Gato 실행 33/0%, BC-Z 53/13%; 상위 planner 동일 조건.)\nTable 7: 데이터 양: 100% 데이터 generalization 73 → 51% 데이터 50% (100% 작업 종류 유지, 작업별 상한 200개; 22% 데이터에서는 29%.)\nTable 7: 데이터 다양성: 97% 데이터, 75% 작업 → generalization 54% (full 73%에서 하락, distractor 83→42%; 작업 종류를 좁히는 효과.)\nTable 13: 연속 행동·history: seen 97→68%, distractor 83→37%; history 제거 50% (연속은 Gaussian/MSE 조건; history 제거는 single image.)\nTable 13: 지연과 AR: RT-1 15ms, AR variant 36ms, Gato 129ms (network inference만의 지연; AR의 배경 65%는 기본 59%보다 높음. ImageNet 제거 unseen 76→43%.)",
+      "limitations": "본문 §6.1은 21개의 새로운 지시 평가라고 설명하나 Appendix Table 8 캡션은 53개 지시를 학습에서 제외했다고 쓴다. 제외 집합과 평가 부분집합을 동일시하지 않고 원문 표기를 유지한다. 데이터 수집 환경은 제한된 로봇과 주방이며 인간과의 상호작용에 사용하기 부적절하다는 Model Card의 제한이 있다. 97%는 모든 744개 지시의 완전 열거가 아니고 200여 seen 지시 평가에 해당한다. Gaussian 비교는 diffusion/flow 연속 생성의 우열을 검증한 것이 아니다. 크기 ablation의 서술상 파라미터 수가 서로 다르게 나타나므로 Table 13의 실제 성능을 중심으로 인용한다.",
+      "questions": [
+        "같은 실물 수집 예산에서 작업 다양성 유지가 반복 시연 증가보다 미지 지시 및 distractor 성능에 더 유리하다는 가설을 검증한다.",
+        "공개 RT-1 계열 시연에서 총 궤적 수를 맞춘 wide/narrow split을 만들고 동일 robot morphology, 평가 지시, 초기 조건과 3 seed를 사용한다. 먼저 시뮬레이터에서 실험한다.",
+        "FiLM/late fusion, TokenLearner 4/8/16 또는 없음, history 1/6, 256 bins/Gaussian/동일 용량 mixture head, AR/병렬, data diversity×quantity.",
+        "지시별 및 조건별 성공률, unseen composition과 unseen object 분리, 95% CI, 토큰 수, GPU 추론 및 전체 제어 주기 p50/p95, 실패 유형.",
+        "평가 지시와 원천 데이터 중복, 태스크 분포 변화, 시뮬레이터와 실제의 차이를 명시한다. 동일 상위 planner로 장기 실행을 비교하고 위험한 사람 상호작용은 평가에서 제외한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "실물 로봇에 새 기술을 추가할 때마다 전용 정책을 학습하면 데이터 수집과 유지 비용이 커진다. 하나의 모델로 많은 지시를 처리하더라도 네트워크가 너무 느리거나 새로운 배경과 방해 물체에 취약하면 실제로 사용할 수 없다. RT-1은 다양한 언어 지시 시연을 단일 정책으로 학습하면서 제한된 계산 예산에서 폐루프 제어를 유지하는 방법을 제시한다. 핵심 질문은 데이터 양뿐 아니라 기술과 객체의 다양성이 일반화에 어떻게 영향을 미치는가이다. 예를 들어 같은 탁자에 사과, 캔, 서랍이 있을 때 '캔을 집어라'와 '서랍을 열어라'는 서로 다른 영역과 행동을 요구한다. 언어를 이미지 인코더의 중간 특징부터 적용하면 명령에 관련된 정보를 먼저 강화하고 적은 수의 토큰으로도 판단할 수 있다는 것이 RT-1의 직관이다. 이 논문은 인터넷 VLM을 직접 행동으로 변환한 RT-2와 달리 실물 로봇 모방학습에서 출발한다.",
+      "pipeline": [
+        {
+          "title": "자료 수집 및 과제 표현",
+          "detail": "13대 이동형 로봇으로 17개월간 약 130k 사람 시연을 수집한다. Table 1의 744개는 동사와 객체 조합으로 정의한 언어 지시 수이며 744개의 서로 완전히 독립된 운동 기술이라는 뜻은 아니다.",
+          "io": "instruction + trajectory"
+        },
+        {
+          "title": "언어 임베딩 및 시각 조건화",
+          "detail": "6장의 300×300 RGB 영상, Universal Sentence Encoder의 문장 임베딩을 ImageNet 사전학습 EfficientNet-B3에 FiLM으로 주입한다. FiLM의 scale/shift 변환은 초기 항등 함수로 시작한다.",
+          "io": "6 frames + language"
+        },
+        {
+          "title": "공간 특징 압축",
+          "detail": "각 이미지의 9×9×512 feature map을 81개 토큰으로 펼치고 TokenLearner가 학습한 공간 가중 조합으로 8개를 얻는다. 6개 시점의 토큰을 결합하면 48개가 된다.",
+          "io": "81 → 8 tokens/frame"
+        },
+        {
+          "title": "시간적 통합",
+          "detail": "위치 인코딩을 더해 8개 self-attention 층의 decoder-only Transformer로 입력한다. 이미지·언어 쪽 16M, transformer 19M으로 합계 약 35M 규모다.",
+          "io": "48 tokens → action logits"
+        },
+        {
+          "title": "이산 행동 모방",
+          "detail": "팔 이동 7항목, 베이스 3항목, 팔/베이스/종료 모드 1항목으로 11차원이다. 연속값은 균일 256-bin으로 변환하고 categorical CE 및 causal mask로 학습한다. 최종 모델은 행동 차원을 자기회귀적으로 생성하지 않는다.",
+          "io": "discrete action targets"
+        },
+        {
+          "title": "실시간 폐루프",
+          "detail": "겹치는 이미지 history에서 기존 토큰을 재사용한다. 현재 명령에 대한 행동을 복원하여 3 Hz로 실행하고 종료 명령 또는 시간 제한에서 멈춘다. Appendix C.1은 상태 캡처 이후 280ms 고정 대기 방식으로 jitter를 줄인다.",
+          "io": "new observation → control"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "초기 FiLM",
+          "body": "언어 조건에 따라 특징을 채널별 변환한다. 항등 초기화로 사전학습 특징을 첫 단계에서 파괴하지 않도록 설계한다.",
+          "watch": "언어를 늦게 이어 붙이는 Gato 방식과 다르며 이 논문의 비교는 여러 요소가 함께 다르다."
+        },
+        {
+          "title": "TokenLearner",
+          "body": "고정된 8개 위치를 잘라내는 것이 아니라 학습된 가중치로 공간 특징을 요약한다. 원문은 이 모듈로 2.4배, overlap token 재사용으로 1.7배의 inference speedup을 보고한다.",
+          "watch": "이 숫자는 전체 작업 시간 가속과 구분한다."
+        },
+        {
+          "title": "행동 분포",
+          "body": "축마다 범주 분포를 예측하는 설계는 단일 Gaussian보다 여러 가능한 행동 값에 확률을 둘 수 있다. 그러나 축 간 결합 분포를 완전히 모델링한다는 뜻은 아니다.",
+          "watch": "Table 13의 Gaussian 비교를 모든 연속 정책의 열세로 확대하지 않는다."
+        },
+        {
+          "title": "시연 다양성",
+          "body": "시연 많은 작업을 downsample해 종류는 그대로 두거나, 시연 적은 작업을 제거해 종류를 줄인다. 두 비교는 수집 예산에서 어느 축을 우선할지 묻는다.",
+          "watch": "Table 7에서 97% 데이터 보존과 75% 지시 유지 조건을 확인한다."
+        },
+        {
+          "title": "이종 데이터 흡수",
+          "body": "시뮬레이션 집기 시연과 Kuka bin-picking 등 추가 경험을 혼합해 현실 성능을 확인한다. 이는 새로운 데이터로 학습한 결과이지 정책의 새로운 embodiment zero-shot 실행이 아니다.",
+          "watch": "실물 기존 물체는 92→90%, 시뮬레이터에서만 등장한 물체는 23→87%."
+        },
+        {
+          "title": "장기 계획과 실행",
+          "body": "SayCan의 상위 계획과 RT-1의 하위 지시 실행을 조합한다. 계획 성공 87%와 전체 실행 성공 67%는 다른 지표다.",
+          "watch": "외부 planner의 결과를 RT-1 단독의 장기 추론이라고 말하지 않는다."
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 2: Seen",
+          "value": "RT-1 97 / BC-Z 72 / Gato 65%",
+          "context": "기존 지시이지만 배치·조명·로봇 위치 변화 포함; 연구 전체 3,000회 이상 실물 평가."
+        },
+        {
+          "metric": "Table 2: Unseen",
+          "value": "RT-1 76 / Gato 52 / BC-Z 19%",
+          "context": "학습 중 보았던 기술과 물체의 새로운 조합; 미지 운동 기술 학습 아님."
+        },
+        {
+          "metric": "Table 2: Distractors/Backgrounds",
+          "value": "RT-1 83/59%; BC-Z 47/41%",
+          "context": "방해 물체 및 배경 변화; 실제 주방 조건은 별도."
+        },
+        {
+          "metric": "Table 4: Real+Sim",
+          "value": "92→90 / 23→87 / 7→33%",
+          "context": "기존 실물 물체, 시뮬레이션 전용 물체의 seen/unseen skill을 실물에서 평가. 부록 D.2에 518k sim 성공 궤적."
+        },
+        {
+          "metric": "Table 6: SayCan",
+          "value": "계획 87%, 실행 67%/67%",
+          "context": "Kitchen1/2, Gato 실행 33/0%, BC-Z 53/13%; 상위 planner 동일 조건."
+        },
+        {
+          "metric": "Table 7: 데이터 양",
+          "value": "100% 데이터 generalization 73 → 51% 데이터 50%",
+          "context": "100% 작업 종류 유지, 작업별 상한 200개; 22% 데이터에서는 29%."
+        },
+        {
+          "metric": "Table 7: 데이터 다양성",
+          "value": "97% 데이터, 75% 작업 → generalization 54%",
+          "context": "full 73%에서 하락, distractor 83→42%; 작업 종류를 좁히는 효과."
+        },
+        {
+          "metric": "Table 13: 연속 행동·history",
+          "value": "seen 97→68%, distractor 83→37%; history 제거 50%",
+          "context": "연속은 Gaussian/MSE 조건; history 제거는 single image."
+        },
+        {
+          "metric": "Table 13: 지연과 AR",
+          "value": "RT-1 15ms, AR variant 36ms, Gato 129ms",
+          "context": "network inference만의 지연; AR의 배경 65%는 기본 59%보다 높음. ImageNet 제거 unseen 76→43%."
+        }
+      ],
+      "evidence_note": "수치는 원저자 보고치이며 서로 다른 평가 설정의 수치를 직접 비교하지 않는다. 공식 arXiv HTML v2 §4–7, Appendix B/C.1/D.1/D.3–5, Table 1/2/4/6/7/13, Figure 2·3 실제 이미지 대조. 독립 재현 아님.",
+      "comparison": "BC-Z는 연속 행동의 feed-forward 정책이고 Gato는 Transformer 기반 다중 작업 정책이지만 이미지·언어 융합과 행동 autoregression 등 설계가 다르다. RT-1은 짧은 영상 이력과 초기 FiLM, 비자기회귀 이산 행동으로 속도-성능 타협을 선택한다. RT-2, OpenVLA, FAST 이후 연구는 같은 문제를 더 큰 VLM 또는 압축된 시간 행동 토큰으로 확장한다.",
+      "reading_guide": [
+        "공식 arXiv HTML v2 §4–7, Appendix B/C.1/D.1/D.3–5, Table 1/2/4/6/7/13, Figure 2·3 실제 이미지 대조. 독립 재현 아님.",
+        "본문 §6.1은 21개의 새로운 지시 평가라고 설명하나 Appendix Table 8 캡션은 53개 지시를 학습에서 제외했다고 쓴다. 제외 집합과 평가 부분집합을 동일시하지 않고 원문 표기를 유지한다. 데이터 수집 환경은 제한된 로봇과 주방이며 인간과의 상호작용에 사용하기 부적절하다는 Model Card의 제한이 있다. 97%는 모든 744개 지시의 완전 열거가 아니고 200여 seen 지시 평가에 해당한다. Gaussian 비교는 diffusion/flow 연속 생성의 우열을 검증한 것이 아니다. 크기 ablation의 서술상 파라미터 수가 서로 다르게 나타나므로 Table 13의 실제 성능을 중심으로 인용한다.",
+        "지시별 및 조건별 성공률, unseen composition과 unseen object 분리, 95% CI, 토큰 수, GPU 추론 및 전체 제어 주기 p50/p95, 실패 유형.",
+        "평가 지시와 원천 데이터 중복, 태스크 분포 변화, 시뮬레이터와 실제의 차이를 명시한다. 동일 상위 planner로 장기 실행을 비교하고 위험한 사람 상호작용은 평가에서 제외한다."
+      ],
+      "replication": {
+        "hypothesis": "같은 실물 수집 예산에서 작업 다양성 유지가 반복 시연 증가보다 미지 지시 및 distractor 성능에 더 유리하다는 가설을 검증한다.",
+        "setup": "공개 RT-1 계열 시연에서 총 궤적 수를 맞춘 wide/narrow split을 만들고 동일 robot morphology, 평가 지시, 초기 조건과 3 seed를 사용한다. 먼저 시뮬레이터에서 실험한다.",
+        "baselines": "FiLM/late fusion, TokenLearner 4/8/16 또는 없음, history 1/6, 256 bins/Gaussian/동일 용량 mixture head, AR/병렬, data diversity×quantity.",
+        "metrics": "지시별 및 조건별 성공률, unseen composition과 unseen object 분리, 95% CI, 토큰 수, GPU 추론 및 전체 제어 주기 p50/p95, 실패 유형.",
+        "risks": "평가 지시와 원천 데이터 중복, 태스크 분포 변화, 시뮬레이터와 실제의 차이를 명시한다. 동일 상위 planner로 장기 실행을 비교하고 위험한 사람 상호작용은 평가에서 제외한다."
+      },
+      "related": [
+        "2307.15818",
+        "2405.12213",
+        "2501.09747"
+      ]
+    }
   }
 }

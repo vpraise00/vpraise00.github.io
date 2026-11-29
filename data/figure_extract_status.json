@@ -1655,5 +1655,59 @@
       "caption": "상단, 전면, 좌우 손목의 영상 예시를 다섯 실물 작업에 대해 제시한다.",
       "review": "2026-11-27: official HTML author image opened; Figure 9 caption checked"
     }
+  },
+  "2307.15818": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2307.15818v1/rt2_teaser.png",
+      "source": "https://arxiv.org/html/2307.15818v1/rt2_teaser.png",
+      "paper_source": "https://arxiv.org/html/2307.15818v1",
+      "caption": "웹 VQA와 로봇 행동의 공동 미세조정 및 역토큰화에 의한 폐루프 제어",
+      "review": "2026-11-29: official HTML author image opened; figure number and caption checked"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2307.15818v1/generalization_evals_dm.png",
+      "source": "https://arxiv.org/html/2307.15818v1/generalization_evals_dm.png",
+      "paper_source": "https://arxiv.org/html/2307.15818v1",
+      "caption": "미지 물체·배경·환경의 평가 장면 예시",
+      "review": "2026-11-29: official HTML author image opened; figure number and caption checked"
+    }
+  },
+  "2410.06158": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2410.06158v1/overview.png",
+      "source": "https://arxiv.org/html/2410.06158v1/overview.png",
+      "paper_source": "https://arxiv.org/html/2410.06158v1",
+      "caption": "언어·영상 사전학습과 영상·언어·행동 후속학습의 두 단계",
+      "review": "2026-11-29: official HTML author image opened; figure number and caption checked"
+    },
+    "6": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2410.06158v1/x2.png",
+      "source": "https://arxiv.org/html/2410.06158v1/x2.png",
+      "paper_source": "https://arxiv.org/html/2410.06158v1",
+      "caption": "실물 다중 작업의 네 모델·다섯 평가 설정 및 미지 평균 비교",
+      "review": "2026-11-29: official HTML author image opened; figure number and caption checked"
+    }
+  },
+  "2212.06817": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2212.06817v2/figures/RT-1_Robot_Setup.png",
+      "source": "https://arxiv.org/html/2212.06817v2/figures/RT-1_Robot_Setup.png",
+      "paper_source": "https://arxiv.org/html/2212.06817v2",
+      "caption": "학습 classroom, 두 실제 주방, 이동형 로봇 및 시연 객체",
+      "review": "2026-11-29: official HTML author image opened; figure number and caption checked"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2212.06817v2/rt1_full_model.png",
+      "source": "https://arxiv.org/html/2212.06817v2/rt1_full_model.png",
+      "paper_source": "https://arxiv.org/html/2212.06817v2",
+      "caption": "USE와 FiLM EfficientNet, TokenLearner, decoder-only Transformer의 전체 RT-1 구조",
+      "review": "2026-11-29: official HTML author image opened; figure number and caption checked"
+    }
   }
 }
