@@ -2266,5 +2266,95 @@
         ]
       }
     ]
+  },
+  "2610.08150": {
+    "heading": "ViDAL: A Visual Dynamics-Grounded Action Latent Space for Vision-Language-Action Models — 공식 원문 Figure",
+    "intro": "원본 arXiv HTML에서 캡션 및 실제 저자 이미지를 직접 열어 대조했다. 한국어 캡션은 편집 요약이며 원본은 외부 링크다.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 행동 VAE의 시각 동역학 감독과 동결 행동 표현을 통한 VLA 학습·추론",
+        "verified_caption": "행동 VAE의 시각 동역학 감독과 동결 행동 표현을 통한 VLA 학습·추론",
+        "context": "상단 미래 시각 latent L1과 가운데 네 손실을 연결해 읽는다. 아래 왼쪽에는 동결 encoder, 오른쪽에는 동결 decoder가 있으며 영상 모델은 실행 경로에서 빠진다.",
+        "steps": [
+          "상단 미래 시각 latent L1과 가운데 네 손실을 연결해 읽는다. 아래 왼쪽에는 동결 encoder, 오른쪽에는 동결 decoder가 있으며 영상 모델은 실행 경로에서 빠진다.",
+          "평가 수치와 조건은 연결된 본문과 실험 근거표를 확인한다."
+        ]
+      },
+      {
+        "number": 6,
+        "display_number": 6,
+        "placement": "findings",
+        "reading_title": "Figure 6 — Franka 단팔 4과제와 ARX 양팔 3과제의 실물 구성·실행 예시·성공률",
+        "verified_caption": "Franka 단팔 4과제와 ARX 양팔 3과제의 실물 구성·실행 예시·성공률",
+        "context": "상단 52.5→72.5%, 하단 43.3→66.7%는 각 과제 10회 rollout의 평균이다. 하드웨어 카메라 구성과 시연 수가 서로 다르므로 단팔과 양팔의 절대 수치를 직접 비교하지 않는다.",
+        "steps": [
+          "상단 52.5→72.5%, 하단 43.3→66.7%는 각 과제 10회 rollout의 평균이다. 하드웨어 카메라 구성과 시연 수가 서로 다르므로 단팔과 양팔의 절대 수치를 직접 비교하지 않는다.",
+          "평가 수치와 조건은 연결된 본문과 실험 근거표를 확인한다."
+        ]
+      }
+    ]
+  },
+  "2312.13139": {
+    "heading": "Unleashing Large-Scale Video Generative Pre-training for Visual Robot Manipulation — 공식 원문 Figure",
+    "intro": "원본 arXiv HTML에서 캡션 및 실제 저자 이미지를 직접 열어 대조했다. 한국어 캡션은 편집 요약이며 원본은 외부 링크다.",
+    "figures": [
+      {
+        "number": 1,
+        "display_number": 1,
+        "placement": "method",
+        "reading_title": "Figure 1 — 영상 예측 사전학습과 로봇 데이터 후속학습의 공유 GR-1 구조",
+        "verified_caption": "영상 예측 사전학습과 로봇 데이터 후속학습의 공유 GR-1 구조",
+        "context": "좌측 노란 사전학습 블록의 language/image/[OBS]와 우측 파란 후속학습 블록에 추가된 state/[ACT]를 비교한다. 두 출력은 별개 head에서 계산된다.",
+        "steps": [
+          "좌측 노란 사전학습 블록의 language/image/[OBS]와 우측 파란 후속학습 블록에 추가된 state/[ACT]를 비교한다. 두 출력은 별개 head에서 계산된다.",
+          "평가 수치와 조건은 연결된 본문과 실험 근거표를 확인한다."
+        ]
+      },
+      {
+        "number": 7,
+        "display_number": 7,
+        "placement": "findings",
+        "reading_title": "Figure 7 — CALVIN 평균 연속 완료 및 실물 picking/transporting의 영상 학습 제거 실험",
+        "verified_caption": "CALVIN 평균 연속 완료 및 실물 picking/transporting의 영상 학습 제거 실험",
+        "context": "왼쪽 세 그룹은 평균 완료 수이고 오른쪽은 실물 성공률이다. 주황색 scratch 영상 변형은 실물에서 파란 영상 없는 변형보다 낮다. 정확한 CALVIN 수치는 Table 4를 따른다.",
+        "steps": [
+          "왼쪽 세 그룹은 평균 완료 수이고 오른쪽은 실물 성공률이다. 주황색 scratch 영상 변형은 실물에서 파란 영상 없는 변형보다 낮다. 정확한 CALVIN 수치는 Table 4를 따른다.",
+          "평가 수치와 조건은 연결된 본문과 실험 근거표를 확인한다."
+        ]
+      }
+    ]
+  },
+  "2310.17596": {
+    "heading": "MimicGen: A Data Generation System for Scalable Robot Learning using Human Demonstrations — 공식 원문 Figure",
+    "intro": "원본 arXiv HTML에서 캡션 및 실제 저자 이미지를 직접 열어 대조했다. 한국어 캡션은 편집 요약이며 원본은 외부 링크다.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 원천 시연의 물체 중심 구간 분할과 새 장면에서 참고 구간을 변환·실행하는 생성 흐름",
+        "verified_caption": "원천 시연의 물체 중심 구간 분할과 새 장면에서 참고 구간을 변환·실행하는 생성 흐름",
+        "context": "왼쪽 파란 테두리의 참고 구간과 오른쪽 새 물체(노란 컵)를 비교한다. 상대 자세 변환과 현재 손끝에서 시작점까지 보간을 순서대로 읽는다.",
+        "steps": [
+          "왼쪽 파란 테두리의 참고 구간과 오른쪽 새 물체(노란 컵)를 비교한다. 상대 자세 변환과 현재 손끝에서 시작점까지 보간을 순서대로 읽는다.",
+          "평가 수치와 조건은 연결된 본문과 실험 근거표를 확인한다."
+        ]
+      },
+      {
+        "number": 6,
+        "display_number": 6,
+        "placement": "findings",
+        "reading_title": "Figure 6 — Figure 6의 실물 Stack 평가 중 초기 배치 영역을 보여주는 원본 패널(전체 Figure가 아님)",
+        "verified_caption": "Figure 6의 실물 Stack 평가 중 초기 배치 영역을 보여주는 원본 패널(전체 Figure가 아님)",
+        "context": "안쪽과 바깥쪽 사각 영역은 원천과 확장된 초기 배치 범위를 비교하기 위한 그림이다. 본문과 캡션의 색상 설명 순서가 달라 색상에 D0/D1을 단정하지 않는다. 실물 정책 성능은 §6.4를 참조한다.",
+        "steps": [
+          "안쪽과 바깥쪽 사각 영역은 원천과 확장된 초기 배치 범위를 비교하기 위한 그림이다. 본문과 캡션의 색상 설명 순서가 달라 색상에 D0/D1을 단정하지 않는다. 실물 정책 성능은 §6.4를 참조한다.",
+          "평가 수치와 조건은 연결된 본문과 실험 근거표를 확인한다."
+        ]
+      }
+    ]
   }
 }

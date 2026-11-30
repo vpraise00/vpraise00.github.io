@@ -1709,5 +1709,59 @@
       "caption": "USE와 FiLM EfficientNet, TokenLearner, decoder-only Transformer의 전체 RT-1 구조",
       "review": "2026-11-29: official HTML author image opened; figure number and caption checked"
     }
+  },
+  "2610.08150": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2610.08150v1/method2.png",
+      "source": "https://arxiv.org/html/2610.08150v1/method2.png",
+      "paper_source": "https://arxiv.org/html/2610.08150v1",
+      "caption": "행동 VAE의 시각 동역학 감독과 동결 행동 표현을 통한 VLA 학습·추론",
+      "review": "2026-11-30: official HTML author image opened; figure number and caption checked; MimicGen Figure 6 is a single panel where applicable"
+    },
+    "6": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2610.08150v1/realrobot2.png",
+      "source": "https://arxiv.org/html/2610.08150v1/realrobot2.png",
+      "paper_source": "https://arxiv.org/html/2610.08150v1",
+      "caption": "Franka 단팔 4과제와 ARX 양팔 3과제의 실물 구성·실행 예시·성공률",
+      "review": "2026-11-30: official HTML author image opened; figure number and caption checked; MimicGen Figure 6 is a single panel where applicable"
+    }
+  },
+  "2312.13139": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2312.13139v2/overview.png",
+      "source": "https://arxiv.org/html/2312.13139v2/overview.png",
+      "paper_source": "https://arxiv.org/html/2312.13139v2",
+      "caption": "영상 예측 사전학습과 로봇 데이터 후속학습의 공유 GR-1 구조",
+      "review": "2026-11-30: official HTML author image opened; figure number and caption checked; MimicGen Figure 6 is a single panel where applicable"
+    },
+    "7": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2312.13139v2/ablation.png",
+      "source": "https://arxiv.org/html/2312.13139v2/ablation.png",
+      "paper_source": "https://arxiv.org/html/2312.13139v2",
+      "caption": "CALVIN 평균 연속 완료 및 실물 picking/transporting의 영상 학습 제거 실험",
+      "review": "2026-11-30: official HTML author image opened; figure number and caption checked; MimicGen Figure 6 is a single panel where applicable"
+    }
+  },
+  "2310.17596": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2310.17596v1/system_v5.png",
+      "source": "https://arxiv.org/html/2310.17596v1/system_v5.png",
+      "paper_source": "https://arxiv.org/html/2310.17596v1",
+      "caption": "원천 시연의 물체 중심 구간 분할과 새 장면에서 참고 구간을 변환·실행하는 생성 흐름",
+      "review": "2026-11-30: official HTML author image opened; figure number and caption checked; MimicGen Figure 6 is a single panel where applicable"
+    },
+    "6": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2310.17596v1/real_task_1.png",
+      "source": "https://arxiv.org/html/2310.17596v1/real_task_1.png",
+      "paper_source": "https://arxiv.org/html/2310.17596v1",
+      "caption": "Figure 6의 실물 Stack 평가 중 초기 배치 영역을 보여주는 원본 패널(전체 Figure가 아님)",
+      "review": "2026-11-30: official HTML author image opened; figure number and caption checked; MimicGen Figure 6 is a single panel where applicable"
+    }
   }
 }

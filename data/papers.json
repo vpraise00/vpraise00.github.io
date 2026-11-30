@@ -2,6 +2,129 @@
   "last_checked": "2026-11-05T02:00:06Z",
   "papers": [
     {
+      "id": "2310.17596",
+      "slug": "2310.17596",
+      "title": "MimicGen: A Data Generation System for Scalable Robot Learning using Human Demonstrations",
+      "authors": [
+        "Ajay Mandlekar",
+        "Soroush Nasiriany",
+        "Bowen Wen",
+        "Iretiayo Akinola",
+        "Yashraj Narang",
+        "Linxi Fan",
+        "Yuke Zhu",
+        "Dieter Fox"
+      ],
+      "published": "2023-10-26",
+      "updated": "2023-10-26",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2310.17596",
+      "pdf_url": "https://arxiv.org/pdf/2310.17596",
+      "primary_category": "robotics",
+      "categories": [
+        "robotics"
+      ],
+      "tags": [
+        "Robotics",
+        "Imitation Learning",
+        "Data Generation",
+        "MimicGen"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-11-30",
+      "reading_minutes": 24,
+      "project_url": "https://mimicgen.github.io/",
+      "code_url": "",
+      "abstract": "MimicGen은 소수 사람 시연을 물체 기준 하위 작업으로 나누고 새 장면에서 변환·실행·검증하여 대규모 모방학습 데이터를 만든다. 생성 성공률과 정책 성공률을 분리해 분석한다."
+    },
+    {
+      "id": "2312.13139",
+      "slug": "2312.13139",
+      "title": "Unleashing Large-Scale Video Generative Pre-training for Visual Robot Manipulation",
+      "authors": [
+        "Hongtao Wu",
+        "Ya Jing",
+        "Chilam Cheang",
+        "Guangzeng Chen",
+        "Jiafeng Xu",
+        "Xinghang Li",
+        "Minghuan Liu",
+        "Hang Li",
+        "Tao Kong"
+      ],
+      "published": "2023-12-20",
+      "updated": "2023-12-21",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2312.13139",
+      "pdf_url": "https://arxiv.org/pdf/2312.13139",
+      "primary_category": "wam",
+      "categories": [
+        "wam"
+      ],
+      "tags": [
+        "World Model",
+        "Video Pretraining",
+        "GR-1",
+        "CALVIN"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-11-30",
+      "reading_minutes": 24,
+      "project_url": "https://gr1-manipulation.github.io/",
+      "code_url": "",
+      "abstract": "GR-1은 Ego4D 미래 프레임 예측으로 GPT형 정책을 사전학습하고 로봇 상태·행동을 추가해 공동학습한다. 장기 CALVIN 평가와 영상 감독의 독립 효과를 분석한다."
+    },
+    {
+      "id": "2610.08150",
+      "slug": "2610.08150",
+      "title": "ViDAL: A Visual Dynamics-Grounded Action Latent Space for Vision-Language-Action Models",
+      "authors": [
+        "Yuan Xu",
+        "Yixiang Chen",
+        "Qisen Ma",
+        "Jiabing Yang",
+        "Peiyan Li",
+        "Kai Wang",
+        "Jianhua Yang",
+        "Jianlou Si",
+        "Jun Huang",
+        "Jing Liu",
+        "Nianfeng Liu",
+        "Yan Huang",
+        "Liang Wang"
+      ],
+      "published": "2026-10-06",
+      "updated": "2026-10-06",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2610.08150",
+      "pdf_url": "https://arxiv.org/pdf/2610.08150",
+      "primary_category": "vla",
+      "categories": [
+        "vla"
+      ],
+      "tags": [
+        "VLA",
+        "Action VAE",
+        "Visual Dynamics",
+        "Flow Matching"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-11-30",
+      "reading_minutes": 24,
+      "project_url": "",
+      "code_url": "",
+      "abstract": "ViDAL은 미래 장면의 시각적 변화로 행동 잠재공간을 감독하고, 동결 Action VAE를 기존 VLA에 연결한다. RoboTwin의 양팔 조작 이득과 손실별 ablation을 분석한다."
+    },
+    {
       "id": "2611.05372",
       "slug": "2611.05372",
       "title": "PolicyIK: High-Precision Inverse Kinematics for Robot Arms with Reinforcement Learning",

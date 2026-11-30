@@ -11316,5 +11316,485 @@
         "2501.09747"
       ]
     }
+  },
+  "2610.08150": {
+    "summary_ko": "ViDAL은 미래 장면의 시각적 변화로 행동 잠재공간을 감독하고, 동결 Action VAE를 기존 VLA에 연결한다. RoboTwin의 양팔 조작 이득과 손실별 ablation을 분석한다.",
+    "reading_minutes": 24,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-11-30",
+    "editorial_published_at": "2026-11-30",
+    "source_scope_ko": "공식 HTML v1 §3–4, Appendix A–C, Table 1–5, Figure 2·6 원본 및 Figure 7·8 설명 대조. 독립 재현 아님. https://arxiv.org/html/2610.08150v1",
+    "review": {
+      "one_line": "ViDAL은 미래 장면의 시각적 변화로 행동 잠재공간을 감독하고, 동결 Action VAE를 기존 VLA에 연결한다. RoboTwin의 양팔 조작 이득과 손실별 ablation을 분석한다.",
+      "problem": "행동 압축의 목적을 관절 궤적의 복원 오차에만 두면 정책이 실제로 중요한 접촉 및 물체 이동을 표현하는지 알기 어렵다. 예를 들어 컵을 향해 5cm 전진하는 명령은 빈 공간에서는 손의 이동만 만들지만 손끝이 컵에 닿아 있다면 컵의 이동을 유발한다. 이 예시는 설명을 위한 가상 상황이다. 기존 FAST류 압축은 토큰 효율을, 영상 예측형 VLA는 정책 자체에 미래 정보 감독을 제공한다. ViDAL은 그 중간의 행동 인터페이스 자체를 학습 대상으로 삼는다.",
+      "idea": "핵심은 행동을 압축하되 현재 장면을 조건으로 그 행동이 유발할 미래 시각 특징을 예측할 수 있도록 압축기를 제약하는 것이다. 이후 영상 모듈 없이 동결된 행동 인코더/디코더를 다른 정책 학습에 재사용한다. 잠재 행동은 관측이 직접 입력되는 인코더가 아니라 행동 궤적에서 계산되므로 장면별 결과는 별도 predictor가 현재 관측과 함께 해석한다. Figure 2는 이 두 학습 단계를 분리해 읽어야 한다.",
+      "method": "1. 정렬된 시연 준비: H개 행동과 H+1개 영상 프레임을 정렬하고 행동을 정규화한다. 단팔은 32×7 행동, 양팔은 48×14 행동을 사용한다. (Appendix B Table 4)\n\n2. 행동 Gaussian 인코딩: 시간 convolution, residual block, stride로 시간 길이를 1/4로 축소한다. 평균과 분산에서 재매개변수화 표본을 만들고 단팔 8×8, 양팔 12×16 latent를 얻는다. 시간 토큰 감소와 전체 스칼라 감소를 구별해야 한다.\n\n3. 미래 시각 감독: 동결 Wan video VAE로 첫 프레임과 미래 프레임의 시공간 토큰을 추출한다. 단팔 9×64, 양팔 13×48 시각 토큰 중 첫 시점만 현재 문맥으로 쓰고 미래 query가 행동 latent에 cross-attention해 미래 토큰을 함께 예측한다.\n\n4. 표현 사전학습: 대칭적 시간 upsampling 디코더로 행동을 복원한다. 정규화 행동 L1, 시간축 DCT 계수 L1, Gaussian KL 및 미래 시각 latent L1을 합친다. Table 4 설정은 50k steps, Appendix B의 가중치는 1, 1, 10^-4(동역학, 주파수, KL).\n\n5. 정책 후속학습: Action VAE를 동결하고 posterior 평균을 고정 통계로 정규화하여 목표 latent를 만든다. OFT 회귀 또는 π0.5 flow expert가 언어/관측에서 목표를 예측하도록 학습한다. π0.5 행동 전문가 학습률을 VLM의 10배로 설정하는 별도 조정이 있다.\n\n6. 실행: 추론에서는 latent 정규화를 역변환하고 동결 디코더로 행동 chunk를 복원한다. 영상 VAE와 미래 predictor는 필요하지 않다. 분석용 미래 영상 시각화와 실제 제어 계산 그래프를 구분한다.",
+      "findings": "Table 1 LIBERO: π0.5 96.9→98.1% (4 suite 평균, Long 92.4→95.6%; OFT 96.8→97.1%는 4 suite 단일 정책 조건.)\nTable 1 외부 비교: FASTer 97.9%, π0-FAST 94.2% (외부 비교 행은 모든 학습 예산과 backbone이 동일한 것은 아니다.)\nTable 2 RoboTwin: π0.5 Clean 54.3→65.5%, Random 33.2→43.1% (50개 과제, Clean 50개 시연씩 총 2500개; 각 조건 과제당 100 rollout.)\nTable 2 OFT: 50.4→54.6% / 2.2→4.0% (StarVLA-OFT Clean/Random. 무작위 장면에서 절대 성공률은 여전히 낮다.)\nTable 3 손실: 57.4/38.3 → 65.5/43.1% (vanilla Action VAE 대비 전체, Clean/Random. 모든 변형은 복원 손실 사용.)\nTable 3 제거: 동역학 62.2/40.1%, DCT 63.1/40.4%, KL 63.2/39.7% (각 손실 하나만 제외해 Action VAE부터 재학습, π0.5 동일 벤치마크.)\nFigure 6 Franka: 52.5→72.5% (4 과제 각 50개 시연, 각 10회 평가. 평균 20%p 향상.)\nFigure 6 ARX: 43.3→66.7% (3 과제 각 100개 시연, 각 10회 평가. 평균 23.4%p 향상(반올림).)\nAppendix C Table 5 반례: Click Bell 64→53% / 77→51% (π0.5 Clean/Random의 하락 과제. 평균 향상이 모든 과제 개선을 보장하지 않는다.)",
+      "limitations": "실물 과제당 10회는 작은 표본이며 독립 재현이나 통계적 유의성을 보장하지 않는다. 벤치마크 및 로봇마다 별도 Action VAE를 학습하므로 하나의 표현을 아무 로봇에나 무학습 전이했다는 근거는 없다. π0.5의 학습률 변경은 별도 통제 필요. 영상 특징은 물리량의 직접 감독이 아니며 접촉력·마찰 계수를 식별했다는 결론은 과도하다. Random의 절대 성능은 제한적이다. Figure 6의 실물 결과는 시뮬레이션 정책 그대로의 zero-shot 전이가 아니라 해당 실물 데이터로 학습한 결과다.",
+      "questions": [
+        "동일 파라미터와 학습률 조건에서 미래 감독이 행동 복원만 사용하는 latent보다 접촉 조작에 유리한지 검증한다.",
+        "RoboTwin Clean 50×50 시연을 고정하고 Action VAE H=48, D=16, 50k steps를 기준으로 3 seed 실험; Random 초기 상태와 평가 seed를 공유한다.",
+        "raw-action π0.5(기존 및 10배 expert LR), vanilla VAE, DCT only, dynamics only, full, 시간 순서를 섞은 미래 특징, 현재 프레임 복원 대조군.",
+        "Clean/Random 과제별 성공률 및 paired bootstrap CI, 행동 복원 오차, 접촉 전후 궤적 오차, latent covariance, end-to-end latency.",
+        "실패를 물체 오인·접촉 타이밍·양팔 간섭·디코더 오류로 분리하고 실물에서 안전 제한을 적용한다. 서로 다른 플랫폼 훈련 예산을 따로 기록한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "행동 압축의 목적을 관절 궤적의 복원 오차에만 두면 정책이 실제로 중요한 접촉 및 물체 이동을 표현하는지 알기 어렵다. 예를 들어 컵을 향해 5cm 전진하는 명령은 빈 공간에서는 손의 이동만 만들지만 손끝이 컵에 닿아 있다면 컵의 이동을 유발한다. 이 예시는 설명을 위한 가상 상황이다. 기존 FAST류 압축은 토큰 효율을, 영상 예측형 VLA는 정책 자체에 미래 정보 감독을 제공한다. ViDAL은 그 중간의 행동 인터페이스 자체를 학습 대상으로 삼는다.\n\n핵심은 행동을 압축하되 현재 장면을 조건으로 그 행동이 유발할 미래 시각 특징을 예측할 수 있도록 압축기를 제약하는 것이다. 이후 영상 모듈 없이 동결된 행동 인코더/디코더를 다른 정책 학습에 재사용한다. 잠재 행동은 관측이 직접 입력되는 인코더가 아니라 행동 궤적에서 계산되므로 장면별 결과는 별도 predictor가 현재 관측과 함께 해석한다. Figure 2는 이 두 학습 단계를 분리해 읽어야 한다.",
+      "pipeline": [
+        {
+          "title": "정렬된 시연 준비",
+          "detail": "H개 행동과 H+1개 영상 프레임을 정렬하고 행동을 정규화한다. 단팔은 32×7 행동, 양팔은 48×14 행동을 사용한다. (Appendix B Table 4)",
+          "io": "a, o"
+        },
+        {
+          "title": "행동 Gaussian 인코딩",
+          "detail": "시간 convolution, residual block, stride로 시간 길이를 1/4로 축소한다. 평균과 분산에서 재매개변수화 표본을 만들고 단팔 8×8, 양팔 12×16 latent를 얻는다. 시간 토큰 감소와 전체 스칼라 감소를 구별해야 한다.",
+          "io": "H×d → H/4×D"
+        },
+        {
+          "title": "미래 시각 감독",
+          "detail": "동결 Wan video VAE로 첫 프레임과 미래 프레임의 시공간 토큰을 추출한다. 단팔 9×64, 양팔 13×48 시각 토큰 중 첫 시점만 현재 문맥으로 쓰고 미래 query가 행동 latent에 cross-attention해 미래 토큰을 함께 예측한다.",
+          "io": "z0, za → zf"
+        },
+        {
+          "title": "표현 사전학습",
+          "detail": "대칭적 시간 upsampling 디코더로 행동을 복원한다. 정규화 행동 L1, 시간축 DCT 계수 L1, Gaussian KL 및 미래 시각 latent L1을 합친다. Table 4 설정은 50k steps, Appendix B의 가중치는 1, 1, 10^-4(동역학, 주파수, KL).",
+          "io": "four losses"
+        },
+        {
+          "title": "정책 후속학습",
+          "detail": "Action VAE를 동결하고 posterior 평균을 고정 통계로 정규화하여 목표 latent를 만든다. OFT 회귀 또는 π0.5 flow expert가 언어/관측에서 목표를 예측하도록 학습한다. π0.5 행동 전문가 학습률을 VLM의 10배로 설정하는 별도 조정이 있다.",
+          "io": "VLA → normalized latent"
+        },
+        {
+          "title": "실행",
+          "detail": "추론에서는 latent 정규화를 역변환하고 동결 디코더로 행동 chunk를 복원한다. 영상 VAE와 미래 predictor는 필요하지 않다. 분석용 미래 영상 시각화와 실제 제어 계산 그래프를 구분한다.",
+          "io": "latent → robot action"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "현재 장면 조건",
+          "body": "초기 시각 latent는 같은 행동에 서로 다른 결과가 대응하는 모호성을 완화한다. 미래 토큰은 동결된 표적이므로 예측기가 표적 자체를 바꾸는 식으로 손실을 줄일 수 없다.",
+          "watch": "행동 encoder에는 영상이 직접 들어가지 않는다."
+        },
+        {
+          "title": "DCT 손실",
+          "body": "시간축의 주파수 계수에 복원 오차를 부여해 시간 영역의 점별 평균만으로는 놓치기 쉬운 빠른 동작과 부드러운 저주파 궤적을 함께 감독한다.",
+          "watch": "FAST와 달리 DCT를 이산 토큰으로 바꾸지는 않는다."
+        },
+        {
+          "title": "KL 정규화",
+          "body": "표현학습에서는 확률 표본을 사용하고 정책 학습에서는 평균을 목표로 한다. 약한 KL은 분포 정규화 부족, 강한 KL은 정보 소실 위험을 가진다.",
+          "watch": "Figure 3의 차원·길이·가중치 sweep은 최적값의 보편성을 보장하지 않는다."
+        },
+        {
+          "title": "Flow Matching",
+          "body": "연속 latent는 기존 flow expert의 학습 공간을 바꾼다. 본문 Eq.7의 보간 방향과 벡터장 표기 부호는 구현의 시간 진행 규약과 대조해야 하며 임의로 수정하지 않는다.",
+          "watch": "같은 원본 행동 expert라도 적응 학습률이 달라진다."
+        },
+        {
+          "title": "기하 분포",
+          "body": "Figure 7에서 원 행동의 첫 PCA 성분 설명분산 40.9%가 latent에서는 15.6%, 참여비율은 4.7→14.6으로 보고된다. 분산이 더 많은 축에 퍼져 있다는 관찰이지 인과적 disentanglement 증거는 아니다.",
+          "watch": "서로 다른 차원의 표현에서 PCA 비교를 해석할 때 정규화 조건도 중요하다."
+        },
+        {
+          "title": "영상 복원",
+          "body": "Figure 8의 장면은 초기 특징과 행동 latent로 미래 특징을 예측한 뒤 영상 디코더를 통해 시각화한 것이다. 이는 학습된 표현의 결과 예측 가능성을 보여주는 정성 분석이다.",
+          "watch": "실제 추론에 영상 생성이 추가되는 WAM과 구별한다."
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 1 LIBERO",
+          "value": "π0.5 96.9→98.1%",
+          "context": "4 suite 평균, Long 92.4→95.6%; OFT 96.8→97.1%는 4 suite 단일 정책 조건."
+        },
+        {
+          "metric": "Table 1 외부 비교",
+          "value": "FASTer 97.9%, π0-FAST 94.2%",
+          "context": "외부 비교 행은 모든 학습 예산과 backbone이 동일한 것은 아니다."
+        },
+        {
+          "metric": "Table 2 RoboTwin",
+          "value": "π0.5 Clean 54.3→65.5%, Random 33.2→43.1%",
+          "context": "50개 과제, Clean 50개 시연씩 총 2500개; 각 조건 과제당 100 rollout."
+        },
+        {
+          "metric": "Table 2 OFT",
+          "value": "50.4→54.6% / 2.2→4.0%",
+          "context": "StarVLA-OFT Clean/Random. 무작위 장면에서 절대 성공률은 여전히 낮다."
+        },
+        {
+          "metric": "Table 3 손실",
+          "value": "57.4/38.3 → 65.5/43.1%",
+          "context": "vanilla Action VAE 대비 전체, Clean/Random. 모든 변형은 복원 손실 사용."
+        },
+        {
+          "metric": "Table 3 제거",
+          "value": "동역학 62.2/40.1%, DCT 63.1/40.4%, KL 63.2/39.7%",
+          "context": "각 손실 하나만 제외해 Action VAE부터 재학습, π0.5 동일 벤치마크."
+        },
+        {
+          "metric": "Figure 6 Franka",
+          "value": "52.5→72.5%",
+          "context": "4 과제 각 50개 시연, 각 10회 평가. 평균 20%p 향상."
+        },
+        {
+          "metric": "Figure 6 ARX",
+          "value": "43.3→66.7%",
+          "context": "3 과제 각 100개 시연, 각 10회 평가. 평균 23.4%p 향상(반올림)."
+        },
+        {
+          "metric": "Appendix C Table 5 반례",
+          "value": "Click Bell 64→53% / 77→51%",
+          "context": "π0.5 Clean/Random의 하락 과제. 평균 향상이 모든 과제 개선을 보장하지 않는다."
+        }
+      ],
+      "evidence_note": "공식 HTML v1 §3–4, Appendix A–C, Table 1–5, Figure 2·6 원본 및 Figure 7·8 설명 대조. 독립 재현 아님. https://arxiv.org/html/2610.08150v1",
+      "comparison": "FAST가 행동 시퀀스를 주파수 계수 및 토큰으로 표현하고 DreamVLA가 정책에 미래 특징을 주입하는 것과 달리, ViDAL은 동역학 감독을 분리된 연속 행동 인터페이스에 집중한다. 정책을 바꾸어도 같은 벤치마크의 Action VAE를 재사용할 수 있지만 플랫폼 사이의 통합은 별개 문제다.",
+      "reading_guide": [
+        "공식 HTML v1 §3–4, Appendix A–C, Table 1–5, Figure 2·6 원본 및 Figure 7·8 설명 대조. 독립 재현 아님. https://arxiv.org/html/2610.08150v1",
+        "실물 과제당 10회는 작은 표본이며 독립 재현이나 통계적 유의성을 보장하지 않는다. 벤치마크 및 로봇마다 별도 Action VAE를 학습하므로 하나의 표현을 아무 로봇에나 무학습 전이했다는 근거는 없다. π0.5의 학습률 변경은 별도 통제 필요. 영상 특징은 물리량의 직접 감독이 아니며 접촉력·마찰 계수를 식별했다는 결론은 과도하다. Random의 절대 성능은 제한적이다. Figure 6의 실물 결과는 시뮬레이션 정책 그대로의 zero-shot 전이가 아니라 해당 실물 데이터로 학습한 결과다.",
+        "Clean/Random 과제별 성공률 및 paired bootstrap CI, 행동 복원 오차, 접촉 전후 궤적 오차, latent covariance, end-to-end latency.",
+        "실패를 물체 오인·접촉 타이밍·양팔 간섭·디코더 오류로 분리하고 실물에서 안전 제한을 적용한다. 서로 다른 플랫폼 훈련 예산을 따로 기록한다."
+      ],
+      "replication": {
+        "hypothesis": "동일 파라미터와 학습률 조건에서 미래 감독이 행동 복원만 사용하는 latent보다 접촉 조작에 유리한지 검증한다.",
+        "setup": "RoboTwin Clean 50×50 시연을 고정하고 Action VAE H=48, D=16, 50k steps를 기준으로 3 seed 실험; Random 초기 상태와 평가 seed를 공유한다.",
+        "baselines": "raw-action π0.5(기존 및 10배 expert LR), vanilla VAE, DCT only, dynamics only, full, 시간 순서를 섞은 미래 특징, 현재 프레임 복원 대조군.",
+        "metrics": "Clean/Random 과제별 성공률 및 paired bootstrap CI, 행동 복원 오차, 접촉 전후 궤적 오차, latent covariance, end-to-end latency.",
+        "risks": "실패를 물체 오인·접촉 타이밍·양팔 간섭·디코더 오류로 분리하고 실물에서 안전 제한을 적용한다. 서로 다른 플랫폼 훈련 예산을 따로 기록한다."
+      },
+      "related": [
+        "2501.09747",
+        "2507.04447",
+        "2504.16054"
+      ]
+    }
+  },
+  "2312.13139": {
+    "summary_ko": "GR-1은 Ego4D 미래 프레임 예측으로 GPT형 정책을 사전학습하고 로봇 상태·행동을 추가해 공동학습한다. 장기 CALVIN 평가와 영상 감독의 독립 효과를 분석한다.",
+    "reading_minutes": 24,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-11-30",
+    "editorial_published_at": "2026-11-30",
+    "source_scope_ko": "공식 HTML v2 §3–4, Appendix A.1–A.5, Table 1–5·7, Figure 1·7 원저자 이미지 및 Figure 5·6 설명 대조. 독립 재현 아님. https://arxiv.org/html/2312.13139v2",
+    "review": {
+      "one_line": "GR-1은 Ego4D 미래 프레임 예측으로 GPT형 정책을 사전학습하고 로봇 상태·행동을 추가해 공동학습한다. 장기 CALVIN 평가와 영상 감독의 독립 효과를 분석한다.",
+      "problem": "로봇 시연은 비싸고 인터넷이나 인간의 일인칭 영상에는 로봇 제어 명령이 없다. 정적 이미지 표현을 잘 학습해도 물체를 집은 뒤 어떻게 움직이는지 같은 시간 구조가 정책에 직접 반영되지는 않을 수 있다. 예컨대 서랍 손잡이가 당겨질 때 주변 고정 구조와 서랍 본체의 상대 이동을 예상하면 조작을 지속할 방향에 대한 단서가 된다(설명용 예시). GR-1은 행동 없는 영상과 행동 있는 로봇 시연을 순차적으로 학습 가능한 공통 구조를 제안한다.",
+      "idea": "별도 영상 생성기에서 계획을 뽑아 역동역학 모델에 주는 대신 공유 causal Transformer의 학습 가능한 [OBS]와 [ACT] 출력 위치를 사용한다. 영상 사전학습 단계는 [OBS]만, 로봇 후속학습은 관측·상태 및 [ACT]를 추가한다. 미래 픽셀 손실이 행동 예측과 공유된 표현에 영향을 주되, 미래 영상의 픽셀을 먼저 생성해서 행동 후보를 최적화하는 MPC는 아니다.",
+      "method": "1. 영상 데이터 구성: Ego4D의 언어 설명이 있는 약 80만 개 3초 clip, 800만 프레임을 활용한다. 원 데이터셋 3500시간 이상과 실제 선택된 clip 규모를 구별한다. 프레임 간격 1/3초.\n\n2. 모달리티 인코딩: 동결 CLIP 텍스트 인코더, 동결 MAE ViT의 CLS·patch 특징과 Perceiver resampler를 이용한다. 로봇 후속학습에서는 6D 말단 자세 및 binary gripper를 linear layer로 부호화한다.\n\n3. 시퀀스와 attention: 매 시점 언어 토큰을 반복하고 동일 시점 토큰에 학습된 시간 embedding을 더한다. 12층/12헤드/hidden 384 GPT형 causal attention. [OBS]/[ACT]는 다른 토큰의 attention 대상에서 제외한다.\n\n4. 영상 사전학습: [OBS] 출력과 위치가 있는 mask token을 영상 decoder로 전달해 미래 patch를 복원한다. 픽셀 MSE, patch별 정규화 표적; Table 3 AdamW, batch 1024, 50 epochs.\n\n5. 로봇 공동 미세조정: 현재 상태/관측 이력과 [ACT]를 추가한다. 말단 delta XYZ/Euler Smooth-L1, gripper BCE, 영상 MSE를 합산한다. 이력 길이 10, 미래 3 step, CALVIN batch 512·20 epochs. 전체 195M 중 46M trainable.\n\n6. 폐루프 실행: 현재 이력과 지시로 직접 행동을 예측해 실행하고 새 관측을 넣는다. 다음 하위 지시는 현재 지시 성공 뒤 제공되는 CALVIN 프로토콜이다. 영상 생성에서 행동을 검색하는 방식이 아니다.",
+      "findings": "Table 1 ABCD→D: HULC 3.06→GR-1 4.21 (5개 연속 과제 평균 완료 수; 1000 chains, 과제 360 step 제한.)\nTable 1 완수율: 38.3→73.1% (HULC 대비 5개 모두 완료, 첫 작업 성공률 88.9→94.9%와 별도.)\nTable 1 ABC→D: RT-1 53.3%, GR-1 85.4% (첫 작업 성공률. 5개 모두 1.3% / 40.1%, GR-1 평균 3.06. D는 학습하지 않음.)\nTable 1 10% data: HULC 66.8% / 1.11, GR-1 77.8% / 2.00 (첫 작업 및 평균 길이. 22,966 중 2,244 trajectory, 과제당 66개.)\nTable 1 unseen language: 76.4% / 2.17 (GR-1 첫 작업/평균 길이; 34 과제별 GPT-4 동의 표현 50개에서 표본화.)\nTable 2 실물 운반: 79/73/30% (seen/새 instance/새 category; RT-1 27/13/0%, MT-R3M 15/13/10%.)\nTable 2 실물 서랍: 75% vs RT-1 35%, MT-R3M 30% (열기/닫기. 학습 시연 2856개; 운반 학습은 1775개.)\nTable 4 영상 ablation: 3.33→3.82→4.21 (ABCD→D에서 영상 없음, scratch 영상 있음, 사전학습+영상 있음. 10% data 1.04→1.52→2.00.)\nTable 5 미래 step: 3.61/3.82/3.67 (1/3/5 step, 사전학습 없이 비교; 평균 완료 과제 수.)",
+      "limitations": "CALVIN의 성공률은 첫 작업 성공과 5개 연속 완료를 구분해야 한다. HULC/MCIL은 비언어 데이터도 사용하지만 RT-1/MT-R3M/GR-1은 언어 주석 subset을 사용하므로 완전히 동일한 데이터 구성은 아니다. MT-R3M은 동일 trainable parameter 규모의 비교이나 영상 사전학습 목적과 특징 추출 방식이 다르다. 실물 미지 범주 30%는 제한된 과일·채소 범주에서의 성과이며 비슷한 색의 물체를 혼동한다. 서랍에서는 손잡이 미접촉 및 완전 폐쇄 실패가 발생한다. 미래 영상에서 가려진 물체가 소실되는 정성 한계도 보고된다. 실물 평가 반복 수는 검토한 Table 2 및 Appendix A.3에 명시되지 않아 추정하지 않았다.",
+      "questions": [
+        "미래 영상 감독과 사전학습이 같은 정책 용량에서 각각 장기 작업에 도움이 되는지 확인한다.",
+        "CALVIN ABC→D와 ABCD→D를 분리하고 동일 언어 주석 subset, 10 frame history, seed 3개, 1000개 평가 chain을 고정한다. Table 3 schedule을 시작점으로 사용한다.",
+        "영상 없음, scratch 영상 있음, 사전학습+영상 있음, 사전학습 후 영상 손실 제거, 순서를 섞은 인간 영상 및 현재 프레임 복원 대조군. 미래 1/3/5 step 비교.",
+        "첫 과제, 5개 전체 및 평균 길이, task별 성공률, 초기 실패 위치, 영상 특징 오차, 추론 p50/p95 지연, 학습 compute를 함께 기록한다.",
+        "사전학습 데이터·모델 용량 차이 및 언어 평가 표현 중복을 통제한다. 실물은 색상·형태 변화와 접촉 실패를 나누어 보고한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "로봇 시연은 비싸고 인터넷이나 인간의 일인칭 영상에는 로봇 제어 명령이 없다. 정적 이미지 표현을 잘 학습해도 물체를 집은 뒤 어떻게 움직이는지 같은 시간 구조가 정책에 직접 반영되지는 않을 수 있다. 예컨대 서랍 손잡이가 당겨질 때 주변 고정 구조와 서랍 본체의 상대 이동을 예상하면 조작을 지속할 방향에 대한 단서가 된다(설명용 예시). GR-1은 행동 없는 영상과 행동 있는 로봇 시연을 순차적으로 학습 가능한 공통 구조를 제안한다.\n\n별도 영상 생성기에서 계획을 뽑아 역동역학 모델에 주는 대신 공유 causal Transformer의 학습 가능한 [OBS]와 [ACT] 출력 위치를 사용한다. 영상 사전학습 단계는 [OBS]만, 로봇 후속학습은 관측·상태 및 [ACT]를 추가한다. 미래 픽셀 손실이 행동 예측과 공유된 표현에 영향을 주되, 미래 영상의 픽셀을 먼저 생성해서 행동 후보를 최적화하는 MPC는 아니다.",
+      "pipeline": [
+        {
+          "title": "영상 데이터 구성",
+          "detail": "Ego4D의 언어 설명이 있는 약 80만 개 3초 clip, 800만 프레임을 활용한다. 원 데이터셋 3500시간 이상과 실제 선택된 clip 규모를 구별한다. 프레임 간격 1/3초.",
+          "io": "language + frames"
+        },
+        {
+          "title": "모달리티 인코딩",
+          "detail": "동결 CLIP 텍스트 인코더, 동결 MAE ViT의 CLS·patch 특징과 Perceiver resampler를 이용한다. 로봇 후속학습에서는 6D 말단 자세 및 binary gripper를 linear layer로 부호화한다.",
+          "io": "aligned embeddings"
+        },
+        {
+          "title": "시퀀스와 attention",
+          "detail": "매 시점 언어 토큰을 반복하고 동일 시점 토큰에 학습된 시간 embedding을 더한다. 12층/12헤드/hidden 384 GPT형 causal attention. [OBS]/[ACT]는 다른 토큰의 attention 대상에서 제외한다.",
+          "io": "causal context"
+        },
+        {
+          "title": "영상 사전학습",
+          "detail": "[OBS] 출력과 위치가 있는 mask token을 영상 decoder로 전달해 미래 patch를 복원한다. 픽셀 MSE, patch별 정규화 표적; Table 3 AdamW, batch 1024, 50 epochs.",
+          "io": "future image"
+        },
+        {
+          "title": "로봇 공동 미세조정",
+          "detail": "현재 상태/관측 이력과 [ACT]를 추가한다. 말단 delta XYZ/Euler Smooth-L1, gripper BCE, 영상 MSE를 합산한다. 이력 길이 10, 미래 3 step, CALVIN batch 512·20 epochs. 전체 195M 중 46M trainable.",
+          "io": "action + image losses"
+        },
+        {
+          "title": "폐루프 실행",
+          "detail": "현재 이력과 지시로 직접 행동을 예측해 실행하고 새 관측을 넣는다. 다음 하위 지시는 현재 지시 성공 뒤 제공되는 CALVIN 프로토콜이다. 영상 생성에서 행동을 검색하는 방식이 아니다.",
+          "io": "action → observation"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "언어 반복",
+          "body": "각 시점에 명령을 다시 넣어 다수의 이미지 토큰이 언어 문맥을 희석하는 문제를 완화하려는 설계다.",
+          "watch": "언어 encoder를 동결하므로 미세조정 중 어휘 지식을 보존하려는 의도와 별개로 실제 의미 일반화는 평가해야 한다."
+        },
+        {
+          "title": "영상 query",
+          "body": "[OBS]와 위치별 mask token으로 미래 patch를 복원한다. 행동 이전의 공유 특징을 통해 시간 구조를 지도하지만 예측 픽셀을 행동 head의 필수 입력으로 삼지는 않는다.",
+          "watch": "이미지 품질과 제어 성능은 동일 지표가 아니다."
+        },
+        {
+          "title": "행동 query",
+          "body": "[ACT] 출력에 3층 MLP와 arm/gripper head를 적용한다. 연속 말단 동작과 이진 gripper의 손실을 분리한다.",
+          "watch": "액션 chunk diffusion을 사용하는 GR-2와 혼동하지 않는다."
+        },
+        {
+          "title": "마스크",
+          "body": "미래 출력 위치의 토큰을 attention 대상에서 제외하고 관측 이력을 통해 예측한다. 즉 이전 출력 슬롯을 다시 입력하여 미래 상태를 autoregressive rollout하는 모델은 아니다.",
+          "watch": "Figure 1은 사전학습에서 후속학습으로 가중치가 이동하는 구조를 보인다."
+        },
+        {
+          "title": "시간 예측 거리",
+          "body": "Table 5에서 사전학습 없이 1/3/5 step을 비교하면 평균 완료 길이 3.61/3.82/3.67이다. 너무 가까운 영상은 변화가 작고 너무 먼 영상은 현재 행동에 덜 직접적일 수 있다.",
+          "watch": "이 원인 설명은 저자의 가설이며 다른 프레임율에서는 최적 step이 달라질 수 있다."
+        },
+        {
+          "title": "공동학습의 효과",
+          "body": "Table 4에서 영상 손실만 추가한 scratch와 영상 사전학습까지 한 모델을 단계적으로 비교한다. 실물 Figure 7(b)에서는 scratch 영상 추가가 영상 없는 모델보다 오히려 낮다.",
+          "watch": "미래 영상 감독을 추가하는 것만으로 실물 성공이 보장되는 것은 아니다."
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 1 ABCD→D",
+          "value": "HULC 3.06→GR-1 4.21",
+          "context": "5개 연속 과제 평균 완료 수; 1000 chains, 과제 360 step 제한."
+        },
+        {
+          "metric": "Table 1 완수율",
+          "value": "38.3→73.1%",
+          "context": "HULC 대비 5개 모두 완료, 첫 작업 성공률 88.9→94.9%와 별도."
+        },
+        {
+          "metric": "Table 1 ABC→D",
+          "value": "RT-1 53.3%, GR-1 85.4%",
+          "context": "첫 작업 성공률. 5개 모두 1.3% / 40.1%, GR-1 평균 3.06. D는 학습하지 않음."
+        },
+        {
+          "metric": "Table 1 10% data",
+          "value": "HULC 66.8% / 1.11, GR-1 77.8% / 2.00",
+          "context": "첫 작업 및 평균 길이. 22,966 중 2,244 trajectory, 과제당 66개."
+        },
+        {
+          "metric": "Table 1 unseen language",
+          "value": "76.4% / 2.17",
+          "context": "GR-1 첫 작업/평균 길이; 34 과제별 GPT-4 동의 표현 50개에서 표본화."
+        },
+        {
+          "metric": "Table 2 실물 운반",
+          "value": "79/73/30%",
+          "context": "seen/새 instance/새 category; RT-1 27/13/0%, MT-R3M 15/13/10%."
+        },
+        {
+          "metric": "Table 2 실물 서랍",
+          "value": "75% vs RT-1 35%, MT-R3M 30%",
+          "context": "열기/닫기. 학습 시연 2856개; 운반 학습은 1775개."
+        },
+        {
+          "metric": "Table 4 영상 ablation",
+          "value": "3.33→3.82→4.21",
+          "context": "ABCD→D에서 영상 없음, scratch 영상 있음, 사전학습+영상 있음. 10% data 1.04→1.52→2.00."
+        },
+        {
+          "metric": "Table 5 미래 step",
+          "value": "3.61/3.82/3.67",
+          "context": "1/3/5 step, 사전학습 없이 비교; 평균 완료 과제 수."
+        }
+      ],
+      "evidence_note": "공식 HTML v2 §3–4, Appendix A.1–A.5, Table 1–5·7, Figure 1·7 원저자 이미지 및 Figure 5·6 설명 대조. 독립 재현 아님. https://arxiv.org/html/2312.13139v2",
+      "comparison": "RT-2가 웹 이미지-언어 지식을 행동 토큰에 전이한 것과 달리 GR-1은 사람의 시간적 영상 지식을 공유 Transformer에 사전학습한다. 후속 GR-2의 대규모 영상 토큰 모델과 cVAE 궤적 출력에 이르는 계보를 이해하는 데 중요한 초기 연구다. 엄밀한 action-conditioned 세계모델과 달리 GR-1은 과거 관측과 지시에서 미래 영상과 행동을 예측하는 정책이다.",
+      "reading_guide": [
+        "공식 HTML v2 §3–4, Appendix A.1–A.5, Table 1–5·7, Figure 1·7 원저자 이미지 및 Figure 5·6 설명 대조. 독립 재현 아님. https://arxiv.org/html/2312.13139v2",
+        "CALVIN의 성공률은 첫 작업 성공과 5개 연속 완료를 구분해야 한다. HULC/MCIL은 비언어 데이터도 사용하지만 RT-1/MT-R3M/GR-1은 언어 주석 subset을 사용하므로 완전히 동일한 데이터 구성은 아니다. MT-R3M은 동일 trainable parameter 규모의 비교이나 영상 사전학습 목적과 특징 추출 방식이 다르다. 실물 미지 범주 30%는 제한된 과일·채소 범주에서의 성과이며 비슷한 색의 물체를 혼동한다. 서랍에서는 손잡이 미접촉 및 완전 폐쇄 실패가 발생한다. 미래 영상에서 가려진 물체가 소실되는 정성 한계도 보고된다. 실물 평가 반복 수는 검토한 Table 2 및 Appendix A.3에 명시되지 않아 추정하지 않았다.",
+        "첫 과제, 5개 전체 및 평균 길이, task별 성공률, 초기 실패 위치, 영상 특징 오차, 추론 p50/p95 지연, 학습 compute를 함께 기록한다.",
+        "사전학습 데이터·모델 용량 차이 및 언어 평가 표현 중복을 통제한다. 실물은 색상·형태 변화와 접촉 실패를 나누어 보고한다."
+      ],
+      "replication": {
+        "hypothesis": "미래 영상 감독과 사전학습이 같은 정책 용량에서 각각 장기 작업에 도움이 되는지 확인한다.",
+        "setup": "CALVIN ABC→D와 ABCD→D를 분리하고 동일 언어 주석 subset, 10 frame history, seed 3개, 1000개 평가 chain을 고정한다. Table 3 schedule을 시작점으로 사용한다.",
+        "baselines": "영상 없음, scratch 영상 있음, 사전학습+영상 있음, 사전학습 후 영상 손실 제거, 순서를 섞은 인간 영상 및 현재 프레임 복원 대조군. 미래 1/3/5 step 비교.",
+        "metrics": "첫 과제, 5개 전체 및 평균 길이, task별 성공률, 초기 실패 위치, 영상 특징 오차, 추론 p50/p95 지연, 학습 compute를 함께 기록한다.",
+        "risks": "사전학습 데이터·모델 용량 차이 및 언어 평가 표현 중복을 통제한다. 실물은 색상·형태 변화와 접촉 실패를 나누어 보고한다."
+      },
+      "related": [
+        "2410.06158",
+        "2307.15818",
+        "2507.04447"
+      ]
+    }
+  },
+  "2310.17596": {
+    "summary_ko": "MimicGen은 소수 사람 시연을 물체 기준 하위 작업으로 나누고 새 장면에서 변환·실행·검증하여 대규모 모방학습 데이터를 만든다. 생성 성공률과 정책 성공률을 분리해 분석한다.",
+    "reading_minutes": 24,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-11-30",
+    "editorial_published_at": "2026-11-30",
+    "source_scope_ko": "공식 HTML v1 §3–7, Appendix D/F/K/M/N/O/P/Q/R, Figure 2·6(실물 Stack 좌측 패널), Figure 4 결과, Table N.1/N.2/P.1 대조. 독립 재현 아님. https://arxiv.org/html/2310.17596v1",
+    "review": {
+      "one_line": "MimicGen은 소수 사람 시연을 물체 기준 하위 작업으로 나누고 새 장면에서 변환·실행·검증하여 대규모 모방학습 데이터를 만든다. 생성 성공률과 정책 성공률을 분리해 분석한다.",
+      "problem": "모든 물체 위치와 초기 장면마다 사람 시연을 다시 모으면 비용이 커진다. 동일한 머그컵 집기 기술은 머그가 왼쪽에 있든 오른쪽에 있든 컵과 손의 상대 자세 측면에서는 유사하다. 예를 들어 컵을 잡은 뒤 서랍에 넣는 작업은 컵 기준 접근과 서랍 기준 배치로 나뉜다(설명용 예시). 단순한 관절 궤적 replay는 물체가 움직이면 실패하고 이미지 증강만으로는 실제 접촉의 새로운 상태·행동 쌍을 만들지 못한다.",
+      "idea": "MimicGen은 사람 시연을 알려진 물체 중심 subtask로 분할한 후, 각 subtask에서 참고 시연의 말단 제어 목표와 물체의 상대 자세를 새 장면에 보존하도록 변환한다. 새로 실행하여 관측·행동을 수집하고 실제 성공 궤적만 채택한다. 생성 시 물체 pose와 종료 판정이 필요하지만, 생성한 이미지 정책의 배포 시에는 ground-truth pose가 필수는 아니다. Figure 2에서 데이터 생성기와 최종 모방 정책을 구분해야 한다.",
+      "method": "1. 원천 시연: 대부분 과제 D0에서 10개 teleoperation 시연, Mobile Kitchen 25개. 각 시연에는 상태와 delta end-effector pose, gripper 명령이 포함된다.\n\n2. 하위 작업 분할: 사전에 알려진 물체 중심 subtask 순서에 따라 종료 지표로 시연을 분할한다. 이 단계는 자동으로 새로운 기술의 의미를 발견하는 학습이 아니다.\n\n3. 참고 구간 선택: 새 장면에서 현재 subtask에 맞는 원천 구간을 고른다. 대부분 random, Square/Nut Assembly 등은 물체 pose 거리 기반 상위 3개에서 무작위 선택; 일부 pick-and-place는 subtask별 재선택.\n\n4. 좌표 변환과 연결: 물체 기준 말단 상대 자세를 유지하도록 새 world 목표를 계산한다. 현재 말단에서 변환 구간 시작점까지 보간을 붙인다. 회전·이동 행렬 곱의 순서는 Appendix M의 frame convention을 따른다.\n\n5. 실행과 필터링: 각 목표를 현재 상태 기준 delta pose로 변환해 원래 gripper 명령과 함께 실행한다. 기본 Gaussian noise 0.05(그리퍼 제외), 보간 5 step. 전체 task 성공만 저장하고 실패 시 재시도한다.\n\n6. 모방학습 및 배포: 각 변형에서 일반적으로 1000개 성공 시연을 모아 BC-RNN을 학습한다. RGB front/wrist 영상 및 말단·그리퍼 상태를 이용하는 image policy는 별도 물체 pose 입력 없이 실행할 수 있다.",
+      "findings": "Figure 4 Square: 11.3→90.7% (D0 원천 10개 vs 생성 1000개, RGB BC-RNN, 3 seed.)\nFigure 4 Threading: 19.3→98.0% (D0; D1 60.7%, D2 38.0%. 각 분포로 별도 데이터를 생성·학습.)\nFigure 4 Three Piece Assembly: 1.3→82.0% (D0; D2 13.3%로 넓은 초기 상태에서 크게 하락.)\n§6.2 BUDS: Hammer 68.6 vs 100%, Kitchen 72 vs 100% (BUDS 100 사람 시연, BC-RNN 1000 생성 시연 D0. 알고리즘·예산 모두 동일한 비교는 아니다.)\nTable N.1 noise: Threading DGR 51.0→84.5%; SR 98.0→59.3% (D0, 기본 noise→제거. replay+noise SR 74.0%, 전체 변환은 98.0%.)\nTable N.2 선택: Square DGR 73.7→36.7% (D0 nearest-neighbor 제거. low-dim policy SR 98.0→94.7%; DGR과 SR 차이.)\nTable P.1 Gear: DGR 46.9/8.2/7.1% (D0/D1/D2; Figure 4 image SR 98.7/74.0/56.7%. Appendix P의 예시 SR은 별도 low-dim 결과와 구분.)\n§6.4 실물: Stack 36%, Coffee 14% (마지막 checkpoint 각 50회. 생성 200/100 성공, DGR 82.3/52.1%, 243/192 시도.)\n§6.1 로봇 전이: Square D0 생성 38–74%, 정책 80–91% (Panda 원천을 Sawyer/IIWA/UR5e 변형에 적용해 별도 정책 학습; 무학습 로봇 제어 전이 아님.)",
+      "limitations": "물체의 pose를 생성 중 알고 있어야 하며 고정 subtask 순서와 판정 oracle에 의존한다. 변형 물체 또는 동적 다중 물체 상호작용을 일반적으로 해결한 것은 아니다. 성공 필터가 편향된 데이터 분포를 만들고 선형 보간은 장애물 충돌을 예방하지 못한다. 실제 Stack·Coffee는 50회 평가에서 각각 18회·7회만 성공했다. Figure 6 캡션의 실물 생성 수 설명과 §6.4의 Stack 200/Coffee 100이 서로 다르므로 본문과 실제 시도 수를 기준으로 명시한다. Figure 6의 색상 설명도 본문과 캡션 순서가 일치하지 않아 삽입 패널의 안쪽/바깥쪽 영역만 설명한다. 시뮬레이션의 최고 checkpoint 성능을 독립 test 성능으로 과대해석하지 않는다.",
+      "questions": [
+        "새로운 초기 물체 배치를 실제로 실행해 얻은 데이터가 원본 replay+noise보다 일반화에 도움이 되는지 검증한다.",
+        "Square/Threading에서 동일 10개 source demo와 D0/D1/D2 seed를 고정하고 성공 데이터 예산 200/1000/5000 및 시도 횟수 예산을 각각 비교한다. BC-RNN 및 별도 고정 checkpoint 평가를 사용한다.",
+        "원본 10개, 원본 replay+noise, 변환 only, 변환+noise, nearest-neighbor 제거, subtask별 선택 제거, pose estimation 오차 주입.",
+        "DGR, 생성 시간, 실제 성공 궤적 수, source별 편향, 독립 test SR/CI, 실패 단계와 pose 오차, 동일 학습 compute에서의 정책 성능.",
+        "충돌 가능성이 있는 선형 보간은 먼저 시뮬레이션에서 검증하며 실물에서는 속도·작업영역 제한과 안전 정지를 둔다. 성능 평가를 위해 실패 궤적도 별도 저장한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "모든 물체 위치와 초기 장면마다 사람 시연을 다시 모으면 비용이 커진다. 동일한 머그컵 집기 기술은 머그가 왼쪽에 있든 오른쪽에 있든 컵과 손의 상대 자세 측면에서는 유사하다. 예를 들어 컵을 잡은 뒤 서랍에 넣는 작업은 컵 기준 접근과 서랍 기준 배치로 나뉜다(설명용 예시). 단순한 관절 궤적 replay는 물체가 움직이면 실패하고 이미지 증강만으로는 실제 접촉의 새로운 상태·행동 쌍을 만들지 못한다.\n\nMimicGen은 사람 시연을 알려진 물체 중심 subtask로 분할한 후, 각 subtask에서 참고 시연의 말단 제어 목표와 물체의 상대 자세를 새 장면에 보존하도록 변환한다. 새로 실행하여 관측·행동을 수집하고 실제 성공 궤적만 채택한다. 생성 시 물체 pose와 종료 판정이 필요하지만, 생성한 이미지 정책의 배포 시에는 ground-truth pose가 필수는 아니다. Figure 2에서 데이터 생성기와 최종 모방 정책을 구분해야 한다.",
+      "pipeline": [
+        {
+          "title": "원천 시연",
+          "detail": "대부분 과제 D0에서 10개 teleoperation 시연, Mobile Kitchen 25개. 각 시연에는 상태와 delta end-effector pose, gripper 명령이 포함된다.",
+          "io": "source demos"
+        },
+        {
+          "title": "하위 작업 분할",
+          "detail": "사전에 알려진 물체 중심 subtask 순서에 따라 종료 지표로 시연을 분할한다. 이 단계는 자동으로 새로운 기술의 의미를 발견하는 학습이 아니다.",
+          "io": "τ → τ1…τM"
+        },
+        {
+          "title": "참고 구간 선택",
+          "detail": "새 장면에서 현재 subtask에 맞는 원천 구간을 고른다. 대부분 random, Square/Nut Assembly 등은 물체 pose 거리 기반 상위 3개에서 무작위 선택; 일부 pick-and-place는 subtask별 재선택.",
+          "io": "reference segment"
+        },
+        {
+          "title": "좌표 변환과 연결",
+          "detail": "물체 기준 말단 상대 자세를 유지하도록 새 world 목표를 계산한다. 현재 말단에서 변환 구간 시작점까지 보간을 붙인다. 회전·이동 행렬 곱의 순서는 Appendix M의 frame convention을 따른다.",
+          "io": "object-relative poses"
+        },
+        {
+          "title": "실행과 필터링",
+          "detail": "각 목표를 현재 상태 기준 delta pose로 변환해 원래 gripper 명령과 함께 실행한다. 기본 Gaussian noise 0.05(그리퍼 제외), 보간 5 step. 전체 task 성공만 저장하고 실패 시 재시도한다.",
+          "io": "new observation/action pairs"
+        },
+        {
+          "title": "모방학습 및 배포",
+          "detail": "각 변형에서 일반적으로 1000개 성공 시연을 모아 BC-RNN을 학습한다. RGB front/wrist 영상 및 말단·그리퍼 상태를 이용하는 image policy는 별도 물체 pose 입력 없이 실행할 수 있다.",
+          "io": "dataset → BC-RNN"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "상대 자세 보존",
+          "body": "T_world_object와 T_world_target를 사용해 상대 자세를 구하고 새 물체 pose에 합성한다. 같은 기준 물체에 대한 접근 방향·거리를 유지하는 원리다.",
+          "watch": "서로 다른 좌표계 표기에서 행렬 곱을 그대로 복사하지 말고 단위 테스트한다."
+        },
+        {
+          "title": "subtask 경계",
+          "body": "컵 중심 집기와 선반 중심 배치가 같은 기준 물체를 갖는 것은 아니다. 종료 판정은 구간 경계를 만들고 다음 물체 pose를 조회할 시점을 정한다.",
+          "watch": "부정확한 종료 신호나 동적 물체는 상대 변환 가정을 깨뜨린다."
+        },
+        {
+          "title": "보간",
+          "body": "변환된 구간이 현재 손끝과 떨어져 있을 수 있어 선형 연결을 붙인다. 실물은 25 interpolation +25 fixed step으로 늘리고 noise 0.02로 낮춘다.",
+          "watch": "충돌 없는 경로를 보장하는 planner가 아니다."
+        },
+        {
+          "title": "noise와 데이터 다양성",
+          "body": "Appendix N.1에서 실행 noise를 제거하면 시연 생성 성공은 오르지만 정책 성공은 하락한다. 복구 가능한 작은 상태 편차가 학습 신호로 유용할 수 있다는 해석이 가능하다.",
+          "watch": "단순 noise replay 대조군보다 전체 변환이 높은 정책 성공률을 보인다."
+        },
+        {
+          "title": "선택 편향",
+          "body": "균일 시도라도 성공만 모으면 특정 원천 시연이 과대표집될 수 있다. Gear D1의 1000개 중 850개 이상이 원천 3개에서 나왔다.",
+          "watch": "생성 데이터 수를 독립 인간 기술의 수로 간주하면 안 된다."
+        },
+        {
+          "title": "평가 지표",
+          "body": "DGR은 성공 생성 수/전체 시도 수이고 SR은 학습 정책의 rollout 성공이다. Appendix O는 시뮬레이션 checkpoint마다 50 rollout, 각 seed의 최고 성공률을 3 seed로 집계한다. 실물은 마지막 checkpoint 50회 평가.",
+          "watch": "최고 checkpoint 평가와 고정 마지막 checkpoint는 선택 편향이 다르다."
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Figure 4 Square",
+          "value": "11.3→90.7%",
+          "context": "D0 원천 10개 vs 생성 1000개, RGB BC-RNN, 3 seed."
+        },
+        {
+          "metric": "Figure 4 Threading",
+          "value": "19.3→98.0%",
+          "context": "D0; D1 60.7%, D2 38.0%. 각 분포로 별도 데이터를 생성·학습."
+        },
+        {
+          "metric": "Figure 4 Three Piece Assembly",
+          "value": "1.3→82.0%",
+          "context": "D0; D2 13.3%로 넓은 초기 상태에서 크게 하락."
+        },
+        {
+          "metric": "§6.2 BUDS",
+          "value": "Hammer 68.6 vs 100%, Kitchen 72 vs 100%",
+          "context": "BUDS 100 사람 시연, BC-RNN 1000 생성 시연 D0. 알고리즘·예산 모두 동일한 비교는 아니다."
+        },
+        {
+          "metric": "Table N.1 noise",
+          "value": "Threading DGR 51.0→84.5%; SR 98.0→59.3%",
+          "context": "D0, 기본 noise→제거. replay+noise SR 74.0%, 전체 변환은 98.0%."
+        },
+        {
+          "metric": "Table N.2 선택",
+          "value": "Square DGR 73.7→36.7%",
+          "context": "D0 nearest-neighbor 제거. low-dim policy SR 98.0→94.7%; DGR과 SR 차이."
+        },
+        {
+          "metric": "Table P.1 Gear",
+          "value": "DGR 46.9/8.2/7.1%",
+          "context": "D0/D1/D2; Figure 4 image SR 98.7/74.0/56.7%. Appendix P의 예시 SR은 별도 low-dim 결과와 구분."
+        },
+        {
+          "metric": "§6.4 실물",
+          "value": "Stack 36%, Coffee 14%",
+          "context": "마지막 checkpoint 각 50회. 생성 200/100 성공, DGR 82.3/52.1%, 243/192 시도."
+        },
+        {
+          "metric": "§6.1 로봇 전이",
+          "value": "Square D0 생성 38–74%, 정책 80–91%",
+          "context": "Panda 원천을 Sawyer/IIWA/UR5e 변형에 적용해 별도 정책 학습; 무학습 로봇 제어 전이 아님."
+        }
+      ],
+      "evidence_note": "공식 HTML v1 §3–7, Appendix D/F/K/M/N/O/P/Q/R, Figure 2·6(실물 Stack 좌측 패널), Figure 4 결과, Table N.1/N.2/P.1 대조. 독립 재현 아님. https://arxiv.org/html/2310.17596v1",
+      "comparison": "단순 replay는 원 초기 상태에서 행동을 재사용하고 offline augmentation은 새로운 실제 접촉을 실행하지 않는다. MimicGen은 물체 상대 좌표에서 동작을 변환하고 환경에 재실행함으로써 학습 가능한 관측을 만든다. RoboCasa와 RoboTwin류의 생성 데이터 연구를 이해하는 데 기초가 된다. 데이터 생성 성공과 행동 정책 학습은 별개 단계다.",
+      "reading_guide": [
+        "공식 HTML v1 §3–7, Appendix D/F/K/M/N/O/P/Q/R, Figure 2·6(실물 Stack 좌측 패널), Figure 4 결과, Table N.1/N.2/P.1 대조. 독립 재현 아님. https://arxiv.org/html/2310.17596v1",
+        "물체의 pose를 생성 중 알고 있어야 하며 고정 subtask 순서와 판정 oracle에 의존한다. 변형 물체 또는 동적 다중 물체 상호작용을 일반적으로 해결한 것은 아니다. 성공 필터가 편향된 데이터 분포를 만들고 선형 보간은 장애물 충돌을 예방하지 못한다. 실제 Stack·Coffee는 50회 평가에서 각각 18회·7회만 성공했다. Figure 6 캡션의 실물 생성 수 설명과 §6.4의 Stack 200/Coffee 100이 서로 다르므로 본문과 실제 시도 수를 기준으로 명시한다. Figure 6의 색상 설명도 본문과 캡션 순서가 일치하지 않아 삽입 패널의 안쪽/바깥쪽 영역만 설명한다. 시뮬레이션의 최고 checkpoint 성능을 독립 test 성능으로 과대해석하지 않는다.",
+        "DGR, 생성 시간, 실제 성공 궤적 수, source별 편향, 독립 test SR/CI, 실패 단계와 pose 오차, 동일 학습 compute에서의 정책 성능.",
+        "충돌 가능성이 있는 선형 보간은 먼저 시뮬레이션에서 검증하며 실물에서는 속도·작업영역 제한과 안전 정지를 둔다. 성능 평가를 위해 실패 궤적도 별도 저장한다."
+      ],
+      "replication": {
+        "hypothesis": "새로운 초기 물체 배치를 실제로 실행해 얻은 데이터가 원본 replay+noise보다 일반화에 도움이 되는지 검증한다.",
+        "setup": "Square/Threading에서 동일 10개 source demo와 D0/D1/D2 seed를 고정하고 성공 데이터 예산 200/1000/5000 및 시도 횟수 예산을 각각 비교한다. BC-RNN 및 별도 고정 checkpoint 평가를 사용한다.",
+        "baselines": "원본 10개, 원본 replay+noise, 변환 only, 변환+noise, nearest-neighbor 제거, subtask별 선택 제거, pose estimation 오차 주입.",
+        "metrics": "DGR, 생성 시간, 실제 성공 궤적 수, source별 편향, 독립 test SR/CI, 실패 단계와 pose 오차, 동일 학습 compute에서의 정책 성능.",
+        "risks": "충돌 가능성이 있는 선형 보간은 먼저 시뮬레이션에서 검증하며 실물에서는 속도·작업영역 제한과 안전 정지를 둔다. 성능 평가를 위해 실패 궤적도 별도 저장한다."
+      },
+      "related": [
+        "2406.02523",
+        "2506.18088",
+        "2304.13705"
+      ]
+    }
   }
 }
