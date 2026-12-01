@@ -2356,5 +2356,95 @@
         ]
       }
     ]
+  },
+  "2411.19650": {
+    "heading": "CogACT: A Foundational Vision-Language-Action Model for Synergizing Cognition and Action in Robotic Manipulation — 공식 원문 Figure",
+    "intro": "arXiv HTML v1에서 실제 저자 이미지를 열어 그림 번호 및 캡션과 대조했다. 캡션은 한국어 편집 요약이다.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 시각·언어 입력을 인지 특징으로 통합한 뒤 전용 확산 행동 모델과 적응형 앙상블로 제어한다.",
+        "verified_caption": "시각·언어 입력을 인지 특징으로 통합한 뒤 전용 확산 행동 모델과 적응형 앙상블로 제어한다.",
+        "context": "왼쪽 RGB와 언어에서 cognition token을 읽고, 오른쪽의 잡음 입력과 7차원 행동 출력으로 연결되는 경로를 추적한다.",
+        "steps": [
+          "왼쪽 RGB와 언어에서 cognition token을 읽고, 오른쪽의 잡음 입력과 7차원 행동 출력으로 연결되는 경로를 추적한다.",
+          "관련 본문과 실험 근거를 함께 확인한다."
+        ]
+      },
+      {
+        "number": 3,
+        "display_number": 3,
+        "placement": "findings",
+        "reading_title": "Figure 3 — K=2의 예에서 과거와 현재의 같은 시점 행동 예측을 결합하는 적응형 앙상블.",
+        "verified_caption": "K=2의 예에서 과거와 현재의 같은 시점 행동 예측을 결합하는 적응형 앙상블.",
+        "context": "같은 시점의 세로 열을 골라 오른쪽 가중합으로 연결한다. Table 9의 비교와 연결되며 그림은 성공률 그래프가 아니다.",
+        "steps": [
+          "같은 시점의 세로 열을 골라 오른쪽 가중합으로 연결한다. Table 9의 비교와 연결되며 그림은 성공률 그래프가 아니다.",
+          "관련 본문과 실험 근거를 함께 확인한다."
+        ]
+      }
+    ]
+  },
+  "2605.06481": {
+    "heading": "OA-WAM: Object-Addressable World Action Model for Robust Robot Manipulation — 공식 원문 Figure",
+    "intro": "arXiv HTML v1에서 실제 저자 이미지를 열어 그림 번호 및 캡션과 대조했다. 캡션은 한국어 편집 요약이다.",
+    "figures": [
+      {
+        "number": 1,
+        "display_number": 1,
+        "placement": "idea",
+        "reading_title": "Figure 1 — 배치와 카메라 등 변화에서 전체 표현과 주소를 가진 물체 슬롯을 개념적으로 비교한다.",
+        "verified_caption": "배치와 카메라 등 변화에서 전체 표현과 주소를 가진 물체 슬롯을 개념적으로 비교한다.",
+        "context": "빨간 컵과 초록 쟁반 지시가 다른 물체 및 배경 변화와 분리되는 의도를 읽는다. 개념 그림이므로 실제 성공률로 해석하지 않는다.",
+        "steps": [
+          "빨간 컵과 초록 쟁반 지시가 다른 물체 및 배경 변화와 분리되는 의도를 읽는다. 개념 그림이므로 실제 성공률로 해석하지 않는다.",
+          "관련 본문과 실험 근거를 함께 확인한다."
+        ]
+      },
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 멀티모달 토큰 구성, block-causal backbone과 이미지 VQ·world·action head를 연결한 구조.",
+        "verified_caption": "멀티모달 토큰 구성, block-causal backbone과 이미지 VQ·world·action head를 연결한 구조.",
+        "context": "파란 슬롯 토큰과 마지막 action query를 추적한 뒤 하단의 미래 상태와 행동 chunk가 별도 head에서 나오는 것을 확인한다.",
+        "steps": [
+          "파란 슬롯 토큰과 마지막 action query를 추적한 뒤 하단의 미래 상태와 행동 chunk가 별도 head에서 나오는 것을 확인한다.",
+          "관련 본문과 실험 근거를 함께 확인한다."
+        ]
+      }
+    ]
+  },
+  "2402.10329": {
+    "heading": "Universal Manipulation Interface: In-The-Wild Robot Teaching Without In-The-Wild Robots — 공식 원문 Figure",
+    "intro": "arXiv HTML v1에서 실제 저자 이미지를 열어 그림 번호 및 캡션과 대조했다. 캡션은 한국어 편집 요약이다.",
+    "figures": [
+      {
+        "number": 5,
+        "display_number": 5,
+        "placement": "method",
+        "reading_title": "Figure 5 — 동기화된 관측과 상대 말단 궤적을 주고받는 정책 인터페이스 및 팔·그리퍼의 구동 지연 보상.",
+        "verified_caption": "동기화된 관측과 상대 말단 궤적을 주고받는 정책 인터페이스 및 팔·그리퍼의 구동 지연 보상.",
+        "context": "왼쪽에서 느린 RGB 시각에 다른 센서 신호를 보간하고 오른쪽에서 목표 시각보다 명령을 앞당기는 두 과정을 구분한다.",
+        "steps": [
+          "왼쪽에서 느린 RGB 시각에 다른 센서 신호를 보간하고 오른쪽에서 목표 시각보다 명령을 앞당기는 두 과정을 구분한다.",
+          "관련 본문과 실험 근거를 함께 확인한다."
+        ]
+      },
+      {
+        "number": 8,
+        "display_number": 8,
+        "placement": "findings",
+        "reading_title": "Figure 8 — 동일 초기 상태를 맞춘 좁은 영역 실험에서 각 설계 제거 시 실패 사례 및 성공률을 제시한다.",
+        "verified_caption": "동일 초기 상태를 맞춘 좁은 영역 실험에서 각 설계 제거 시 실패 사례 및 성공률을 제시한다.",
+        "context": "컵 좌표·시야 비교, 물체별 tossing, 양팔 접기, 설거지의 서로 다른 분모 및 단계 지표를 확인한다.",
+        "steps": [
+          "컵 좌표·시야 비교, 물체별 tossing, 양팔 접기, 설거지의 서로 다른 분모 및 단계 지표를 확인한다.",
+          "관련 본문과 실험 근거를 함께 확인한다."
+        ]
+      }
+    ]
   }
 }

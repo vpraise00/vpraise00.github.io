@@ -1763,5 +1763,59 @@
       "caption": "Figure 6의 실물 Stack 평가 중 초기 배치 영역을 보여주는 원본 패널(전체 Figure가 아님)",
       "review": "2026-11-30: official HTML author image opened; figure number and caption checked; MimicGen Figure 6 is a single panel where applicable"
     }
+  },
+  "2411.19650": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2411.19650v1/method-V3.png",
+      "source": "https://arxiv.org/html/2411.19650v1/method-V3.png",
+      "paper_source": "https://arxiv.org/html/2411.19650v1",
+      "caption": "시각·언어 입력을 인지 특징으로 통합한 뒤 전용 확산 행동 모델과 적응형 앙상블로 제어한다.",
+      "review": "2026-12-01: official HTML author image opened and visually checked; figure number and caption matched"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2411.19650v1/inference-V2.png",
+      "source": "https://arxiv.org/html/2411.19650v1/inference-V2.png",
+      "paper_source": "https://arxiv.org/html/2411.19650v1",
+      "caption": "K=2의 예에서 과거와 현재의 같은 시점 행동 예측을 결합하는 적응형 앙상블.",
+      "review": "2026-12-01: official HTML author image opened and visually checked; figure number and caption matched"
+    }
+  },
+  "2605.06481": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2605.06481v1/fig1.png",
+      "source": "https://arxiv.org/html/2605.06481v1/fig1.png",
+      "paper_source": "https://arxiv.org/html/2605.06481v1",
+      "caption": "배치와 카메라 등 변화에서 전체 표현과 주소를 가진 물체 슬롯을 개념적으로 비교한다.",
+      "review": "2026-12-01: official HTML author image opened and visually checked; figure number and caption matched"
+    },
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2605.06481v1/fig2.png",
+      "source": "https://arxiv.org/html/2605.06481v1/fig2.png",
+      "paper_source": "https://arxiv.org/html/2605.06481v1",
+      "caption": "멀티모달 토큰 구성, block-causal backbone과 이미지 VQ·world·action head를 연결한 구조.",
+      "review": "2026-12-01: official HTML author image opened and visually checked; figure number and caption matched"
+    }
+  },
+  "2402.10329": {
+    "5": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2402.10329v1/UMI-method.png",
+      "source": "https://arxiv.org/html/2402.10329v1/UMI-method.png",
+      "paper_source": "https://arxiv.org/html/2402.10329v1",
+      "caption": "동기화된 관측과 상대 말단 궤적을 주고받는 정책 인터페이스 및 팔·그리퍼의 구동 지연 보상.",
+      "review": "2026-12-01: official HTML author image opened and visually checked; figure number and caption matched"
+    },
+    "8": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2402.10329v1/UMI-eval.png",
+      "source": "https://arxiv.org/html/2402.10329v1/UMI-eval.png",
+      "paper_source": "https://arxiv.org/html/2402.10329v1",
+      "caption": "동일 초기 상태를 맞춘 좁은 영역 실험에서 각 설계 제거 시 실패 사례 및 성공률을 제시한다.",
+      "review": "2026-12-01: official HTML author image opened and visually checked; figure number and caption matched"
+    }
   }
 }
