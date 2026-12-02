@@ -2,6 +2,170 @@
   "last_checked": "2026-11-05T02:00:06Z",
   "papers": [
     {
+      "id": "2306.03310",
+      "slug": "2306.03310",
+      "title": "LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning",
+      "authors": [
+        "Bo Liu",
+        "Yifeng Zhu",
+        "Chongkai Gao",
+        "Yihao Feng",
+        "Qiang Liu",
+        "Yuke Zhu",
+        "Peter Stone"
+      ],
+      "published": "2023-06-05",
+      "updated": "2023-10-14",
+      "abstract": "LIBERO는 공간·물체·목표·장기 작업의 변화를 분리하고 새 작업 적응과 기존 작업 망각을 동시에 측정하는 로봇 평생학습 벤치마크다.",
+      "arxiv_categories": [
+        "cs.AI"
+      ],
+      "source_url": "https://arxiv.org/abs/2306.03310",
+      "pdf_url": "https://arxiv.org/pdf/2306.03310v2",
+      "primary_category": "robotics",
+      "categories": [
+        "robotics"
+      ],
+      "tags": [
+        "Robotics",
+        "Benchmark",
+        "Continual Learning",
+        "LIBERO",
+        "Imitation Learning"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-02",
+      "reading_minutes": 23,
+      "project_url": "https://libero-project.github.io/",
+      "code_url": "",
+      "summary_ko": "LIBERO는 공간·물체·목표·장기 작업의 변화를 분리하고 새 작업 적응과 기존 작업 망각을 동시에 측정하는 로봇 평생학습 벤치마크다.",
+      "review": {
+        "one_line": "LIBERO는 공간·물체·목표·장기 작업의 변화를 분리하고 새 작업 적응과 기존 작업 망각을 동시에 측정하는 로봇 평생학습 벤치마크다.",
+        "problem": "일반 VLA 논문은 LIBERO의 최종 성공률을 많이 보고하지만, 이 원논문의 중심 질문은 작업을 차례로 배울 때 이미 배운 기술이 유지되는가이다. 그릇을 접시에 놓는 방법을 배운 뒤 서랍을 여는 작업을 추가 학습했을 때 처음 그릇 놓기가 불가능해질 수 있다. 분류 문제와 달리 작은 행동 오류가 연쇄되어 전체 실패가 되므로 정적 데이터의 정확도만으로는 기억 유지 여부를 측정할 수 없다.",
+        "idea": "언어 템플릿, 초기 상태 분포, 목표 predicate를 분리하여 통제된 작업 변화를 만든다. Spatial은 같은 물체 중 위치 관계, Object는 물체 종류, Goal은 같은 물체의 목표 동작을 변화시킨다. 100개 추가 작업은 90개 짧은 사전학습 과제와 10개 장기 평가 과제로 나눈다. 서로 다른 학습 알고리즘과 정책 백본을 교차 비교해 새로운 작업의 학습 속도와 망각을 측정한다.",
+        "method": "1. 작업 템플릿: Ego4D 사람 활동 언어에서 행동 템플릿을 추출하고 시뮬레이터에서 가능한 물체와 결합하여 지시를 생성한다.\n\n2. 상태 및 성공 정의: Robosuite 장면과 PDDL 설명으로 물체·영역·초기 상태를 지정한다. 예를 들어 서랍이 열리고 그릇이 안에 있는 두 predicate의 conjunction이 만족되면 성공이다.\n\n3. 데이터 구성: Spatial/Object/Goal 각 10개, LIBERO-100은 90 short와 10 long으로 분할. 각 과제 50개 사람이 원격조작한 시연을 수집한다. 초기 위치 관계와 목표를 통제한다.\n\n4. 정책: BERT 언어 임베딩과 영상·시간 정보를 ResNet-RNN, ResNet-T 또는 ViT-T로 융합한다. GMM head가 연속 말단 행동의 확률분포를 내고 행동을 표본화한다. 각 과제의 BC로 학습한다.\n\n5. 평생학습: SeqL은 다음 과제를 그대로 미세조정, ER은 과거 표본 replay, EWC는 중요 파라미터 변화 규제, PackNet은 파라미터 할당을 이용한다. MTL은 동시 전체 과제 접근 비교군이다.\n\n6. 평가: 과제마다 50 epoch, 5 epoch마다 20 rollout(최대 600 step) 성공률을 측정한다. 최고 checkpoint를 선택하고 이전 과제를 다시 20회씩 평가한다. FWT·NBT·AUC를 과제 순서에 걸쳐 집계한다.",
+        "findings": "Table 1 ER Long — ResNet-RNN .08 / ResNet-T .32 / ViT-T .25 AUC. ER 고정, 3 seed 평균. 시간 모델과 visual backbone 차이.\n\nTable 1 PackNet Long — ResNet-T .25 / ViT-T .34 AUC. 같은 Long에서도 알고리즘에 따라 백본 순위 변화.\n\nTable 2 Spatial SeqL — FWT .72, NBT .81, AUC .20. ResNet-T, 3 seeds; 새 과제 적응 빠르지만 큰 망각.\n\nTable 2 Spatial ER/PackNet — ER .65/.27/.56; PackNet .55/.07/.63. FWT/NBT/AUC 순서. MTL AUC .83, 전체 데이터 동시 사용.\n\nTable 2 Long — SeqL .54/.63/.15; ER .48/.32/.32; PackNet .22/.08/.25. 동일 ResNet-T, 긴 과제에서는 ER이 PackNet보다 AUC가 높다.\n\nTable 2 Object/Goal — PackNet AUC .60/.75; MTL .54/.80. Object에서는 동시학습 비교군보다 PackNet이 높은 반례.\n\nTable 3 언어 — 유의한 차이 관찰되지 않음. Long, ResNet-T+ER, 4개 임베딩 비교, task-ID 포함. 3 seed.\n\nFigure 4/5 순서·사전학습 — 순서에 따른 편차, BC pretraining 후 성능 저하 가능. 5개 task ordering 비교, PackNet 유의 차이. LIBERO-90 50 epoch 사전학습 대비 scratch.\n\nAppendix D — 50 demos, 50 epochs, 20 rollouts × 평가, 3 seeds. 최대 600 timestep, Adam 32 batch cosine 1e-4→1e-5, seed 100/200/300, 180개 실험.",
+        "limitations": "벤치마크의 장면과 작업은 시뮬레이션이며 실제 로봇 접촉, 센서 잡음, 지연, 열린 세계 언어 일반화를 직접 평가하지 않는다. 알고리즘별 task identity 또는 mask 접근 조건을 비교할 때 명시해야 한다. checkpoint 선택은 rollout 평가 최고점을 사용하므로 별도 held-out 검증과 테스트의 분리가 더 엄격한 재현 설계에 유리하다. 3 seed의 standard error는 과제별 성공의 모든 불확실성을 반영하지 않는다. 최근 VLA의 joint fine-tuning 40과제 평균 성공률은 이 논문의 sequential FWT/NBT/AUC와 다른 지표다.",
+        "questions": [
+          "대형 사전학습 VLA에서 작은 LoRA 및 replay가 순차 적응과 망각의 균형을 개선한다.",
+          "공식 4 suite의 10-task 순서를 각각 5개 고정, 동일 50 demos와 동일 update budget, 3 seed 이상. 원 ResNet-T+GMM baseline을 먼저 재현하고 OpenVLA-OFT 같은 모델로 확장. validation checkpoint와 별도 test initial states 분리.",
+          "SeqL/ER/EWC/PackNet/MTL, LoRA rank 및 replay capacity, task-ID vs 자연어 paraphrase/held-out 조합, pretrained vs scratch, 순서 random vs curriculum.",
+          "원 FWT/NBT/AUC 외 최종 task별 성공 matrix, worst-task SR, seed 및 초기 상태 CI, memory/compute, 평가 지연, 실패 단계.",
+          "MTL과 sequential 접근 데이터가 다르므로 예산을 보고한다. task-ID를 테스트에 누설하지 않으며 목표 predicate 구현과 reset version을 고정한다."
+        ]
+      }
+    },
+    {
+      "id": "2611.30907",
+      "slug": "2611.30907",
+      "title": "DexLatentWorld: 3D Cross-Embodiment Latent Action World Models for Zero-Shot Robotic Manipulation",
+      "authors": [
+        "Vinay Udit Mohan",
+        "Xuchuan Huang",
+        "Rolandos Alexandros Potamias"
+      ],
+      "published": "2026-11-23",
+      "updated": "2026-11-23",
+      "abstract": "DexLatentWorld는 관절 행동 라벨 대신 손과 물체의 3D 변화에서 공통 latent action을 학습하고, 예측된 점 이동을 기구학으로 복원해 제어한다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2611.30907",
+      "pdf_url": "https://arxiv.org/pdf/2611.30907v1",
+      "primary_category": "world_model",
+      "categories": [
+        "world_model"
+      ],
+      "tags": [
+        "World Model",
+        "Latent Action",
+        "Point Cloud",
+        "Dexterous Manipulation",
+        "MPC"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-02",
+      "reading_minutes": 23,
+      "project_url": "https://vinaymohan0409.github.io/DexLatentWorld/",
+      "code_url": "",
+      "summary_ko": "DexLatentWorld는 관절 행동 라벨 대신 손과 물체의 3D 변화에서 공통 latent action을 학습하고, 예측된 점 이동을 기구학으로 복원해 제어한다.",
+      "review": {
+        "one_line": "DexLatentWorld는 관절 행동 라벨 대신 손과 물체의 3D 변화에서 공통 latent action을 학습하고, 예측된 점 이동을 기구학으로 복원해 제어한다.",
+        "problem": "사람 손으로 우유팩을 밀고 다섯 손가락 로봇으로 같은 물체를 밀 때 관절 수와 움직임은 다르지만 물체 변화는 유사할 수 있다. 직접 관절 행동을 조건으로 학습한 세계모델은 새 로봇에 그대로 적용하기 어렵고 행동 라벨 수집 비용도 높다. 영상만 사용하는 잠재 행동은 외형과 동작을 혼동할 수 있다. 본 연구는 대응되는 3D 입자와 리타게팅된 동작을 이용하여 형태보다 이동을 표현하려 한다.",
+        "idea": "같은 상호작용을 서로 다른 손 형태로 리타게팅해 양성 쌍을 만든 뒤 연속 latent를 정렬한다. 이 latent는 추론 시 미래 손과 물체 위치를 예측하는 조건이자 MPC 탐색 변수가 된다. 목표에 가까운 예측을 고르고 실제 명령은 알려진 로봇 기구학으로 복원한다. 물체 밀기의 방향을 공통 latent로 표현하고 손가락 관절은 로봇별 IK가 담당하는 셈이다.",
+        "method": "1. 데이터 준비: H2O 양손 시연의 MANO 손·물체 mesh와 pose를 사용한다. 손-물체 separation과 과도한 관통을 줄인 뒤 UniDex 방식의 손목 정렬과 fingertip IK로 8종 로봇 손에 retarget한다. 물체 궤적은 고정하고 각 entity에서 1024개 점을 표본화한다.\n\n2. 공유 3D 인코더: 처음부터 학습한 Point Transformer V3의 4단계 기하 특징을 사용한다. 좌표만 입력하며 coarse feature는 역동역학, 전체 scale을 unpool한 점 특징은 순동역학에 사용한다.\n\n3. 역동역학: 두 시점 coarse token에 시간 임베딩과 separator 및 4개 query를 연결한다. 2층 self-attention을 거친 query를 8차원으로 사상해 4×8 연속 z를 만든다. 간격은 0.2초다.\n\n4. 순동역학과 학습: 현재 점 특징을 다섯 horizon에 복제한다. 각 점이 latent에 cross-attention하며 미래 horizon의 행동은 mask하고 AdaLN self-attention 뒤 누적 변위를 출력한다. movement-weighted Huber와 cross-embodiment contrastive loss(0.15)를 end-to-end로 최소화한다.\n\n5. 목표 기반 탐색: 학습 latent의 diagonal Gaussian에서 후보를 뽑는 CEM으로 목표 기하 비용을 최소화한다. elite 후보로 분포를 갱신하고 새 관측에서 재계획한다. 실물은 64×4 후보, 5 step horizon, 수동 촬영 목표를 사용한다.\n\n6. 실행: 그리퍼는 점 중심 또는 rigid alignment, 다관절 손은 Kabsch로 palm pose와 bounded nonlinear least squares로 finger joint를 구한다. 실제 Sharpa는 22 finger joint와 wrist 목표를 얻고 첫 3개 목표를 수행한 후 재관측한다.",
+        "findings": "Table 1 correct latent — 7.94 / 13.59 mm. 손/물체 평균 mover EPE, 5 horizon, H2O 4000 validation windows, 9 training morphologies.\n\nTable 1 latent ablation — 53.17/43.43; 75.01/51.96; 60.29/46.78 mm. zero/shuffled/fixed latent 손·물체 EPE. 정지 scene 평균은 모든 조건 1mm 미만.\n\nFigure 5/§5.3 — 26.6 vs 85.3%. latent vs pooled PTv3의 embodiment 분류, 11종 chance 9.1%. 별도 cross-decoding 256 windows, no-motion 49.5mm.\n\nTable 2 미지 그리퍼 — 50/80/100/100%. Reach+Push/Push Cube/Milk Transport/Stack 각 10회, 미세조정 없음. Milk·Stack은 이미 잡고 시작; PointWorld 둘 다 100%.\n\nTable 3 계획 ablation — 100/90/60%. Latent-IK Reach/Grasp/Place, 각 20회, 같은 적응 모델. Action-Direct 100/85/60, Latent-Decoder 100/85/80.\n\nTable 4 적응 후 미지 과제 — 90/92/60 vs 72/58/28%. 각 50 held-out episode, 단일 카메라. DexWM 저자 보고치 비교, 후보 256 vs 5120.\n\nFigure 7 실제 손 — 43/50=86%. Sharpa Wave 미학습 손, 원 H2O checkpoint. tissue/egg/cup/bottle/scarf 100/90/70/90/80%, 각 10회.\n\nAppendix A Tables 5–7 — 8.6M, 76 train /16 val sequences. 41094/8465 windows, 4 GH200 약 16시간, 20 epochs, AdamW 1e-4.\n\nAppendix C Tables 15–16 — 5 horizon, 256 candidates. RoboCasa 실행 첫 step, 실물 첫 3 targets. Cup 성공: 5cm 이상 들어 3초 유지. 실물 밀기는 지정 영역 도달.",
+        "limitations": "리타게팅 과정에서 접촉의 실제 힘과 마찰이 보존되지 않는다. 원문은 인과 상호작용을 명시적으로 학습하지 않으며 촉각·힘 피드백 부재를 한계로 명시한다. 실물은 목표 손 자세를 사람이 배치해 제공하고 두 카메라·정확한 기구학·일관된 물체 배치를 사용한다. 50회는 신뢰구간이 넓으며 다섯 과제의 성공 정의도 다르다. Table 4는 적응 모델과 문헌 보고치 비교이며 동일 하드웨어 wall-clock 측정이 아니다. Table 3에서 Place는 learned decoder가 80%로 제안 IK의 60%보다 높다.",
+        "questions": [
+          "cross-embodiment contrastive alignment가 geometry decoder와 독립적으로 transfer 오차 및 제어 성공을 개선한다.",
+          "H2O sequence split 및 미학습 손 3종을 고정하고 3 seed, 동일 PTv3/학습 steps로 재학습. RoboSuite pushing과 grasp-start가 아닌 전체 pick-place를 별도 평가. 실제 하드웨어는 속도·관절 제한 및 안전정지 적용.",
+          "contrastive 0/0.15, movement weighting on/off, 16/32/64D, matched/shuffled pairs, native action search/latent search × IK/learned decoder; 동일 CEM 후보 예산.",
+          "mover EPE horizon별, contact penetration, probe accuracy, 목표 달성 및 drop, IK 실패율, planning wall-clock, success CI.",
+          "원본 H2O와 retarget contact mismatch, 목표 제공 편향, partial view 오차를 분리하고 적응 모델은 별도 표시한다."
+        ]
+      }
+    },
+    {
+      "id": "2501.15830",
+      "slug": "2501.15830",
+      "title": "SpatialVLA: Exploring Spatial Representations for Visual-Language-Action Model",
+      "authors": [
+        "Delin Qu",
+        "Haoming Song",
+        "Qizhi Chen",
+        "Yuanqi Yao",
+        "Xinyi Ye",
+        "Yan Ding",
+        "Zhigang Wang",
+        "JiaYuan Gu",
+        "Bin Zhao",
+        "Dong Wang",
+        "Xuelong Li"
+      ],
+      "published": "2025-01-27",
+      "updated": "2025-05-19",
+      "abstract": "SpatialVLA는 카메라 좌표계의 깊이 기반 위치 표현과 행동 분포에 맞춘 비균일 토큰 격자를 결합해 공간 지식의 전이를 연구한다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2501.15830",
+      "pdf_url": "https://arxiv.org/pdf/2501.15830v5",
+      "primary_category": "vla",
+      "categories": [
+        "vla"
+      ],
+      "tags": [
+        "VLA",
+        "Ego3D",
+        "Action Tokenization",
+        "Spatial Representation"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-02",
+      "reading_minutes": 23,
+      "project_url": "https://spatialvla.github.io/",
+      "code_url": "",
+      "summary_ko": "SpatialVLA는 카메라 좌표계의 깊이 기반 위치 표현과 행동 분포에 맞춘 비균일 토큰 격자를 결합해 공간 지식의 전이를 연구한다.",
+      "review": {
+        "one_line": "SpatialVLA는 카메라 좌표계의 깊이 기반 위치 표현과 행동 분포에 맞춘 비균일 토큰 격자를 결합해 공간 지식의 전이를 연구한다.",
+        "problem": "같은 컵이라도 높은 선반에 놓인 컵과 싱크대 안 컵은 영상에서 비슷한 모양이지만 접근 높이와 방향이 다르다. 2D 패치와 텍스트의 대응만 학습하면 물체 이름은 알아도 접근 궤적은 틀릴 수 있다. 기존 축별 균일 양자화는 드물게 쓰이는 큰 이동과 빈번한 작은 정밀 조작에 같은 해상도를 할당한다. 로봇별 행동 분포가 달라지면 기존 토큰의 의미도 달라지는 문제가 생긴다.",
+        "idea": "입력에는 카메라 중심 3D 위치를 추가하고 출력에는 이동·회전 각각을 3차원 격자의 한 토큰으로 나타낸다. 예를 들어 물체를 향해 조금 움직이는 경우와 먼 곳까지 이동하는 경우를 서로 다른 밀도의 격자로 표현한다. 두 설계는 서로 다른 병목을 다룬다. 깊이는 공간 인식, 격자는 행동 표현 및 전이를 개선하려는 것이다. 명시적 세계모델 rollout은 사용하지 않는다.",
+        "method": "1. 카메라 중심 위치: RGB 224×224와 지시를 입력한다. 동결 ZoeDepth의 추정 깊이를 카메라 내부 파라미터로 역투영하여 각 패치에 대응하는 3D 위치를 얻는다. 외부 로봇-카메라 변환은 입력 위치 인코딩에 요구하지 않지만 내부 파라미터는 필요하다.\n\n2. 공간 특징 융합: SigLIP의 의미 특징 X에 3D 좌표의 sinusoidal encoding과 학습 MLP를 거친 표현을 더한다. PaliGemma2 기반 모델에 언어와 함께 제공한다. Appendix C는 Ego3D PE의 zero initialization과 LayerNorm을 설명한다.\n\n3. 행동 격자 설계: 로봇별 행동 축을 [-1,1]로 정규화하고 이동은 구면좌표의 두 각도와 거리, 회전은 roll/pitch/yaw로 다룬다. 각 변수의 Gaussian을 적합하고 동일 확률질량 구간으로 나눈 뒤 직적하여 3D 격자를 만든다. 방향에 더 많은 구간을 할당한다.\n\n4. 사전학습: OXE 일부와 RH20T 혼합 110만 실물 시연에서 격자 셀에 대응하는 이동·회전·그리퍼 토큰을 정답으로 자기회귀 cross entropy를 최적화한다. Appendix D의 160k step 이후 DROID를 제거하고 40k step을 더 학습한다.\n\n5. 후속 적응: 새 데이터의 Gaussian을 다시 추정해 격자 중심을 바꾼다. 기존 주변 격자의 임베딩을 trilinear interpolation으로 초기화하고 새 도메인에서 next-token loss로 학습한다. 단순 토큰 번호 유지와는 다르다.\n\n6. 실행: 4개 미래 행동에 대응하는 12개 토큰을 생성한 후 역양자화와 역정규화로 연속 행동을 복원한다. 실행 시 ensemble horizon 1 또는 4, gripper stick step 1~15를 조정한다. 다시 관측하면서 폐루프를 반복한다.",
+        "findings": "Table I Google VM/VA — 71.9 / 68.8% (zero-shot). OXE 계열 사전학습, OpenVLA 27.7/39.8, RT-2-X 60.7/64.3. Fractal 미세조정은 75.1/70.7%.\n\nTable II WidowX — 34.4 → 42.7%. 4과제 최종 성공 평균; BridgeData V2 미세조정 전후. Octo-Small 30.0%. 숟가락 과제는 20.8→16.7%로 감소.\n\nTable IV 양자화 — 70.7 vs 19.0 vs 28.0%. Pick Coke Can VM; 전체 vs 축별 linear 256 vs uniform distribution. Google Fractal+Bridge V2 혼합 ablation.\n\nTable IV Ego3D 제거 — 87.5 → 37.5%. Put Eggplant 최종 성공; 같은 표의 Pick Coke Can VM은 70.7→70.3%로 변화가 작다.\n\nTable IV 격자 해상도 — 67.3 / 68.0 / 74.0 / 70.7%. Pick Coke Can VM, vocab 1026/4610/6166/8194. 해상도를 늘려도 단조 개선되지 않는다.\n\nTable V Gaussian 적응 — 77.0 → 86.0%. Fractal full tuning 대비 Gaussian adaptation 추가, Pick Coke Can VM.\n\nTable V LIBERO — 88.2 / 89.9 / 78.6 / 55.5%. Spatial/Object/Goal/Long, LoRA + spatial embedding adaption; LoRA만 83.6/84.8/76.4/50.1%.\n\nAppendix C Table IX — 54.5 / 45.4 / 70.5 / 72.7%. OpenVLA / SpatialVLA no-depth / sensor depth / ZoeDepth 평균. 네 실물 정밀 과제; charger 삽입은 ZoeDepth도 27.3%.\n\nAppendix D/E 실행 — 약 20Hz, 8.5GB. RTX4090 저자 보고; 4 action chunk, 실제 WidowX 7과제×11회, Franka 13과제×11회. 입력 데이터 수집 10Hz.",
+        "limitations": "실물 WidowX zero-shot은 학습 데이터의 환경·카메라 배치를 의도적으로 맞춘 조건으로 완전히 새로운 로봇의 무학습 제어가 아니다. 단안 추정 깊이의 scale·가림, 외부 배치 변화, 정밀 접촉은 별도 검증이 필요하다. Appendix C의 그리드 해상도 plateau 및 삽입 성공률을 고려하면 성공률을 전반적인 기하 정확도의 직접 지표로 해석할 수 없다. 사전학습 mixture와 토큰화가 모두 바뀌므로 OpenVLA와의 비교만으로 한 구성 요소의 인과효과를 단정하지 않는다.",
+        "questions": [
+          "Ego3D와 확률 격자가 서로 다른 유형의 일반화에 기여한다.",
+          "SimplerEnv Google/WidowX와 LIBERO-Spatial/Long에서 동일 backbone, 데이터 mixture, action horizon, seed 3개 이상을 고정. 실제 평가에는 각 조건의 초기 배치 30개 이상과 독립 held-out 장면을 확보.",
+          "2×2 depth on/off × adaptive/uniform, uniform과 adaptive vocab 동일, 새 격자 임베딩 random/copy/interpolation, sensor/Zoe/shuffled depth. 추론 엔진과 gripper 설정 고정.",
+          "최종 성공과 grasp 단계, 이동 오차 mm/각도, rare-action bin 복원 오차, 토큰/초, p50/p95 폐루프 지연, Wilson CI.",
+          "정규화 통계를 평가 split에서 추정하지 않는다. 깊이 오류와 가림, rare bin clipping, 관절 한계, 제어 지연을 분리 로그화한다."
+        ]
+      }
+    },
+    {
       "id": "2402.10329",
       "slug": "2402.10329",
       "title": "Universal Manipulation Interface: In-The-Wild Robot Teaching Without In-The-Wild Robots",

@@ -2446,5 +2446,95 @@
         ]
       }
     ]
+  },
+  "2501.15830": {
+    "heading": "SpatialVLA: Exploring Spatial Representations for Visual-Language-Action Model — 공식 원문 Figure",
+    "intro": "공식 arXiv HTML의 저자 원본을 열어 Figure 번호 및 캡션과 대조했다. 한국어 편집 요약.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — Ego3D 입력, 자기회귀 행동 토큰, 적응 격자와 후속 임베딩 전이의 구조.",
+        "verified_caption": "Ego3D 입력, 자기회귀 행동 토큰, 적응 격자와 후속 임베딩 전이의 구조.",
+        "context": "왼쪽의 역투영과 SigLIP 특징 결합에서 가운데 행동 격자, 오른쪽 새 로봇 분포 적응으로 읽는다.",
+        "steps": [
+          "왼쪽의 역투영과 SigLIP 특징 결합에서 가운데 행동 격자, 오른쪽 새 로봇 분포 적응으로 읽는다.",
+          "그림의 20Hz는 저자 실행 조건이다. 3개 토큰은 한 행동을 뜻한다."
+        ]
+      },
+      {
+        "number": 3,
+        "display_number": 3,
+        "placement": "idea",
+        "reading_title": "Figure 3 — 전체 사전학습 행동의 이동·회전 분포, Gaussian 질량으로 나눈 구간, 회전과 이동 공간 격자.",
+        "verified_caption": "전체 사전학습 행동의 이동·회전 분포, Gaussian 질량으로 나눈 구간, 회전과 이동 공간 격자.",
+        "context": "위쪽 분포와 아래쪽 구면 이동 격자의 연결을 확인한다.",
+        "steps": [
+          "위쪽 분포와 아래쪽 구면 이동 격자의 연결을 확인한다.",
+          "확률밀도가 높은 영역이 더 촘촘하지만 그림 자체가 성공률을 나타내지는 않는다."
+        ]
+      }
+    ]
+  },
+  "2611.30907": {
+    "heading": "DexLatentWorld: 3D Cross-Embodiment Latent Action World Models for Zero-Shot Robotic Manipulation — 공식 원문 Figure",
+    "intro": "공식 arXiv HTML의 저자 원본을 열어 Figure 번호 및 캡션과 대조했다. 한국어 편집 요약.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 공유 PTv3 역동역학과 형태 간 대조 정렬, latent 조건 순동역학의 점별 변위 예측.",
+        "verified_caption": "공유 PTv3 역동역학과 형태 간 대조 정렬, latent 조건 순동역학의 점별 변위 예측.",
+        "context": "왼쪽 두 시점 인코딩에서 병목을 거쳐 우측 현재 scene skip과 함께 미래 변위를 출력한다.",
+        "steps": [
+          "왼쪽 두 시점 인코딩에서 병목을 거쳐 우측 현재 scene skip과 함께 미래 변위를 출력한다.",
+          "양성 쌍은 같은 전이의 다른 형태이며 미래 점은 동작 명령 자체가 아니다."
+        ]
+      },
+      {
+        "number": 7,
+        "display_number": 7,
+        "placement": "findings",
+        "reading_title": "Figure 7 — 미학습 Sharpa Wave 손의 다섯 실물 과제 대표 장면과 과제별 성공률.",
+        "verified_caption": "미학습 Sharpa Wave 손의 다섯 실물 과제 대표 장면과 과제별 성공률.",
+        "context": "컵 들어올리기는 70%, tissue box 밀기는 100%로 과제별 편차가 있다.",
+        "steps": [
+          "컵 들어올리기는 70%, tissue box 밀기는 100%로 과제별 편차가 있다.",
+          "각 과제 10회, 총 43/50. 목표 수동 촬영과 기구학 기반 실행 조건을 함께 읽는다."
+        ]
+      }
+    ]
+  },
+  "2306.03310": {
+    "heading": "LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning — 공식 원문 Figure",
+    "intro": "공식 arXiv HTML의 저자 원본을 열어 Figure 번호 및 캡션과 대조했다. 한국어 편집 요약.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 사람 활동 템플릿에서 언어 지시와 PDDL 장면·초기 상태·목표를 생성하는 절차.",
+        "verified_caption": "사람 활동 템플릿에서 언어 지시와 PDDL 장면·초기 상태·목표를 생성하는 절차.",
+        "context": "왼쪽 장면과 활동을 연결해 오른쪽의 초기 배치 및 목표 조건으로 변환한다.",
+        "steps": [
+          "왼쪽 장면과 활동을 연결해 오른쪽의 초기 배치 및 목표 조건으로 변환한다.",
+          "서랍 열기와 그릇 넣기를 동시에 성공 조건으로 기술한다."
+        ]
+      },
+      {
+        "number": 3,
+        "display_number": 3,
+        "placement": "findings",
+        "reading_title": "Figure 3 — 평생학습 중 성공률 곡선에서 FWT, NBT, AUC 영역을 정의하는 개념도.",
+        "verified_caption": "평생학습 중 성공률 곡선에서 FWT, NBT, AUC 영역을 정의하는 개념도.",
+        "context": "파랑 영역은 새 과제의 학습 과정, 초록은 이후 망각, 주황은 이후 유지 성능을 나타낸다.",
+        "steps": [
+          "파랑 영역은 새 과제의 학습 과정, 초록은 이후 망각, 주황은 이후 유지 성능을 나타낸다.",
+          "개념도이므로 좌표의 높이를 실제 성공률 수치로 읽지 않는다."
+        ]
+      }
+    ]
   }
 }

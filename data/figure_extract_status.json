@@ -1817,5 +1817,59 @@
       "caption": "동일 초기 상태를 맞춘 좁은 영역 실험에서 각 설계 제거 시 실패 사례 및 성공률을 제시한다.",
       "review": "2026-12-01: official HTML author image opened and visually checked; figure number and caption matched"
     }
+  },
+  "2501.15830": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2501.15830v5/pipeline.png",
+      "source": "https://arxiv.org/html/2501.15830v5/pipeline.png",
+      "paper_source": "https://arxiv.org/html/2501.15830v5",
+      "caption": "Ego3D 입력, 자기회귀 행동 토큰, 적응 격자와 후속 임베딩 전이의 구조.",
+      "review": "2026-12-02: official HTML author image opened and visually checked; figure number and caption matched"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2501.15830v5/action_grids.png",
+      "source": "https://arxiv.org/html/2501.15830v5/action_grids.png",
+      "paper_source": "https://arxiv.org/html/2501.15830v5",
+      "caption": "전체 사전학습 행동의 이동·회전 분포, Gaussian 질량으로 나눈 구간, 회전과 이동 공간 격자.",
+      "review": "2026-12-02: official HTML author image opened and visually checked; figure number and caption matched"
+    }
+  },
+  "2611.30907": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2611.30907v1/Images/model_architecture.png",
+      "source": "https://arxiv.org/html/2611.30907v1/Images/model_architecture.png",
+      "paper_source": "https://arxiv.org/html/2611.30907v1",
+      "caption": "공유 PTv3 역동역학과 형태 간 대조 정렬, latent 조건 순동역학의 점별 변위 예측.",
+      "review": "2026-12-02: official HTML author image opened and visually checked; figure number and caption matched"
+    },
+    "7": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2611.30907v1/real-world-fig.png",
+      "source": "https://arxiv.org/html/2611.30907v1/real-world-fig.png",
+      "paper_source": "https://arxiv.org/html/2611.30907v1",
+      "caption": "미학습 Sharpa Wave 손의 다섯 실물 과제 대표 장면과 과제별 성공률.",
+      "review": "2026-12-02: official HTML author image opened and visually checked; figure number and caption matched"
+    }
+  },
+  "2306.03310": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2306.03310v2/figures/libero_fig2.png",
+      "source": "https://arxiv.org/html/2306.03310v2/figures/libero_fig2.png",
+      "paper_source": "https://arxiv.org/html/2306.03310v2",
+      "caption": "사람 활동 템플릿에서 언어 지시와 PDDL 장면·초기 상태·목표를 생성하는 절차.",
+      "review": "2026-12-02: official HTML author image opened and visually checked; figure number and caption matched"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2306.03310v2/figures/metric.png",
+      "source": "https://arxiv.org/html/2306.03310v2/figures/metric.png",
+      "paper_source": "https://arxiv.org/html/2306.03310v2",
+      "caption": "평생학습 중 성공률 곡선에서 FWT, NBT, AUC 영역을 정의하는 개념도.",
+      "review": "2026-12-02: official HTML author image opened and visually checked; figure number and caption matched"
+    }
   }
 }
