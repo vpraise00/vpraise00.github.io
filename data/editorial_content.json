@@ -12756,5 +12756,490 @@
         "2502.19645"
       ]
     }
+  },
+  "2611.37948": {
+    "summary_ko": "CogACT2는 단순한 2.4B VLA에 카메라 좌표계로 통일한 대규모 행동 감독과 정지 이미지 기반 합성 행동 ImageAct를 결합한다.",
+    "reading_minutes": 20,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-03",
+    "editorial_published_at": "2026-12-03",
+    "source_scope_ko": "공식 arXiv HTML v1 §3–6, Appendix A–C, Tables 1, 3–12, A2; Figure 3·1 원본 대조 · 저자 보고치, 독립 재현 아님 · https://arxiv.org/html/2611.37948v1",
+    "review": {
+      "one_line": "CogACT2는 단순한 2.4B VLA에 카메라 좌표계로 통일한 대규모 행동 감독과 정지 이미지 기반 합성 행동 ImageAct를 결합한다.",
+      "problem": "로봇마다 관절 수와 카메라 방향이 달라 같은 컵 집기 시연도 수치의 의미가 다르다. 영상 세계모델이나 명시적 추론을 추가하는 대신, 저자는 감독의 품질과 범위를 확장하면 단순한 VLA가 어디까지 가능한지 묻는다. 특히 정지 이미지에 물체 위치는 있으나 실행된 궤적은 없다는 데이터 공백을 겨냥한다.",
+      "idea": "컵 사진 한 장에 가상 팔을 합성하고 컵 왼쪽에서 접근하라는 지시와 오른쪽에서 접근하라는 지시를 별개 기하 궤적으로 구성할 수 있다. 같은 영상에서도 언어에 따라 행동이 달라진다. 이 감독은 실제 접촉 성공이 아니라 공간적 목표를 알려준다. 실제 로봇 시연은 동역학과 접촉 경험을 보충한다.",
+      "method": "1. 관측 및 시각언어 인코딩: RynnBrain1.1-2B가 주 카메라 현재·1초 전 영상, 좌우 손목 영상(있을 때), 지시를 처리한다. 마지막 층의 모든 토큰을 보존하고 선형 사상한다. 하나의 요약 토큰으로 압축하지 않는다.\n\n2. 카메라 보정과 표현 통일: URDF의 FK, SAM3 팔 마스크, 투영 렌더링 IoU를 사용하여 초기 PnP 후보를 정제한다. 팔·카메라별 시간 오프셋, 양팔 상대 base, 여러 카메라를 순차 최적화한다. 20D 그리퍼와 108D MANO 기반 손 표현을 합친 128D 행동, 148D 상태를 만들고 가용성 마스크로 결측 차원을 구분한다.\n\n3. ImageAct 생성: Objects365·CA1M·ScanNet++·MesaTask에서 깊이, 내부 파라미터, 2D/3D box를 얻는다. 가려짐·모호한 명칭을 필터링하고 역투영으로 표면/중심 접근, 상대 자세, 가상 pick/push/rotate 등 7개 유형을 생성한다. 7개 embodiment와 무작위 초기 자세를 조합하고 가상 로봇을 렌더링한다.\n\n4. 행동 Transformer: 모든 VL 토큰, noisy action token, state token 및 선택적 box token에 full self-attention을 적용한다. 상태·카메라 FOV·flow time을 공유 AdaLN에 공급한다. 기본 chunk 30, clean x0 예측 방식의 flow matching으로 마스크가 유효한 목표를 감독한다.\n\n5. 사전학습과 적응: 로봇:ImageAct:인간 데이터 15:3:1, batch 2048, 150K steps EMA를 초기값으로 사용한다. VLM/action 학습률 1e-5/1e-4, 처음 5000 step VLM 동결. 예제당 16개 독립 noise/time, BF16, downstream에서는 1000 step warmup 후 전체 미세조정한다.\n\n6. 추론: 현재 지시를 조건으로 가우시안 chunk에서 10회 flow update를 수행한다. 학습 시 language dropout을 이용해 vision을 유지한 무언어 참조 분기로 CFG를 적용한다. box 예측은 학습에만 사용하며 미래 영상 생성은 하지 않는다.",
+      "findings": "Table 1 — 2,496,452 episodes / 9,844 h. 실제·시뮬레이션 8개 로봇 데이터 소스, 필터 후 보존량.\n\nTable 3 — 99.4 / 94.6 / 63.2%. LIBERO / Plus / Pro, 5회 평가 평균. π0.5는 96.9/84.4/58.6. Plus는 표준 LIBERO 학습 후 10,030 변형 인스턴스에 추가 적응 없이 평가.\n\nTable 4 — 90.4 / 74.0%; 95.9 / 94.8%. clean-only 학습의 Clean/Random vs 혼합 학습의 Clean/Random. 혼합 평균 95.3%, 서로 다른 학습 조건.\n\nTable 5 — 26.53% / score 32.24. RoboDojo, VPP2 32.26% / 39.26보다 낮음. 성공률과 진행 점수 구분.\n\nTable 6 — 61.2 vs 57.5%. RoboTwin-Instr 23 tasks, 460 episodes, 혼합 학습; VLAct 비교. 동사 100%, 순서 10.8%.\n\nTable 9 — 93.3 / 60.0%; 90.0 / 46.7%. G1 Pick–Place / Pick–Pass–Place 각각 seen/unseen E2E. 단계별 조건부 성공을 전체 성공으로 혼동하지 않는다.\n\nTable 10 — 53.3 / 60.0%. 병뚜껑 열기/카드 집기 WUJI-1; 사전학습 없는 동일 모델 둘 다 0.0. 실제 비교군 동일 fine-tuning data.\n\nTable 11(a) — 61.9 → 63.0 → 64.4%. RoboTwin clean-to-random, ImageAct 없음→행동→행동+box. 100K steps, batch 1024, 기본 15:5:1로 full model과 별도.\n\nTable 12 — 70.7 / 70.9 / 74.0%. Random: CFG 없음 / V-L CFG / Language CFG. guidance 1.5, clean-only 학습; clean은 90.5/90.9/90.4.\n\n§5.2 — 93 ms. RTX 5090 한 장에서 10 flow steps, 최적화 적용 action chunk 중앙 추론 지연. 제어 주기 아님.",
+      "limitations": "정지 이미지의 가상 움직임은 마찰, 충돌, 실제 물체 운동을 검증하지 않는다. 사전학습 규모가 큰 만큼 모델 구조만의 우위를 입증하지 않는다. 시뮬레이션 비교에는 타 논문 보고치도 포함되며 데이터·연산 예산이 통일되지 않는다. 실물 unseen 물체의 handover 성공은 46.7%, 새로운 순서 지시는 10.8%로 의미 일반화가 완전하지 않다. 별도 환경에서의 직접 재현 결과는 아니다.",
+      "questions": [
+        "ImageAct의 기하 행동 감독이 동일 VLM의 box QA 공동학습보다 지시 민감도를 높인다.",
+        "동일 카메라 보정·데이터 split·연산량을 고정, 3개 seed, RoboTwin-Instr의 동일 영상 대조군 및 실물 미학습 물체 평가.",
+        "ImageAct 없음/action/action+box/box QA, camera vs mixed space, CFG none/VL/language. 데이터 비율과 전체 샘플 수를 함께 고정.",
+        "E2E 및 조건부 단계 성공, target swap 오류, grasp/contact 실패, latency median/p95, bootstrap CI.",
+        "합성 궤적의 충돌률과 보정 잔차를 기록하고 성능 향상 원인을 접촉 학습과 분리한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "로봇마다 관절 수와 카메라 방향이 달라 같은 컵 집기 시연도 수치의 의미가 다르다. 영상 세계모델이나 명시적 추론을 추가하는 대신, 저자는 감독의 품질과 범위를 확장하면 단순한 VLA가 어디까지 가능한지 묻는다. 특히 정지 이미지에 물체 위치는 있으나 실행된 궤적은 없다는 데이터 공백을 겨냥한다.\n\n컵 사진 한 장에 가상 팔을 합성하고 컵 왼쪽에서 접근하라는 지시와 오른쪽에서 접근하라는 지시를 별개 기하 궤적으로 구성할 수 있다. 같은 영상에서도 언어에 따라 행동이 달라진다. 이 감독은 실제 접촉 성공이 아니라 공간적 목표를 알려준다. 실제 로봇 시연은 동역학과 접촉 경험을 보충한다.",
+      "pipeline": [
+        {
+          "title": "관측 및 시각언어 인코딩",
+          "detail": "RynnBrain1.1-2B가 주 카메라 현재·1초 전 영상, 좌우 손목 영상(있을 때), 지시를 처리한다. 마지막 층의 모든 토큰을 보존하고 선형 사상한다. 하나의 요약 토큰으로 압축하지 않는다.",
+          "io": "images + text → VL tokens"
+        },
+        {
+          "title": "카메라 보정과 표현 통일",
+          "detail": "URDF의 FK, SAM3 팔 마스크, 투영 렌더링 IoU를 사용하여 초기 PnP 후보를 정제한다. 팔·카메라별 시간 오프셋, 양팔 상대 base, 여러 카메라를 순차 최적화한다. 20D 그리퍼와 108D MANO 기반 손 표현을 합친 128D 행동, 148D 상태를 만들고 가용성 마스크로 결측 차원을 구분한다.",
+          "io": "robot trajectory → camera EEF"
+        },
+        {
+          "title": "ImageAct 생성",
+          "detail": "Objects365·CA1M·ScanNet++·MesaTask에서 깊이, 내부 파라미터, 2D/3D box를 얻는다. 가려짐·모호한 명칭을 필터링하고 역투영으로 표면/중심 접근, 상대 자세, 가상 pick/push/rotate 등 7개 유형을 생성한다. 7개 embodiment와 무작위 초기 자세를 조합하고 가상 로봇을 렌더링한다.",
+          "io": "still image + geometry → instruction/trajectory"
+        },
+        {
+          "title": "행동 Transformer",
+          "detail": "모든 VL 토큰, noisy action token, state token 및 선택적 box token에 full self-attention을 적용한다. 상태·카메라 FOV·flow time을 공유 AdaLN에 공급한다. 기본 chunk 30, clean x0 예측 방식의 flow matching으로 마스크가 유효한 목표를 감독한다.",
+          "io": "noisy chunk + context → clean chunk"
+        },
+        {
+          "title": "사전학습과 적응",
+          "detail": "로봇:ImageAct:인간 데이터 15:3:1, batch 2048, 150K steps EMA를 초기값으로 사용한다. VLM/action 학습률 1e-5/1e-4, 처음 5000 step VLM 동결. 예제당 16개 독립 noise/time, BF16, downstream에서는 1000 step warmup 후 전체 미세조정한다.",
+          "io": "mixed data → pretrained → fine-tuned"
+        },
+        {
+          "title": "추론",
+          "detail": "현재 지시를 조건으로 가우시안 chunk에서 10회 flow update를 수행한다. 학습 시 language dropout을 이용해 vision을 유지한 무언어 참조 분기로 CFG를 적용한다. box 예측은 학습에만 사용하며 미래 영상 생성은 하지 않는다.",
+          "io": "noise → action chunk → control"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "기하 감독의 역할",
+          "body": "픽셀과 깊이를 역투영한 3D 목표는 언어가 지목한 물체와 움직임을 직접 연결한다. 박스 중심 접촉은 안정적인 grasp force를 보장하지 않는다.",
+          "watch": "합성 감독을 물리 성공 궤적으로 세지 않는다."
+        },
+        {
+          "title": "시공간 보정",
+          "body": "카메라와 로봇 로그가 시간적으로 어긋나면 완벽한 외부 파라미터도 잘못 학습된다. 마스크 중첩으로 시간 오프셋과 기구학을 함께 정제하는 이유다.",
+          "watch": "Figure 3의 3단계를 확인."
+        },
+        {
+          "title": "통합 행동 공간",
+          "body": "관절 대신 카메라 기준 말단 위치와 6D 회전을 쓰므로 팔 형태 간 수치의 의미를 맞출 수 있다. 손가락은 MANO 관절 표현을 추가한다.",
+          "watch": "실제 로봇별 저수준 변환은 여전히 필요."
+        },
+        {
+          "title": "가용성 마스크",
+          "body": "그리퍼 데이터를 다관절 손 명령의 0으로 오인하지 않도록 결측 차원의 감독을 구분한다.",
+          "watch": "128D 전체가 모든 로봇에서 실측된 것이 아니다."
+        },
+        {
+          "title": "언어 CFG",
+          "body": "영상까지 제거한 참조와 달리 language-only dropout 참조는 동일한 장면에서 지시의 차이만 강조한다.",
+          "watch": "Table 12의 clean에서는 소폭 하락."
+        },
+        {
+          "title": "지시 대조 평가",
+          "body": "RoboTwin-Instr는 동일 초기 RGB·상태에서 동사, 물체, 속성, 팔, 순서, 공간관계만 바꾼다. 지시를 무시하는 정책의 shortcut을 검출한다.",
+          "watch": "순서 성공률은 여전히 10.8%."
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 1",
+          "value": "2,496,452 episodes / 9,844 h",
+          "context": "실제·시뮬레이션 8개 로봇 데이터 소스, 필터 후 보존량."
+        },
+        {
+          "metric": "Table 3",
+          "value": "99.4 / 94.6 / 63.2%",
+          "context": "LIBERO / Plus / Pro, 5회 평가 평균. π0.5는 96.9/84.4/58.6. Plus는 표준 LIBERO 학습 후 10,030 변형 인스턴스에 추가 적응 없이 평가."
+        },
+        {
+          "metric": "Table 4",
+          "value": "90.4 / 74.0%; 95.9 / 94.8%",
+          "context": "clean-only 학습의 Clean/Random vs 혼합 학습의 Clean/Random. 혼합 평균 95.3%, 서로 다른 학습 조건."
+        },
+        {
+          "metric": "Table 5",
+          "value": "26.53% / score 32.24",
+          "context": "RoboDojo, VPP2 32.26% / 39.26보다 낮음. 성공률과 진행 점수 구분."
+        },
+        {
+          "metric": "Table 6",
+          "value": "61.2 vs 57.5%",
+          "context": "RoboTwin-Instr 23 tasks, 460 episodes, 혼합 학습; VLAct 비교. 동사 100%, 순서 10.8%."
+        },
+        {
+          "metric": "Table 9",
+          "value": "93.3 / 60.0%; 90.0 / 46.7%",
+          "context": "G1 Pick–Place / Pick–Pass–Place 각각 seen/unseen E2E. 단계별 조건부 성공을 전체 성공으로 혼동하지 않는다."
+        },
+        {
+          "metric": "Table 10",
+          "value": "53.3 / 60.0%",
+          "context": "병뚜껑 열기/카드 집기 WUJI-1; 사전학습 없는 동일 모델 둘 다 0.0. 실제 비교군 동일 fine-tuning data."
+        },
+        {
+          "metric": "Table 11(a)",
+          "value": "61.9 → 63.0 → 64.4%",
+          "context": "RoboTwin clean-to-random, ImageAct 없음→행동→행동+box. 100K steps, batch 1024, 기본 15:5:1로 full model과 별도."
+        },
+        {
+          "metric": "Table 12",
+          "value": "70.7 / 70.9 / 74.0%",
+          "context": "Random: CFG 없음 / V-L CFG / Language CFG. guidance 1.5, clean-only 학습; clean은 90.5/90.9/90.4."
+        },
+        {
+          "metric": "§5.2",
+          "value": "93 ms",
+          "context": "RTX 5090 한 장에서 10 flow steps, 최적화 적용 action chunk 중앙 추론 지연. 제어 주기 아님."
+        }
+      ],
+      "evidence_note": "공식 arXiv HTML v1 §3–6, Appendix A–C, Tables 1, 3–12, A2; Figure 3·1 원본 대조 · 저자 보고치, 독립 재현 아님 · https://arxiv.org/html/2611.37948v1",
+      "comparison": "CogACT의 cognition token과 비교해 모든 최종 VL 토큰을 행동 Transformer에서 갱신한다. SpatialVLA처럼 카메라 공간을 활용하되 이산 격자 대신 연속 행동을 생성한다. 미래 관측 감독 없이 직접 제어하므로 ReWAM과 같은 WAM과 구별된다.",
+      "reading_guide": [
+        "공식 arXiv HTML v1 §3–6, Appendix A–C, Tables 1, 3–12, A2; Figure 3·1 원본 대조 · 저자 보고치, 독립 재현 아님 · https://arxiv.org/html/2611.37948v1",
+        "정지 이미지의 가상 움직임은 마찰, 충돌, 실제 물체 운동을 검증하지 않는다. 사전학습 규모가 큰 만큼 모델 구조만의 우위를 입증하지 않는다. 시뮬레이션 비교에는 타 논문 보고치도 포함되며 데이터·연산 예산이 통일되지 않는다. 실물 unseen 물체의 handover 성공은 46.7%, 새로운 순서 지시는 10.8%로 의미 일반화가 완전하지 않다. 별도 환경에서의 직접 재현 결과는 아니다.",
+        "E2E 및 조건부 단계 성공, target swap 오류, grasp/contact 실패, latency median/p95, bootstrap CI.",
+        "합성 궤적의 충돌률과 보정 잔차를 기록하고 성능 향상 원인을 접촉 학습과 분리한다."
+      ],
+      "replication": {
+        "hypothesis": "ImageAct의 기하 행동 감독이 동일 VLM의 box QA 공동학습보다 지시 민감도를 높인다.",
+        "setup": "동일 카메라 보정·데이터 split·연산량을 고정, 3개 seed, RoboTwin-Instr의 동일 영상 대조군 및 실물 미학습 물체 평가.",
+        "baselines": "ImageAct 없음/action/action+box/box QA, camera vs mixed space, CFG none/VL/language. 데이터 비율과 전체 샘플 수를 함께 고정.",
+        "metrics": "E2E 및 조건부 단계 성공, target swap 오류, grasp/contact 실패, latency median/p95, bootstrap CI.",
+        "risks": "합성 궤적의 충돌률과 보정 잔차를 기록하고 성능 향상 원인을 접촉 학습과 분리한다."
+      },
+      "related": [
+        "2411.19650",
+        "2501.15830",
+        "2502.19645"
+      ]
+    }
+  },
+  "2609.38163": {
+    "summary_ko": "ReWAM은 미래 예측과 제어가 공유하는 표현을 행동 손실로만 형성하고 세계 손실은 예측기에 전달하는 비대칭 gradient routing을 제안한다.",
+    "reading_minutes": 20,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-03",
+    "editorial_published_at": "2026-12-03",
+    "source_scope_ko": "공식 arXiv HTML v1 §3–4, Appendix A–E, Tables 2–9 및 Figure 1·3 원본 대조 · 저자 보고치, 독립 재현 아님 · https://arxiv.org/html/2609.38163v1",
+    "review": {
+      "one_line": "ReWAM은 미래 예측과 제어가 공유하는 표현을 행동 손실로만 형성하고 세계 손실은 예측기에 전달하는 비대칭 gradient routing을 제안한다.",
+      "problem": "픽셀 복원이 선명한 세계모델이 항상 좋은 정책을 만드는가? 배경 무늬와 조명까지 복원하는 표현은 움직임과 접촉에 필요한 신호보다 시각적 세부에 용량을 쓰기 쉽다. DINO의 의미 특징만 넣어도 시간적으로 정렬된 제어 신호가 자동으로 생기는 것은 아니다.",
+      "idea": "스테이플러를 왼쪽으로 미는 장면에서 배경 색이 달라져도 필요한 행동은 비슷하다. 반대로 아주 작은 위치 차이는 RGB 오차는 작아도 그리퍼 이동 방향을 바꾼다. ReWAM은 행동 손실이 압축 표현을 선택하도록 하고 세계모델은 그 표현의 변화를 학습하게 역할을 나눈다.",
+      "method": "1. 관측 및 DINO 보정: 동결 DINOv3-L/16의 12,14,16,18,20,22,24층 patch feature를 비 affine LayerNorm 후 평균하고 마지막 층 공간 평균을 더한다. UMT5 언어와 14D 관절/그리퍼 상태를 별도로 조건화한다.\n\n2. 시간 병목: 8 control step 간격의 10개 관측을 5개 비중첩 쌍으로 묶는다. 2×2×2 patchify로 8192D token을 만들고 8-head attention과 projection으로 120개 128D token/state를 만든다. 이전 배치 EMA 통계로 정규화하고 추론 시 고정한다.\n\n3. World/Action MoT: 각각 30층, width 2048/1024 DiT, 약 3.58B 총 파라미터. 미래 상태와 행동은 현재 상태 feature를 읽되 서로 attention하지 않는다. 세계 branch는 시간 causal attention, 행동은 64-step chunk 병렬 예측.\n\n4. Flow matching: 깨끗한 y와 가우시안 ε 사이 선형 경로의 속도 ε−y를 MSE로 맞춘다. 미래 상태별 noise time은 독립적이며 target 크기 D에 따라 α=√(D/4096)로 shift한다. 현재 state는 clean이다.\n\n5. 비대칭 gradient: 세계 손실에서 현재 및 미래 TRB latent를 모두 detach한다. 행동 손실만 현재 z0를 통해 TRB를 갱신한다. World branch 자체는 두 objective의 gradient를 받으므로 world branch를 동결한 것이 아니다.\n\n6. 실행: 현재 세계 branch KV를 한 번 캐시하고 Euler 업데이트로 행동을 생성한다. 미래 latent 생성은 하지 않는다. RoboTwin은 64 중 24 실행·10 denoise, RoboDojo 10·20, Piper 32·20. 첫 query는 현재 영상을 history로 대체.",
+      "findings": "§4.1–2 — 93.6 / 93.6%. RoboTwin 50 tasks, clean 2500/random 25000 trajectories, 5 epochs; 각각 과제당 100 evaluation episodes.\n\nTable 2 — 9.42 / 5.82% → 12.29 / 8.28%. RoboDojo score/SR, 35 train tasks 3500 trajectories, 50K steps; 600h 사전학습 추가 전후.\n\nTable 2 matched baseline — Fast-WAM 10.95 / 6.80%; ReWAM 12.29 / 8.28%. 동일 600h pretraining. HyVLA-0.5의 SR 8.80%보다 낮으며 Open SR 0.25%.\n\nTable 3 — 71.00/71.54 → 83.90/83.03%. raw DINO에서 normalization, noise schedule, multi-layer aggregation 누적 추가. matched 1 epoch Clean/Rand.\n\nTable 4 — 71.04/70.48 vs 90.70/89.12%. RGB recon codec vs AGRS. DINO recon codec 85.58/86.08, random projection 86.76/85.94. 1 epoch.\n\nTable 5 — 79.40/77.40 → 84.32/82.90 → 90.70/89.12%. world gradient current+future, current only, 둘 다 차단 순서. Action gradient 유지.\n\nTable 6 — 89.08/87.64; 90.70/89.12; 89.90/89.08%. AGRS 512/128/64D; 128D 고정 random은 84.26/81.87.\n\nAppendix C Table 9 — 68.40/68.55 → 71.00/71.54%. raw DINO에서 world loss 없음/있음, backbone 고정.\n\nFigure 3 — 55/60 (91.7%) vs 48/60 (80%). Piper 3 tasks ×20 trials, 동일 600h 사전학습과 각 task 10K posttraining. 수집 100/100, 접기 85/70, 도시락 90/70.",
+      "limitations": "생성형 영상 사전학습 없이도 성공하지만 DINOv3와 UMT5 사전학습은 사용한다. RoboDojo Open 지시 성공률은 매우 낮고 정밀 작업에서도 일부 기하 기반 정책보다 뒤처진다. 실제 시험은 3개 과제·각 20회와 추가 학습 환경에 국한된다. 1 epoch ablation과 5 epoch 주 결과를 직접 비교하지 않는다. 세계 미래 토큰이 행동 후보와 연결되지 않으므로 추론 시 계획·인과적 동역학 검증을 제공하지 않는다.",
+      "questions": [
+        "world gradient 차단이 같은 압축률에서 제어 성능을 높이고 collapse/shortcut을 억제한다.",
+        "동일 DINO feature, 1 epoch ablation과 5 epoch full 별도, RoboTwin seed 3개 및 50 task ×100 eval; Piper는 독립 장면 split.",
+        "world loss off/on × stop-gradient current/future, fixed random/learned codec, 64/128/512D, 동일 TRB 파라미터 및 데이터.",
+        "success CI, latent effective rank/variance, action direction kNN, SSIM, future latent error, latency p95.",
+        "목표 표현이 계속 변하므로 world error를 비교할 때 정규화와 표현 스케일을 고정한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "픽셀 복원이 선명한 세계모델이 항상 좋은 정책을 만드는가? 배경 무늬와 조명까지 복원하는 표현은 움직임과 접촉에 필요한 신호보다 시각적 세부에 용량을 쓰기 쉽다. DINO의 의미 특징만 넣어도 시간적으로 정렬된 제어 신호가 자동으로 생기는 것은 아니다.\n\n스테이플러를 왼쪽으로 미는 장면에서 배경 색이 달라져도 필요한 행동은 비슷하다. 반대로 아주 작은 위치 차이는 RGB 오차는 작아도 그리퍼 이동 방향을 바꾼다. ReWAM은 행동 손실이 압축 표현을 선택하도록 하고 세계모델은 그 표현의 변화를 학습하게 역할을 나눈다.",
+      "pipeline": [
+        {
+          "title": "관측 및 DINO 보정",
+          "detail": "동결 DINOv3-L/16의 12,14,16,18,20,22,24층 patch feature를 비 affine LayerNorm 후 평균하고 마지막 층 공간 평균을 더한다. UMT5 언어와 14D 관절/그리퍼 상태를 별도로 조건화한다.",
+          "io": "multi-view images → calibrated DINO"
+        },
+        {
+          "title": "시간 병목",
+          "detail": "8 control step 간격의 10개 관측을 5개 비중첩 쌍으로 묶는다. 2×2×2 patchify로 8192D token을 만들고 8-head attention과 projection으로 120개 128D token/state를 만든다. 이전 배치 EMA 통계로 정규화하고 추론 시 고정한다.",
+          "io": "pairs → z0, z1:4"
+        },
+        {
+          "title": "World/Action MoT",
+          "detail": "각각 30층, width 2048/1024 DiT, 약 3.58B 총 파라미터. 미래 상태와 행동은 현재 상태 feature를 읽되 서로 attention하지 않는다. 세계 branch는 시간 causal attention, 행동은 64-step chunk 병렬 예측.",
+          "io": "z0 + instruction/state → two branches"
+        },
+        {
+          "title": "Flow matching",
+          "detail": "깨끗한 y와 가우시안 ε 사이 선형 경로의 속도 ε−y를 MSE로 맞춘다. 미래 상태별 noise time은 독립적이며 target 크기 D에 따라 α=√(D/4096)로 shift한다. 현재 state는 clean이다.",
+          "io": "noisy future/action → velocities"
+        },
+        {
+          "title": "비대칭 gradient",
+          "detail": "세계 손실에서 현재 및 미래 TRB latent를 모두 detach한다. 행동 손실만 현재 z0를 통해 TRB를 갱신한다. World branch 자체는 두 objective의 gradient를 받으므로 world branch를 동결한 것이 아니다.",
+          "io": "world loss ↛ TRB; action loss → TRB"
+        },
+        {
+          "title": "실행",
+          "detail": "현재 세계 branch KV를 한 번 캐시하고 Euler 업데이트로 행동을 생성한다. 미래 latent 생성은 하지 않는다. RoboTwin은 64 중 24 실행·10 denoise, RoboDojo 10·20, Piper 32·20. 첫 query는 현재 영상을 history로 대체.",
+          "io": "cached current → chunk → prefix"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "표현 복원과 제어",
+          "body": "동일한 backbone에서도 픽셀 복원 codec은 불필요한 외형 보존을 강화할 수 있다. SSIM probe는 detached latent에서 decoder만 학습해 정책에 영향을 주지 않는다.",
+          "watch": "높은 SSIM이 곧 높은 성공률은 아님."
+        },
+        {
+          "title": "시간 압축",
+          "body": "두 시점의 패치 정보를 한 토큰으로 묶어 움직임 정보를 현재 상태에 제공한다. 무작위 고정 projection도 개선하므로 시간 구조 자체와 learned AGRS 효과를 분리해야 한다.",
+          "watch": "Table 4의 fixed random control."
+        },
+        {
+          "title": "정규화",
+          "body": "TRB가 학습 중 바뀌므로 이전 배치 평균·분산으로 정규화한 뒤 현재 통계를 갱신한다. 미래 관측이 현재 통계에 새어 들어가는 것을 줄인다.",
+          "watch": "평가 중 통계를 갱신하지 않는다."
+        },
+        {
+          "title": "Gradient 차단",
+          "body": "세계모델이 자기 예측 목표를 움직여 손실을 쉽게 줄일 위험을 줄인다. 표현을 결정하는 것은 제어 loss지만 예측기는 학습된다.",
+          "watch": "표현 붕괴의 직접 증명이라기보다 ablation에 따른 해석."
+        },
+        {
+          "title": "Action-world 분리",
+          "body": "조건부 분포가 현재 state에서 factorize되어 미래 latent와 행동 간 attention을 막는다. 따라서 action-conditioned counterfactual rollout으로 후보를 비교하는 MPC는 아니다.",
+          "watch": "학습용 미래 예측과 추론 경로를 분리."
+        },
+        {
+          "title": "표현 probe",
+          "body": "두 작업 각각 242개 transition을 독립 t-SNE로 비교하고 원공간 10-neighbor 방향 일치율도 측정한다.",
+          "watch": "t-SNE 축은 공간 좌표나 causal proof가 아니다."
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "§4.1–2",
+          "value": "93.6 / 93.6%",
+          "context": "RoboTwin 50 tasks, clean 2500/random 25000 trajectories, 5 epochs; 각각 과제당 100 evaluation episodes."
+        },
+        {
+          "metric": "Table 2",
+          "value": "9.42 / 5.82% → 12.29 / 8.28%",
+          "context": "RoboDojo score/SR, 35 train tasks 3500 trajectories, 50K steps; 600h 사전학습 추가 전후."
+        },
+        {
+          "metric": "Table 2 matched baseline",
+          "value": "Fast-WAM 10.95 / 6.80%; ReWAM 12.29 / 8.28%",
+          "context": "동일 600h pretraining. HyVLA-0.5의 SR 8.80%보다 낮으며 Open SR 0.25%."
+        },
+        {
+          "metric": "Table 3",
+          "value": "71.00/71.54 → 83.90/83.03%",
+          "context": "raw DINO에서 normalization, noise schedule, multi-layer aggregation 누적 추가. matched 1 epoch Clean/Rand."
+        },
+        {
+          "metric": "Table 4",
+          "value": "71.04/70.48 vs 90.70/89.12%",
+          "context": "RGB recon codec vs AGRS. DINO recon codec 85.58/86.08, random projection 86.76/85.94. 1 epoch."
+        },
+        {
+          "metric": "Table 5",
+          "value": "79.40/77.40 → 84.32/82.90 → 90.70/89.12%",
+          "context": "world gradient current+future, current only, 둘 다 차단 순서. Action gradient 유지."
+        },
+        {
+          "metric": "Table 6",
+          "value": "89.08/87.64; 90.70/89.12; 89.90/89.08%",
+          "context": "AGRS 512/128/64D; 128D 고정 random은 84.26/81.87."
+        },
+        {
+          "metric": "Appendix C Table 9",
+          "value": "68.40/68.55 → 71.00/71.54%",
+          "context": "raw DINO에서 world loss 없음/있음, backbone 고정."
+        },
+        {
+          "metric": "Figure 3",
+          "value": "55/60 (91.7%) vs 48/60 (80%)",
+          "context": "Piper 3 tasks ×20 trials, 동일 600h 사전학습과 각 task 10K posttraining. 수집 100/100, 접기 85/70, 도시락 90/70."
+        }
+      ],
+      "evidence_note": "공식 arXiv HTML v1 §3–4, Appendix A–E, Tables 2–9 및 Figure 1·3 원본 대조 · 저자 보고치, 독립 재현 아님 · https://arxiv.org/html/2609.38163v1",
+      "comparison": "V-JEPA 2-AC가 잠재 미래를 실제 계획에 사용한다면 ReWAM은 미래 예측을 학습 신호로 활용하고 추론에서는 현재 세계 feature만 이용한다. ViDAL은 행동 잠재공간을 미래 감독으로 형성하는 반면 ReWAM은 관측 표현에 행동 손실을 적용한다.",
+      "reading_guide": [
+        "공식 arXiv HTML v1 §3–4, Appendix A–E, Tables 2–9 및 Figure 1·3 원본 대조 · 저자 보고치, 독립 재현 아님 · https://arxiv.org/html/2609.38163v1",
+        "생성형 영상 사전학습 없이도 성공하지만 DINOv3와 UMT5 사전학습은 사용한다. RoboDojo Open 지시 성공률은 매우 낮고 정밀 작업에서도 일부 기하 기반 정책보다 뒤처진다. 실제 시험은 3개 과제·각 20회와 추가 학습 환경에 국한된다. 1 epoch ablation과 5 epoch 주 결과를 직접 비교하지 않는다. 세계 미래 토큰이 행동 후보와 연결되지 않으므로 추론 시 계획·인과적 동역학 검증을 제공하지 않는다.",
+        "success CI, latent effective rank/variance, action direction kNN, SSIM, future latent error, latency p95.",
+        "목표 표현이 계속 변하므로 world error를 비교할 때 정규화와 표현 스케일을 고정한다."
+      ],
+      "replication": {
+        "hypothesis": "world gradient 차단이 같은 압축률에서 제어 성능을 높이고 collapse/shortcut을 억제한다.",
+        "setup": "동일 DINO feature, 1 epoch ablation과 5 epoch full 별도, RoboTwin seed 3개 및 50 task ×100 eval; Piper는 독립 장면 split.",
+        "baselines": "world loss off/on × stop-gradient current/future, fixed random/learned codec, 64/128/512D, 동일 TRB 파라미터 및 데이터.",
+        "metrics": "success CI, latent effective rank/variance, action direction kNN, SSIM, future latent error, latency p95.",
+        "risks": "목표 표현이 계속 변하므로 world error를 비교할 때 정규화와 표현 스케일을 고정한다."
+      },
+      "related": [
+        "2506.09985",
+        "2610.08150",
+        "2606.15768"
+      ]
+    }
+  },
+  "2512.12842": {
+    "summary_ko": "SAGA는 언어·클릭·시연을 공통 affordance–entity 표현으로 바꾸고 3D heatmap 조건 정책으로 사족 보행 로봇의 팔과 몸통을 제어한다.",
+    "reading_minutes": 20,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-03",
+    "editorial_published_at": "2026-12-03",
+    "source_scope_ko": "공식 arXiv HTML v1 §III–VI, Tables I–II, Figures 2·4 HTML 원본 및 PDF p.7 Figure 5·6 그래프 시각 대조; 독립 Appendix 없음 · 저자 보고치, 독립 재현 아님 · https://arxiv.org/html/2512.12842v1",
+    "review": {
+      "one_line": "SAGA는 언어·클릭·시연을 공통 affordance–entity 표현으로 바꾸고 3D heatmap 조건 정책으로 사족 보행 로봇의 팔과 몸통을 제어한다.",
+      "problem": "이동 조작에서는 물체 인식만으로 충분하지 않다. 도구의 손잡이를 잡고 기능 부분으로 목표를 밀어야 하며 발을 디딜 위치와 피할 물체도 구분해야 한다. end-to-end VLA는 이러한 의미와 제어를 모두 데이터에서 학습해야 하고, 수동 primitive 기반 방식은 새로운 접촉에 취약하다.",
+      "idea": "과자 봉지를 바구니로 쓸어 넣을 때 브러시 손잡이는 grasp, 털은 function, 과자는 indirect_contact, 바구니는 목표 영역이다. 모든 물체를 한 마스크로 합치면 무엇을 잡고 무엇을 밀어야 하는지 잃는다. SAGA는 역할별 heatmap을 보존해 정책이 동일한 기하에서 다른 의도를 구분하도록 한다.",
+      "method": "1. 구조화 지시: 자연어를 affordance–entity 쌍과 추가 motion description으로 분해한다. Table I의 grasp/place/function/direct_contact/indirect_contact/avoid/walk_to/step_on 8종 슬롯을 쓰고 미사용 슬롯은 0으로 한다. 장기 지시는 subtask sequence로 분리한다.\n\n2. 공유 임베딩: 사전학습 멀티모달 encoder로 entity와 RGB 관측의 dense feature를 같은 공간에 표현한다. 클릭 조건은 해당 위치 주변 3×3 평균 feature를 사용하여 언어 모호성을 우회한다.\n\n3. 3D heatmap: 각 픽셀 feature와 슬롯 embedding의 cosine을 계산해 8채널 heatmap을 만들고 RGB-D 깊이와 함께 3D로 역투영한다. 세 카메라를 융합하고 2m workspace에서 1024점을 샘플링한다.\n\n4. 시간 정합과 정책: 초기 관측에서 heatmap을 한 번 계산해 고정하고 현재 point cloud는 따로 읽는다. 두 PointNet stream이 초기 목표와 현재 기하를 인코딩한다. motion embedding과 proprioception을 융합하여 diffusion head가 행동 chunk를 예측한다.\n\n5. 다중 과제 학습: 2410개 teleoperation 시연의 annotation을 조건으로 imitation learning한다. 채널별 heatmap 강도 및 sharpness를 무작위 변화시켜 score magnitude에 과적합하지 않게 한다. 관측/행동을 현재 EEF 중심 좌표로 맞춘다.\n\n6. 배포와 few-shot: Spot 6DoF arm, 3 RGB-D, 19D proprio, 21D action으로 몸통과 팔을 함께 제어한다. 새 시연 10개로 정책 가중치를 동결하고 c만 1e-3 학습률로 최적화한다. Figure 2에는 5Hz 정책 loop 표시.",
+      "findings": "Table I — 8 affordance types. 역할 목록 및 복합 지시 표현. 실험 성능 표가 아님.\n\nFigure 3 / §V-A — 2,410 trajectories / 약 1.3M pairs. 최대 600 step, 무작위 물체·배치·환경. 실물 teleoperation.\n\nTable II — 9 subtasks / 3 scenarios. 가정·사무실·매장 유사 환경. 3단계씩 분해하며 전체 장기 과제 E2E와 별도.\n\nFigure 5 Walk To / Sweep — Language 100/80%; Point 100/100%. PDF p.7 막대 눈금 판독, 과제별 10회; Sweep DP3 20%, CodeDiffuser 및 π0 0%.\n\nFigure 5 HPNP / MPNP — Language 및 Point 각각 80/70%. 수평 pick-place와 이동 pick-place; 동일 affordance라도 기하에 따라 다른 행동. PDF 막대 판독.\n\nFigure 5 TPNP — Language 70%, Point 100%, CodeDiffuser 30%. 테이블 pick-place, 10회씩. 직접 클릭이 대상 모호성을 줄인다.\n\nFigure 6 — 약 60% / 60%. 10개 시연 heatmap tuning 후 Sort Vegetables / Clean-Avoid. 언어 제공 zero-shot은 각각 약 20%/40%; PDF 막대 눈금 판독, 평가 시행 수는 해당 캡션에 없음.\n\n§V-A baseline — DP3, CodeDiffuser, π0, SKIL. DP3 multi-task 언어 조건, CodeDiffuser union mask, π0 depth 추가 fine-tune, SKIL few-shot 전용. CodeDiffuser는 few-shot 제외.\n\n§IV-E — 1024 points / 19D state / 21D action. Spot 단일팔·세 카메라, few-shot은 task embedding만 lr 1e-3.",
+      "limitations": "논문은 9개 하위 작업과 2개 적응 과제를 보고하며 3개 장기 시나리오의 연속 E2E 완수율을 별도로 확정할 수 없다. 각 zero-shot 작업 10회라 불확실성이 크다. Figure 5·6 수치는 PDF 그래프 눈금 판독이며 표로 제공된 정확 수치가 아니다. 역할별 heatmap의 독립적 factorial ablation은 보고되지 않는다. 단일팔 역할 집합의 양팔·휴머노이드 확장, 변형 물체/재질 정보, 동적 장면에서의 초기 heatmap 갱신이 한계다. §V-C의 Clean-Avoid 역할은 indirect_contact로 설명되지만 Figure 7 라벨은 direct_contact로 보이므로 원문 표기 차이를 보존한다.",
+      "questions": [
+        "동일 시각 encoder와 정책 규모에서 역할 분리와 초기 heatmap 유지가 복합 접촉 오류를 감소시킨다.",
+        "동일 2410 시연 split, 3 seed, unseen 객체/환경/역할 조합을 별도로 분할. 동적 물체 이동과 가려짐을 통제. 실물은 안전 제한과 정지 절차 적용.",
+        "union mask vs 8 channels vs shuffled roles, initial-only vs per-step refresh, point vs language, frozen c tuning vs full fine-tuning (1/5/10/20 demos).",
+        "각 작업 및 3단계 E2E success, 잘못된 접촉·avoid 위반, grasp/placement 오류, wall-clock, Wilson CI.",
+        "클릭과 언어 정보량 차이를 보고하고 VLM 오류와 정책 오류를 oracle heatmap으로 분리한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "이동 조작에서는 물체 인식만으로 충분하지 않다. 도구의 손잡이를 잡고 기능 부분으로 목표를 밀어야 하며 발을 디딜 위치와 피할 물체도 구분해야 한다. end-to-end VLA는 이러한 의미와 제어를 모두 데이터에서 학습해야 하고, 수동 primitive 기반 방식은 새로운 접촉에 취약하다.\n\n과자 봉지를 바구니로 쓸어 넣을 때 브러시 손잡이는 grasp, 털은 function, 과자는 indirect_contact, 바구니는 목표 영역이다. 모든 물체를 한 마스크로 합치면 무엇을 잡고 무엇을 밀어야 하는지 잃는다. SAGA는 역할별 heatmap을 보존해 정책이 동일한 기하에서 다른 의도를 구분하도록 한다.",
+      "pipeline": [
+        {
+          "title": "구조화 지시",
+          "detail": "자연어를 affordance–entity 쌍과 추가 motion description으로 분해한다. Table I의 grasp/place/function/direct_contact/indirect_contact/avoid/walk_to/step_on 8종 슬롯을 쓰고 미사용 슬롯은 0으로 한다. 장기 지시는 subtask sequence로 분리한다.",
+          "io": "instruction → role/entity slots"
+        },
+        {
+          "title": "공유 임베딩",
+          "detail": "사전학습 멀티모달 encoder로 entity와 RGB 관측의 dense feature를 같은 공간에 표현한다. 클릭 조건은 해당 위치 주변 3×3 평균 feature를 사용하여 언어 모호성을 우회한다.",
+          "io": "text or clicked feature → z_k"
+        },
+        {
+          "title": "3D heatmap",
+          "detail": "각 픽셀 feature와 슬롯 embedding의 cosine을 계산해 8채널 heatmap을 만들고 RGB-D 깊이와 함께 3D로 역투영한다. 세 카메라를 융합하고 2m workspace에서 1024점을 샘플링한다.",
+          "io": "RGB-D + role embeddings → point cloud"
+        },
+        {
+          "title": "시간 정합과 정책",
+          "detail": "초기 관측에서 heatmap을 한 번 계산해 고정하고 현재 point cloud는 따로 읽는다. 두 PointNet stream이 초기 목표와 현재 기하를 인코딩한다. motion embedding과 proprioception을 융합하여 diffusion head가 행동 chunk를 예측한다.",
+          "io": "initial goal + current geometry → action chunk"
+        },
+        {
+          "title": "다중 과제 학습",
+          "detail": "2410개 teleoperation 시연의 annotation을 조건으로 imitation learning한다. 채널별 heatmap 강도 및 sharpness를 무작위 변화시켜 score magnitude에 과적합하지 않게 한다. 관측/행동을 현재 EEF 중심 좌표로 맞춘다.",
+          "io": "annotated trajectories → policy"
+        },
+        {
+          "title": "배포와 few-shot",
+          "detail": "Spot 6DoF arm, 3 RGB-D, 19D proprio, 21D action으로 몸통과 팔을 함께 제어한다. 새 시연 10개로 정책 가중치를 동결하고 c만 1e-3 학습률로 최적화한다. Figure 2에는 5Hz 정책 loop 표시.",
+          "io": "frozen policy + adapted prompt → robot"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "역할과 대상 분리",
+          "body": "같은 컵도 grasp 대상 또는 avoid 대상이 될 수 있다. role별 채널을 두면 언어 지시가 물체 mask를 넘어 상호작용을 규정한다.",
+          "watch": "8개 역할은 단일 팔 이동 조작에 맞춰 설계됨."
+        },
+        {
+          "title": "공간 grounding",
+          "body": "cosine heatmap은 이진 분할과 달리 연속적 유사도를 보존한다. depth로 lift해 위치를 팔·몸통 제어에 제공한다.",
+          "watch": "정확한 카메라 보정과 깊이가 필요."
+        },
+        {
+          "title": "초기 heatmap 유지",
+          "body": "물체를 잡은 뒤 가려져도 초기 의미 위치를 보존한다. 현재 기하는 다시 입력하므로 완전 open-loop가 아니다.",
+          "watch": "동적 객체 이동 시 초기 지도의 stale 문제."
+        },
+        {
+          "title": "시점 통합",
+          "body": "3개 카메라 관측을 현재 EEF 좌표계로 변환한다. 본체 이동에 따라 초기/현재 기하의 대응을 정책이 암묵적으로 학습한다.",
+          "watch": "명시적 correspondence나 보장된 추적은 아님."
+        },
+        {
+          "title": "Heatmap tuning",
+          "body": "c→h→action이 미분 가능해 시연에 대한 행동 손실로 embedding만 조정한다. 정책을 바꾸지 않아 적은 데이터로 적응한다.",
+          "watch": "새로운 물리 기술을 학습하는 능력은 제한될 수 있음."
+        },
+        {
+          "title": "사용자 입력의 공정성",
+          "body": "언어는 의미 식별을 요구하지만 클릭은 직접 위치를 준다. 두 결과의 차이는 grounding ambiguity를 측정하는 단서다.",
+          "watch": "클릭 우위를 동일 정보량의 ablation으로 간주하지 않는다."
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table I",
+          "value": "8 affordance types",
+          "context": "역할 목록 및 복합 지시 표현. 실험 성능 표가 아님."
+        },
+        {
+          "metric": "Figure 3 / §V-A",
+          "value": "2,410 trajectories / 약 1.3M pairs",
+          "context": "최대 600 step, 무작위 물체·배치·환경. 실물 teleoperation."
+        },
+        {
+          "metric": "Table II",
+          "value": "9 subtasks / 3 scenarios",
+          "context": "가정·사무실·매장 유사 환경. 3단계씩 분해하며 전체 장기 과제 E2E와 별도."
+        },
+        {
+          "metric": "Figure 5 Walk To / Sweep",
+          "value": "Language 100/80%; Point 100/100%",
+          "context": "PDF p.7 막대 눈금 판독, 과제별 10회; Sweep DP3 20%, CodeDiffuser 및 π0 0%."
+        },
+        {
+          "metric": "Figure 5 HPNP / MPNP",
+          "value": "Language 및 Point 각각 80/70%",
+          "context": "수평 pick-place와 이동 pick-place; 동일 affordance라도 기하에 따라 다른 행동. PDF 막대 판독."
+        },
+        {
+          "metric": "Figure 5 TPNP",
+          "value": "Language 70%, Point 100%, CodeDiffuser 30%",
+          "context": "테이블 pick-place, 10회씩. 직접 클릭이 대상 모호성을 줄인다."
+        },
+        {
+          "metric": "Figure 6",
+          "value": "약 60% / 60%",
+          "context": "10개 시연 heatmap tuning 후 Sort Vegetables / Clean-Avoid. 언어 제공 zero-shot은 각각 약 20%/40%; PDF 막대 눈금 판독, 평가 시행 수는 해당 캡션에 없음."
+        },
+        {
+          "metric": "§V-A baseline",
+          "value": "DP3, CodeDiffuser, π0, SKIL",
+          "context": "DP3 multi-task 언어 조건, CodeDiffuser union mask, π0 depth 추가 fine-tune, SKIL few-shot 전용. CodeDiffuser는 few-shot 제외."
+        },
+        {
+          "metric": "§IV-E",
+          "value": "1024 points / 19D state / 21D action",
+          "context": "Spot 단일팔·세 카메라, few-shot은 task embedding만 lr 1e-3."
+        }
+      ],
+      "evidence_note": "공식 arXiv HTML v1 §III–VI, Tables I–II, Figures 2·4 HTML 원본 및 PDF p.7 Figure 5·6 그래프 시각 대조; 독립 Appendix 없음 · 저자 보고치, 독립 재현 아님 · https://arxiv.org/html/2512.12842v1",
+      "comparison": "CodeDiffuser는 대상 마스크를 합치지만 SAGA는 역할별 채널을 유지한다. DP3의 현재 기하 정책에 초기 의미 조건을 결합한다. OA-WAM의 객체 주소와 달리 미래 세계 상태 예측을 학습하지 않고 공간적으로 grounding된 diffusion policy를 사용한다.",
+      "reading_guide": [
+        "공식 arXiv HTML v1 §III–VI, Tables I–II, Figures 2·4 HTML 원본 및 PDF p.7 Figure 5·6 그래프 시각 대조; 독립 Appendix 없음 · 저자 보고치, 독립 재현 아님 · https://arxiv.org/html/2512.12842v1",
+        "논문은 9개 하위 작업과 2개 적응 과제를 보고하며 3개 장기 시나리오의 연속 E2E 완수율을 별도로 확정할 수 없다. 각 zero-shot 작업 10회라 불확실성이 크다. Figure 5·6 수치는 PDF 그래프 눈금 판독이며 표로 제공된 정확 수치가 아니다. 역할별 heatmap의 독립적 factorial ablation은 보고되지 않는다. 단일팔 역할 집합의 양팔·휴머노이드 확장, 변형 물체/재질 정보, 동적 장면에서의 초기 heatmap 갱신이 한계다. §V-C의 Clean-Avoid 역할은 indirect_contact로 설명되지만 Figure 7 라벨은 direct_contact로 보이므로 원문 표기 차이를 보존한다.",
+        "각 작업 및 3단계 E2E success, 잘못된 접촉·avoid 위반, grasp/placement 오류, wall-clock, Wilson CI.",
+        "클릭과 언어 정보량 차이를 보고하고 VLM 오류와 정책 오류를 oracle heatmap으로 분리한다."
+      ],
+      "replication": {
+        "hypothesis": "동일 시각 encoder와 정책 규모에서 역할 분리와 초기 heatmap 유지가 복합 접촉 오류를 감소시킨다.",
+        "setup": "동일 2410 시연 split, 3 seed, unseen 객체/환경/역할 조합을 별도로 분할. 동적 물체 이동과 가려짐을 통제. 실물은 안전 제한과 정지 절차 적용.",
+        "baselines": "union mask vs 8 channels vs shuffled roles, initial-only vs per-step refresh, point vs language, frozen c tuning vs full fine-tuning (1/5/10/20 demos).",
+        "metrics": "각 작업 및 3단계 E2E success, 잘못된 접촉·avoid 위반, grasp/placement 오류, wall-clock, Wilson CI.",
+        "risks": "클릭과 언어 정보량 차이를 보고하고 VLM 오류와 정책 오류를 oracle heatmap으로 분리한다."
+      },
+      "related": [
+        "2605.06481",
+        "2303.04137",
+        "2406.10615"
+      ]
+    }
   }
 }

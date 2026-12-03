@@ -2536,5 +2536,95 @@
         ]
       }
     ]
+  },
+  "2611.37948": {
+    "heading": "CogACT2: Pretraining Simple Vision-Language-Action Models for Strong and Generalizable Robotic Manipulation — 공식 원문 Figure",
+    "intro": "공식 arXiv HTML 원저자 이미지를 직접 열어 번호와 캡션을 대조. 한국어 편집 요약.",
+    "figures": [
+      {
+        "number": 3,
+        "display_number": 3,
+        "placement": "method",
+        "reading_title": "Figure 3 — 카메라-로봇 보정의 초기화·시공간 정제·보정 확장",
+        "verified_caption": "카메라-로봇 보정의 초기화·시공간 정제·보정 확장",
+        "context": "마스크 관측과 렌더링의 중첩을 최대화하고 양팔 base 및 시간 오프셋을 추정한다.",
+        "steps": [
+          "마스크 관측과 렌더링의 중첩을 최대화하고 양팔 base 및 시간 오프셋을 추정한다.",
+          "원문 https://arxiv.org/html/2611.37948v1의 캡션과 본문 평가 조건을 함께 확인한다."
+        ]
+      },
+      {
+        "number": 1,
+        "display_number": 1,
+        "placement": "findings",
+        "reading_title": "Figure 1 — 2.4B VLA와 감독 데이터, 시뮬레이션·실물 비교 개요",
+        "verified_caption": "2.4B VLA와 감독 데이터, 시뮬레이션·실물 비교 개요",
+        "context": "clean-only Random과 mixed average가 다른 그래프이며 가상 행동을 실제 시연과 구분한다.",
+        "steps": [
+          "clean-only Random과 mixed average가 다른 그래프이며 가상 행동을 실제 시연과 구분한다.",
+          "원문 https://arxiv.org/html/2611.37948v1의 캡션과 본문 평가 조건을 함께 확인한다."
+        ]
+      }
+    ]
+  },
+  "2609.38163": {
+    "heading": "Rethinking Representations for World-Action Modeling — 공식 원문 Figure",
+    "intro": "공식 arXiv HTML 원저자 이미지를 직접 열어 번호와 캡션을 대조. 한국어 편집 요약.",
+    "figures": [
+      {
+        "number": 1,
+        "display_number": 1,
+        "placement": "method",
+        "reading_title": "Figure 1 — 복원 중심 latent·DINO 특징·행동 감독 표현의 비교",
+        "verified_caption": "복원 중심 latent·DINO 특징·행동 감독 표현의 비교",
+        "context": "하단에서 world loss는 TRB 앞에서 멈추고 action loss는 TRB에 전달된다.",
+        "steps": [
+          "하단에서 world loss는 TRB 앞에서 멈추고 action loss는 TRB에 전달된다.",
+          "원문 https://arxiv.org/html/2609.38163v1의 캡션과 본문 평가 조건을 함께 확인한다."
+        ]
+      },
+      {
+        "number": 3,
+        "display_number": 3,
+        "placement": "findings",
+        "reading_title": "Figure 3 — Piper 세 가지 실물 과제 성공률",
+        "verified_caption": "Piper 세 가지 실물 과제 성공률",
+        "context": "각 20회, Fast-WAM과 비교하며 가로축이 50%부터 시작한다.",
+        "steps": [
+          "각 20회, Fast-WAM과 비교하며 가로축이 50%부터 시작한다.",
+          "원문 https://arxiv.org/html/2609.38163v1의 캡션과 본문 평가 조건을 함께 확인한다."
+        ]
+      }
+    ]
+  },
+  "2512.12842": {
+    "heading": "SAGA: Open-World Mobile Manipulation via Structured Affordance Grounding — 공식 원문 Figure",
+    "intro": "공식 arXiv HTML 원저자 이미지를 직접 열어 번호와 캡션을 대조. 한국어 편집 요약.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 언어·포인트·시연 입력에서 3D heatmap과 두 stream 정책까지",
+        "verified_caption": "언어·포인트·시연 입력에서 3D heatmap과 두 stream 정책까지",
+        "context": "초기 heatmap과 현재 관측은 별개이며 diffusion head가 몸통과 팔을 출력한다.",
+        "steps": [
+          "초기 heatmap과 현재 관측은 별개이며 diffusion head가 몸통과 팔을 출력한다.",
+          "원문 https://arxiv.org/html/2512.12842v1의 캡션과 본문 평가 조건을 함께 확인한다."
+        ]
+      },
+      {
+        "number": 4,
+        "display_number": 4,
+        "placement": "findings",
+        "reading_title": "Figure 4 — 세 시나리오의 아홉 하위 작업 실행과 heatmap",
+        "verified_caption": "세 시나리오의 아홉 하위 작업 실행과 heatmap",
+        "context": "각 칸은 예시 장면이며 성공률 자체는 PDF Figure 5에서 확인한다.",
+        "steps": [
+          "각 칸은 예시 장면이며 성공률 자체는 PDF Figure 5에서 확인한다.",
+          "원문 https://arxiv.org/html/2512.12842v1의 캡션과 본문 평가 조건을 함께 확인한다."
+        ]
+      }
+    ]
   }
 }

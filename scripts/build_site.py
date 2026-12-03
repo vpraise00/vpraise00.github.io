@@ -146,6 +146,15 @@ def render_visual_figures(p: dict) -> dict[str, str]:
         # arbitrary remote URLs from metadata as executable/embedded markup.
         remote=str(record.get('remote_url') or '')
         author_remote=bool(
+          (pid == '2611.37948' and record.get('method') == 'arxiv_html_exact_figure'
+           and remote in {'https://arxiv.org/html/2611.37948v1/calib_pipeline_hor.png', 'https://arxiv.org/html/2611.37948v1/teaser-new-new.png'})
+          or
+          (pid == '2609.38163' and record.get('method') == 'arxiv_html_exact_figure'
+           and remote in {'https://arxiv.org/html/2609.38163v1/1_overview_.png', 'https://arxiv.org/html/2609.38163v1/3_real_robot_.png'})
+          or
+          (pid == '2512.12842' and record.get('method') == 'arxiv_html_exact_figure'
+           and remote in {'https://arxiv.org/html/2512.12842v1/method.png', 'https://arxiv.org/html/2512.12842v1/task_execution.png'})
+          or
           (pid == '2501.15830' and record.get('method') == 'arxiv_html_exact_figure'
            and remote in {'https://arxiv.org/html/2501.15830v5/pipeline.png', 'https://arxiv.org/html/2501.15830v5/action_grids.png'})
           or

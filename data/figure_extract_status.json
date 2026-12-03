@@ -1871,5 +1871,59 @@
       "caption": "평생학습 중 성공률 곡선에서 FWT, NBT, AUC 영역을 정의하는 개념도.",
       "review": "2026-12-02: official HTML author image opened and visually checked; figure number and caption matched"
     }
+  },
+  "2611.37948": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2611.37948v1/teaser-new-new.png",
+      "source": "https://arxiv.org/html/2611.37948v1/teaser-new-new.png",
+      "paper_source": "https://arxiv.org/html/2611.37948v1",
+      "caption": "2.4B VLA와 감독 데이터, 시뮬레이션·실물 비교 개요",
+      "review": "2026-12-03: official HTML author image opened and visually checked; figure number and caption matched"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2611.37948v1/calib_pipeline_hor.png",
+      "source": "https://arxiv.org/html/2611.37948v1/calib_pipeline_hor.png",
+      "paper_source": "https://arxiv.org/html/2611.37948v1",
+      "caption": "카메라-로봇 보정의 초기화·시공간 정제·보정 확장",
+      "review": "2026-12-03: official HTML author image opened and visually checked; figure number and caption matched"
+    }
+  },
+  "2609.38163": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2609.38163v1/1_overview_.png",
+      "source": "https://arxiv.org/html/2609.38163v1/1_overview_.png",
+      "paper_source": "https://arxiv.org/html/2609.38163v1",
+      "caption": "복원 중심 latent·DINO 특징·행동 감독 표현의 비교",
+      "review": "2026-12-03: official HTML author image opened and visually checked; figure number and caption matched"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2609.38163v1/3_real_robot_.png",
+      "source": "https://arxiv.org/html/2609.38163v1/3_real_robot_.png",
+      "paper_source": "https://arxiv.org/html/2609.38163v1",
+      "caption": "Piper 세 가지 실물 과제 성공률",
+      "review": "2026-12-03: official HTML author image opened and visually checked; figure number and caption matched"
+    }
+  },
+  "2512.12842": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2512.12842v1/method.png",
+      "source": "https://arxiv.org/html/2512.12842v1/method.png",
+      "paper_source": "https://arxiv.org/html/2512.12842v1",
+      "caption": "언어·포인트·시연 입력에서 3D heatmap과 두 stream 정책까지",
+      "review": "2026-12-03: official HTML author image opened and visually checked; figure number and caption matched"
+    },
+    "4": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2512.12842v1/task_execution.png",
+      "source": "https://arxiv.org/html/2512.12842v1/task_execution.png",
+      "paper_source": "https://arxiv.org/html/2512.12842v1",
+      "caption": "세 시나리오의 아홉 하위 작업 실행과 heatmap",
+      "review": "2026-12-03: official HTML author image opened and visually checked; figure number and caption matched"
+    }
   }
 }
