@@ -1925,5 +1925,59 @@
       "caption": "세 시나리오의 아홉 하위 작업 실행과 heatmap",
       "review": "2026-12-03: official HTML author image opened and visually checked; figure number and caption matched"
     }
+  },
+  "2410.11758": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2410.11758v2/latent_action_pretraining.png",
+      "source": "https://arxiv.org/html/2410.11758v2/latent_action_pretraining.png",
+      "paper_source": "https://arxiv.org/html/2410.11758v2",
+      "caption": "두 프레임의 변화 코드를 복원으로 학습하고 잠재 예측 VLM을 실제 행동 정책으로 전환하는 세 단계",
+      "review": "2026-12-04: official HTML author image opened and visually checked; figure number and caption matched"
+    },
+    "7": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2410.11758v2/rollout.png",
+      "source": "https://arxiv.org/html/2410.11758v2/rollout.png",
+      "paper_source": "https://arxiv.org/html/2410.11758v2",
+      "caption": "브로콜리를 냄비에서 꺼내라는 지시에 따른 생성 영상 폐루프 예시",
+      "review": "2026-12-04: official HTML author image opened and visually checked; figure number and caption matched"
+    }
+  },
+  "2511.07732": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2511.07732v1/method_v4_cropped.png",
+      "source": "https://arxiv.org/html/2511.07732v1/method_v4_cropped.png",
+      "paper_source": "https://arxiv.org/html/2511.07732v1",
+      "caption": "잠재 행동 학습, 영상·잠재 행동 공동 사전학습, 연속 flow matching 후속학습",
+      "review": "2026-12-04: official HTML author image opened and visually checked; figure number and caption matched"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2511.07732v1/real_results_v3_cropped.png",
+      "source": "https://arxiv.org/html/2511.07732v1/real_results_v3_cropped.png",
+      "paper_source": "https://arxiv.org/html/2511.07732v1",
+      "caption": "실물 세 과제의 부분 성공·전체 성공과 양팔 하드웨어 사진",
+      "review": "2026-12-04: official HTML author image opened and visually checked; figure number and caption matched"
+    }
+  },
+  "2502.09886": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2502.09886v1/intro.png",
+      "source": "https://arxiv.org/html/2502.09886v1/intro.png",
+      "paper_source": "https://arxiv.org/html/2502.09886v1",
+      "caption": "인터넷 영상에서 장면 생성, 보상 반복 강화학습, expert 데이터와 이미지 정책으로 이어지는 전체 구조",
+      "review": "2026-12-04: official HTML author image opened and visually checked; figure number and caption matched"
+    },
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2502.09886v1/vis.png",
+      "source": "https://arxiv.org/html/2502.09886v1/vis.png",
+      "paper_source": "https://arxiv.org/html/2502.09886v1",
+      "caption": "SSv2 영상·복원 mesh·시뮬레이션 장면의 사례",
+      "review": "2026-12-04: official HTML author image opened and visually checked; figure number and caption matched"
+    }
   }
 }

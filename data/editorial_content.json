@@ -13241,5 +13241,473 @@
         "2406.10615"
       ]
     }
+  },
+  "2410.11758": {
+    "summary_ko": "LAPA는 두 프레임 사이의 변화만으로 이산 잠재 행동을 발견하고 VLM을 사전학습한 뒤 소량의 로봇 시연으로 실제 행동 헤드를 학습한다.",
+    "reading_minutes": 20,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-04",
+    "editorial_published_at": "2026-12-04",
+    "source_scope_ko": "공식 HTML §3–6, Appendix A·B·E 및 Tables 1–3, Figures 2·5·7 및 원저자 이미지 직접 열람·대조. https://arxiv.org/html/2410.11758v2 · 원저자 보고치, 독립 재현 아님.",
+    "review": {
+      "one_line": "LAPA는 두 프레임 사이의 변화만으로 이산 잠재 행동을 발견하고 VLM을 사전학습한 뒤 소량의 로봇 시연으로 실제 행동 헤드를 학습한다.",
+      "problem": "원격조작 데이터의 병목은 이미지와 문장이 아니라 정확한 제어 명령이다. 사람의 손으로 병을 넘어뜨린 영상에는 Franka의 관절 명령이 없다. 기존 행동 라벨 기반 VLA는 이런 자료를 직접 행동 감독으로 쓸 수 없고 서로 다른 로봇의 명령 좌표계도 다르다. 영상 생성 후 역동역학으로 변환하는 UniPi는 긴 영상 생성 오류와 비용이, 작은 라벨 집합에서 역동역학을 먼저 학습하는 VPT는 도메인 이동 시 의사 라벨 오류가 문제다.",
+      "idea": "병의 전후 사진을 보면 밀었다는 변화는 파악할 수 있지만 어느 관절이 몇 도 움직였는지는 알 수 없다. 먼저 전후 변화의 압축된 기호를 찾고, 현재 영상과 지시로 그 기호를 예측하는 학습을 한 후 실제 기구학에 맞는 행동으로 전환한다. 중요한 것은 잠재 기호 자체가 물리적으로 실행 가능한 명령이라는 주장이 아니라 공통 사전학습 목표라는 점이다.",
+      "method": "1. 전후 프레임 인코딩 — C-ViViT 변형에서 두 이미지의 패치를 spatial transformer로 처리하고 causal temporal transformer를 통과시킨다. Appendix A의 e₂−e₁ 차이를 CNN으로 압축하므로 정적인 외관보다 변화 정보를 담도록 유도한다.\n\n2. 이산 양자화 — 각 변화 임베딩의 가장 가까운 코드북 항목을 고른다. 주요 7DoF 실험은 8개 코드로 길이 4 시퀀스를 구성한다. 가능한 조합은 4096개이며 4096개의 독립 제어 기술을 보장하지 않는다.\n\n3. 영상 복원 감독 — 현재 프레임 패치와 양자화 변화 코드를 cross-attention으로 결합하고 spatial decoder로 미래 프레임을 복원한다. L2 손실과 NSVQ, 초기 코드 교체 및 현재 패치 stop-gradient로 표현 붕괴를 완화한다.\n\n4. 잠재 행동 사전학습 — 학습된 encoder로 영상의 잠재 라벨을 만들고 LWM-Chat-1M 7B에 별도 MLP head를 붙인다. 현재 영상과 지시에서 잠재 토큰을 예측하도록 vision encoder는 동결하고 언어 모델은 갱신한다.\n\n5. 로봇 행동 후속학습 — 잠재 행동 head를 버리고 새로운 head를 초기화한다. 각 행동 차원의 샘플 수가 비슷하도록 연속 delta EEF를 이산화하고 라벨 시연으로 언어 모델과 head를 학습한다. 기존 latent head에 decoder를 추가하는 방식보다 저자 실험에서 유리했다.\n\n6. 폐루프 실행 — 매 관측에서 실제 행동 토큰을 생성하고 수치로 복원해 로봇에 전달한다. Figure 7의 합성 영상 rollout은 사전학습 모델과 영상 decoder를 연결한 정성 분석이며 실제 제어 시 필수 경로는 아니다.",
+      "findings": "Table 1 In-domain seen — 62.0 ± 8.7%. LAPA vs Scratch 15.6%, ActionVLA 77.0%; 181k 사전학습, 1k fine-tune; 표는 표준오차.\n\nTable 1 Cross-task unseen — 54.8 ± 9.1%. VPT 60.8%, ActionVLA 58.8%; 7k 단일 separate 과제 후속학습. LAPA가 모든 조건에서 우세하지 않다.\n\nTable 1 Cross-env unseen — 29.6 ± 12.0%. Scratch 15.2%, UniPi 12.0%, VPT 18.4%, ActionVLA 54.0%; 실물→시뮬레이션.\n\nTable 2 Bridge→Franka — 36.8%. OpenVLA Bridge 30.8%, ActionVLA Bridge 32.6%; 3개 일반화 유형 평균.\n\nTable 2 Open-X — 50.1%. OpenVLA 43.9%; 미지 조합 57.8%, 미지 물체 43.9%, 미지 지시 48.5%.\n\nTable 2 Human videos — 34.0%. Scratch 21.2%; SSv2 기반. 실제 로봇 후속학습 450개 시연은 필요하다.\n\n§4.4 pick-place 도달 — 83.33% vs 66.67%. LAPA vs OpenVLA 도달 성능; 조기 grasp 오류로 완전 pick-place 성능은 열세.\n\nFigure 5 scaling — 8⁴ 기본 표현. Bridgev2→SIMPLER 및 Language Table 일부 조건의 크기·데이터·코드 수 실험. 2DoF에서는 길이 확대 효과가 제한적.\n\nAppendix B / Table 3 — 54 실물 rollout/모델. Figure 3의 세 과제·세 일반화 유형 합계. SIMPLER 24회/과제, Language Table 50회/하위과제. 실물 평가 150 시연/과제.",
+      "limitations": "Table 2의 평균은 과제별 부분 성공 기준도 사용하는 원논문 평가이고 모든 작업의 엄격한 end-to-end 성공률로 바꾸어 해석하면 안 된다. 미지 물체 집기에서 조기 grasp 실패가 드러났으며 Appendix E는 카메라 시점 변화도 잠재 행동이 될 수 있음을 보여준다. Figure 7에서 물체가 사라지는 합성 영상은 물리적 운반을 증명하지 않는다. 사전학습 라벨 제거가 유용하다는 증거이지 로봇 라벨이 전혀 필요 없다는 결과는 아니다. 본문 SSv2 전체 220k와 Table 3 사용 규모 200k를 구분한다.",
+      "questions": [
+        "배경 변화와 카메라 운동을 억제한 latent supervision은 실제 제어의 접촉 오류를 줄인다.",
+        "8×4 기본 vs codebook 크기·길이 조절, 무작위 코드, VPT, ActionVLA, 기존 head 유지 vs 교체; 카메라 흔들림 합성 대조군.",
+        "카메라 변화가 의도와 섞이는지 정지 로봇 영상에 카메라만 이동시켜 검증. 동일 시연·학습 예산 유지."
+      ]
+    },
+    "deep_dive": {
+      "lead": "원격조작 데이터의 병목은 이미지와 문장이 아니라 정확한 제어 명령이다. 사람의 손으로 병을 넘어뜨린 영상에는 Franka의 관절 명령이 없다. 기존 행동 라벨 기반 VLA는 이런 자료를 직접 행동 감독으로 쓸 수 없고 서로 다른 로봇의 명령 좌표계도 다르다. 영상 생성 후 역동역학으로 변환하는 UniPi는 긴 영상 생성 오류와 비용이, 작은 라벨 집합에서 역동역학을 먼저 학습하는 VPT는 도메인 이동 시 의사 라벨 오류가 문제다.\n\n병의 전후 사진을 보면 밀었다는 변화는 파악할 수 있지만 어느 관절이 몇 도 움직였는지는 알 수 없다. 먼저 전후 변화의 압축된 기호를 찾고, 현재 영상과 지시로 그 기호를 예측하는 학습을 한 후 실제 기구학에 맞는 행동으로 전환한다. 중요한 것은 잠재 기호 자체가 물리적으로 실행 가능한 명령이라는 주장이 아니라 공통 사전학습 목표라는 점이다.",
+      "pipeline": [
+        {
+          "title": "전후 프레임 인코딩",
+          "detail": "C-ViViT 변형에서 두 이미지의 패치를 spatial transformer로 처리하고 causal temporal transformer를 통과시킨다. Appendix A의 e₂−e₁ 차이를 CNN으로 압축하므로 정적인 외관보다 변화 정보를 담도록 유도한다.",
+          "io": "xₜ, xₜ₊H → d"
+        },
+        {
+          "title": "이산 양자화",
+          "detail": "각 변화 임베딩의 가장 가까운 코드북 항목을 고른다. 주요 7DoF 실험은 8개 코드로 길이 4 시퀀스를 구성한다. 가능한 조합은 4096개이며 4096개의 독립 제어 기술을 보장하지 않는다.",
+          "io": "d → z"
+        },
+        {
+          "title": "영상 복원 감독",
+          "detail": "현재 프레임 패치와 양자화 변화 코드를 cross-attention으로 결합하고 spatial decoder로 미래 프레임을 복원한다. L2 손실과 NSVQ, 초기 코드 교체 및 현재 패치 stop-gradient로 표현 붕괴를 완화한다.",
+          "io": "(xₜ,z) → x̂ₜ₊H"
+        },
+        {
+          "title": "잠재 행동 사전학습",
+          "detail": "학습된 encoder로 영상의 잠재 라벨을 만들고 LWM-Chat-1M 7B에 별도 MLP head를 붙인다. 현재 영상과 지시에서 잠재 토큰을 예측하도록 vision encoder는 동결하고 언어 모델은 갱신한다.",
+          "io": "(xₜ, instruction) → ẑ"
+        },
+        {
+          "title": "로봇 행동 후속학습",
+          "detail": "잠재 행동 head를 버리고 새로운 head를 초기화한다. 각 행동 차원의 샘플 수가 비슷하도록 연속 delta EEF를 이산화하고 라벨 시연으로 언어 모델과 head를 학습한다. 기존 latent head에 decoder를 추가하는 방식보다 저자 실험에서 유리했다.",
+          "io": "labeled demonstrations → action head"
+        },
+        {
+          "title": "폐루프 실행",
+          "detail": "매 관측에서 실제 행동 토큰을 생성하고 수치로 복원해 로봇에 전달한다. Figure 7의 합성 영상 rollout은 사전학습 모델과 영상 decoder를 연결한 정성 분석이며 실제 제어 시 필수 경로는 아니다.",
+          "io": "observation → action → new observation"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "정보 병목",
+          "body": "미래 사진을 완전히 전달할 수 없게 작은 코드북을 두면 변화의 공통 패턴이 필요해진다. 그러나 카메라 움직임이나 가림도 미래 픽셀 변화에 기여하므로 행동 인과성을 자동으로 분리하지 않는다.",
+          "watch": "§3.1 / Appendix A"
+        },
+        {
+          "title": "NSVQ",
+          "body": "양자화 오차의 크기를 유지하면서 방향을 정규화된 랜덤 잡음으로 바꿔 학습 신호를 전달한다. 코드북 사용률과 실제 행동 예측력을 별도로 기록해야 한다.",
+          "watch": "Appendix A 식 1–4"
+        },
+        {
+          "title": "공통 잠재 라벨",
+          "body": "동일 코드를 여러 로봇 장면의 decoder에 넣어 유사 이동을 확인한 Figure 6은 공유 표현의 정성적 근거다. 카메라 좌표계가 달라지면 같은 코드의 물리 의미가 달라질 수 있다.",
+          "watch": "§5.2"
+        },
+        {
+          "title": "헤드 교체의 의미",
+          "body": "새 head는 제어 차원과 vocabulary를 목표 로봇에 맞춘다. 전이는 사전학습 가중치를 통해 일어나므로 추론 시 사람 영상의 토큰을 직접 로봇에 적용하는 방식이 아니다.",
+          "watch": "§3.3"
+        },
+        {
+          "title": "평가의 정보량",
+          "body": "Language Table은 2DoF이며 행동 전에 방향 문장을 생성한다. 7DoF 평가에는 이 중간 언어 출력이 없으므로 단일 구조의 완전히 동일한 비교가 아니다.",
+          "watch": "Appendix B"
+        },
+        {
+          "title": "계산 비용",
+          "body": "272 H100-hours와 OpenVLA의 21,500 A100-hours는 서로 다른 GPU와 backbone, 학습 설정이다. 논문 환산 30–40배는 참고치이고 동일 하드웨어 측정은 아니다.",
+          "watch": "§4.6"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 1 In-domain seen",
+          "value": "62.0 ± 8.7%",
+          "context": "LAPA vs Scratch 15.6%, ActionVLA 77.0%; 181k 사전학습, 1k fine-tune; 표는 표준오차."
+        },
+        {
+          "metric": "Table 1 Cross-task unseen",
+          "value": "54.8 ± 9.1%",
+          "context": "VPT 60.8%, ActionVLA 58.8%; 7k 단일 separate 과제 후속학습. LAPA가 모든 조건에서 우세하지 않다."
+        },
+        {
+          "metric": "Table 1 Cross-env unseen",
+          "value": "29.6 ± 12.0%",
+          "context": "Scratch 15.2%, UniPi 12.0%, VPT 18.4%, ActionVLA 54.0%; 실물→시뮬레이션."
+        },
+        {
+          "metric": "Table 2 Bridge→Franka",
+          "value": "36.8%",
+          "context": "OpenVLA Bridge 30.8%, ActionVLA Bridge 32.6%; 3개 일반화 유형 평균."
+        },
+        {
+          "metric": "Table 2 Open-X",
+          "value": "50.1%",
+          "context": "OpenVLA 43.9%; 미지 조합 57.8%, 미지 물체 43.9%, 미지 지시 48.5%."
+        },
+        {
+          "metric": "Table 2 Human videos",
+          "value": "34.0%",
+          "context": "Scratch 21.2%; SSv2 기반. 실제 로봇 후속학습 450개 시연은 필요하다."
+        },
+        {
+          "metric": "§4.4 pick-place 도달",
+          "value": "83.33% vs 66.67%",
+          "context": "LAPA vs OpenVLA 도달 성능; 조기 grasp 오류로 완전 pick-place 성능은 열세."
+        },
+        {
+          "metric": "Figure 5 scaling",
+          "value": "8⁴ 기본 표현",
+          "context": "Bridgev2→SIMPLER 및 Language Table 일부 조건의 크기·데이터·코드 수 실험. 2DoF에서는 길이 확대 효과가 제한적."
+        },
+        {
+          "metric": "Appendix B / Table 3",
+          "value": "54 실물 rollout/모델",
+          "context": "Figure 3의 세 과제·세 일반화 유형 합계. SIMPLER 24회/과제, Language Table 50회/하위과제. 실물 평가 150 시연/과제."
+        }
+      ],
+      "evidence_note": "공식 HTML §3–6, Appendix A·B·E 및 Tables 1–3, Figures 2·5·7 및 원저자 이미지 직접 열람·대조. https://arxiv.org/html/2410.11758v2 · 원저자 보고치, 독립 재현 아님.",
+      "comparison": "OpenVLA는 제어 토큰을 직접 감독하고 UniPi는 생성 영상을 역동역학으로 변환한다. LAPA는 학습 중 영상 복원으로 행동 라벨을 만들되 실제 실행은 직접 제어 토큰 예측이다. ViPRA는 이를 시간 문맥, 광류 및 미래 영상 공동 예측으로 확장하는 비교 대상으로 유용하다.",
+      "reading_guide": [
+        "공식 HTML §3–6, Appendix A·B·E 및 Tables 1–3, Figures 2·5·7 및 원저자 이미지 직접 열람·대조. https://arxiv.org/html/2410.11758v2 · 원저자 보고치, 독립 재현 아님.",
+        "Table 2의 평균은 과제별 부분 성공 기준도 사용하는 원논문 평가이고 모든 작업의 엄격한 end-to-end 성공률로 바꾸어 해석하면 안 된다. 미지 물체 집기에서 조기 grasp 실패가 드러났으며 Appendix E는 카메라 시점 변화도 잠재 행동이 될 수 있음을 보여준다. Figure 7에서 물체가 사라지는 합성 영상은 물리적 운반을 증명하지 않는다. 사전학습 라벨 제거가 유용하다는 증거이지 로봇 라벨이 전혀 필요 없다는 결과는 아니다. 본문 SSv2 전체 220k와 Table 3 사용 규모 200k를 구분한다.",
+        "코드 사용 perplexity, 영상 복원과 광류 오류, 6D EEF 오차, reach/grasp/full success 각각의 CI, 학습 GPU-hours와 제어 지연."
+      ],
+      "replication": {
+        "hypothesis": "배경 변화와 카메라 운동을 억제한 latent supervision은 실제 제어의 접촉 오류를 줄인다.",
+        "setup": "Bridgev2 동일 split과 7B backbone 고정, SSv2 혼합 여부와 25/50/100 SIMPLER fine-tune 시연 수를 직교 배치. 최소 3 seed와 100회 이상 고정 초기 상태 평가를 제안.",
+        "baselines": "8×4 기본 vs codebook 크기·길이 조절, 무작위 코드, VPT, ActionVLA, 기존 head 유지 vs 교체; 카메라 흔들림 합성 대조군.",
+        "metrics": "코드 사용 perplexity, 영상 복원과 광류 오류, 6D EEF 오차, reach/grasp/full success 각각의 CI, 학습 GPU-hours와 제어 지연.",
+        "risks": "카메라 변화가 의도와 섞이는지 정지 로봇 영상에 카메라만 이동시켜 검증. 동일 시연·학습 예산 유지."
+      },
+      "related": [
+        "2406.09246",
+        "2501.09747"
+      ]
+    }
+  },
+  "2511.07732": {
+    "summary_ko": "ViPRA는 시간 문맥과 광류로 학습한 잠재 행동, 미래 영상 공동 예측 및 연속 Flow Matching 행동 chunk를 연결해 라벨 없는 영상의 제어 지식을 전이한다.",
+    "reading_minutes": 20,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-04",
+    "editorial_published_at": "2026-12-04",
+    "source_scope_ko": "공식 HTML §4–6, Appendix B·C·D·F·G, Tables 1·2·4·7, Figures 2·3 및 원저자 이미지 직접 열람·대조. https://arxiv.org/html/2511.07732v1 · 원저자 보고치, 독립 재현 아님.",
+    "review": {
+      "one_line": "ViPRA는 시간 문맥과 광류로 학습한 잠재 행동, 미래 영상 공동 예측 및 연속 Flow Matching 행동 chunk를 연결해 라벨 없는 영상의 제어 지식을 전이한다.",
+      "problem": "현재 사진 한 장에서 다음 제어를 예측하면 천을 잡는 중인지 내려놓는 중인지 애매하다. LAPA의 두 프레임 병목은 장시간 운동의 의도를 놓칠 수 있고, 이산 action bin은 오차 크기를 반영하지 않는 분류 손실 때문에 접촉 구간의 급격한 명령 변화가 생길 수 있다. 영상 계획과 역동역학을 매번 실행하면 추론 비용도 크다.",
+      "idea": "컵을 쌓을 때 미래 사진은 컵이 어디에 있어야 하는지를, 잠재 행동 연속열은 접근·상승·이동·하강의 변화를 알려준다. 둘을 사전학습에 함께 넣되 실제 로봇은 현재 두 관측에서 연속 행동 chunk를 출력한다. 이는 모든 inference마다 미래 이미지를 생성해야 한다는 설계가 아니다.",
+      "method": "1. 시간 문맥 기반 latent encoder — Figure 2 왼쪽의 DINOv2 초기화 spatial encoder와 spatio-temporal transformer가 전체 clip을 본다. 각 시간의 이산 latent는 크기 8 공유 코드북에서 NSVQ로 얻는다. 미래를 보는 것은 학습용 라벨 추출 단계다.\n\n2. 동역학 복원 — forward decoder는 현재까지 관측과 latent history로 다음 프레임을 복원한다. L1, LPIPS에 RAFT 광류 일치 손실을 더하며 초기 복원이 안정될 때까지 광류 손실을 지연한다.\n\n3. 미래 상태 및 행동 사전학습 — LWM-Chat-1M의 VQ tokenizer로 두 최근 프레임과 H step 뒤 목표 프레임을 토큰화한다. 미래 영상 토큰과 H개 잠재 행동 시퀀스를 teacher forcing으로 학습한다. 두 CE 손실을 더한다.\n\n4. 연속 행동 조건화 — 후속학습에서 Gaussian noise와 라벨 action chunk를 Beta(1.5,1)에서 뽑은 시간으로 보간한다. action encoder가 noisy action을 Transformer 토큰 공간에 넣고 flow decoder가 벡터장을 예측한다.\n\n5. 실행 시 벡터장 적분 — 현재 영상 2장과 언어만으로 Euler 10 step의 반복을 사용해 길이 14 연속 행동을 복원한다. §4.3 및 Appendix D의 수식 시간 방향 표기는 구현 재현 시 확인해야 한다. 미래 영상 및 discrete latent를 별도로 샘플링할 필요가 없다.\n\n6. 재관측과 캐싱 — 실물 비교에서는 앞 7 step 실행 후 재계획하며 3.5Hz로 제한했다. KV cache로 image/language 상태를 재사용해 chunk 생성 비용을 줄인다. low-level 명령 주기와 실제 새 관측에 반응하는 속도는 구분한다.",
+      "findings": "Table 1 SIMPLER AR — 69.8%. LAPA 53.1%, OpenVLA 38.6%; 4 Bridge task, 공통 100 fine-tune 시연.\n\nTable 1 SIMPLER FM — 62.5%. Scratch-FM 41.7%, π0 27.1%, UniVLA 42.7%; AR이 FM보다 높음.\n\nTable 1 grasp — 71.9% (FM). AR 76.1%, LAPA 73.9%; 전체 성공과 구분.\n\nFigure 3 실물 full — 54.1%. π0 41.8%, Scratch-FM 23.8%; Franka 단일팔 세 과제, 각각 180 시연.\n\nFigure 3 실물 partial — 79.1%. π0 67.2%, Scratch-FM 43.6%; 올바른 대상 grasp. 완전 작업 아님.\n\nTable 2 AR ablation — 69.8 → 59.2 / 59.4 / 60.7%. 각각 chunk 제거, 사전학습 미래 상태 제거, latent action 제거.\n\nTable 2 FM ablation — 62.5 → 44.8 / 53.2 / 31.3%. chunk 제거, 사전학습 미래 상태 제거, 미래 상태 감독을 후속학습으로 옮긴 변형.\n\nAppendix C Table 4 — H=14 / 50k steps. LWM 초기화; 8 H100 144h, 4096D latent embedding, vocabulary 8.\n\nAppendix G Table 7 — 510 ms / 14 actions. π0 90ms/16, LAPA 220ms/1. 22Hz는 저자 보고 effective command rate이지 관측 갱신 22Hz가 아님.",
+      "limitations": "실물 이산 모델은 명령 spike로 emergency stop이 발생해 비교에서 제외했으므로 실물 FM 결과가 모든 이산 방식보다 높다고 정량 단정할 수 없다. Figure 3의 54.1%와 79.1%는 엄격한 완수와 grasp의 차이다. Appendix G는 7/14 및 14/14 실행의 effective rate를 3.5/7Hz라 부르지만 510ms chunk 계산 자체는 약 1.96회/s이다. 서로 다른 정의와 측정 환경을 함께 보고해야 한다. §4.3 식은 s=1이 noise인 보간을 정의하면서 Euler 0→1이라고 설명하므로 부호·시간 방향은 코드로 재확인할 필요가 있다. 저자의 retry 정성 관찰을 독립적인 인과 증명으로 간주하지 않는다.",
+      "questions": [
+        "광류 감독과 미래 상태 감독을 구분하면 접촉 안정성 개선 원인을 확인할 수 있다.",
+        "LAPA-style two-frame latent, full temporal latent, AR/FM 각각 비교; 후속학습에서 미래 영상 감독 포함 여부와 실행 길이 독립 조절.",
+        "실물에서는 속도/힘 제한과 정지 절차를 둔다. 광류 품질은 가림과 천 변형에서 별도 측정하고 데이터 중복을 방지한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "현재 사진 한 장에서 다음 제어를 예측하면 천을 잡는 중인지 내려놓는 중인지 애매하다. LAPA의 두 프레임 병목은 장시간 운동의 의도를 놓칠 수 있고, 이산 action bin은 오차 크기를 반영하지 않는 분류 손실 때문에 접촉 구간의 급격한 명령 변화가 생길 수 있다. 영상 계획과 역동역학을 매번 실행하면 추론 비용도 크다.\n\n컵을 쌓을 때 미래 사진은 컵이 어디에 있어야 하는지를, 잠재 행동 연속열은 접근·상승·이동·하강의 변화를 알려준다. 둘을 사전학습에 함께 넣되 실제 로봇은 현재 두 관측에서 연속 행동 chunk를 출력한다. 이는 모든 inference마다 미래 이미지를 생성해야 한다는 설계가 아니다.",
+      "pipeline": [
+        {
+          "title": "시간 문맥 기반 latent encoder",
+          "detail": "Figure 2 왼쪽의 DINOv2 초기화 spatial encoder와 spatio-temporal transformer가 전체 clip을 본다. 각 시간의 이산 latent는 크기 8 공유 코드북에서 NSVQ로 얻는다. 미래를 보는 것은 학습용 라벨 추출 단계다.",
+          "io": "o₀:L → z₀:L−1"
+        },
+        {
+          "title": "동역학 복원",
+          "detail": "forward decoder는 현재까지 관측과 latent history로 다음 프레임을 복원한다. L1, LPIPS에 RAFT 광류 일치 손실을 더하며 초기 복원이 안정될 때까지 광류 손실을 지연한다.",
+          "io": "history + z → next frame"
+        },
+        {
+          "title": "미래 상태 및 행동 사전학습",
+          "detail": "LWM-Chat-1M의 VQ tokenizer로 두 최근 프레임과 H step 뒤 목표 프레임을 토큰화한다. 미래 영상 토큰과 H개 잠재 행동 시퀀스를 teacher forcing으로 학습한다. 두 CE 손실을 더한다.",
+          "io": "(oₜ₋₁,oₜ,c) → vₜ₊H,z sequence"
+        },
+        {
+          "title": "연속 행동 조건화",
+          "detail": "후속학습에서 Gaussian noise와 라벨 action chunk를 Beta(1.5,1)에서 뽑은 시간으로 보간한다. action encoder가 noisy action을 Transformer 토큰 공간에 넣고 flow decoder가 벡터장을 예측한다.",
+          "io": "noisy H×D actions → flow field"
+        },
+        {
+          "title": "실행 시 벡터장 적분",
+          "detail": "현재 영상 2장과 언어만으로 Euler 10 step의 반복을 사용해 길이 14 연속 행동을 복원한다. §4.3 및 Appendix D의 수식 시간 방향 표기는 구현 재현 시 확인해야 한다. 미래 영상 및 discrete latent를 별도로 샘플링할 필요가 없다.",
+          "io": "noise + observation → chunk"
+        },
+        {
+          "title": "재관측과 캐싱",
+          "detail": "실물 비교에서는 앞 7 step 실행 후 재계획하며 3.5Hz로 제한했다. KV cache로 image/language 상태를 재사용해 chunk 생성 비용을 줄인다. low-level 명령 주기와 실제 새 관측에 반응하는 속도는 구분한다.",
+          "io": "first 7/14 → new frames"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "비인과 encoder와 인과 정책",
+          "body": "latent tokenizer는 미래 문맥을 참조하지만 배포 정책의 입력은 과거/현재뿐이다. 미래 프레임을 사용하는 학습 라벨과 실제 정책 입력을 구분해야 leakage를 잘못 해석하지 않는다.",
+          "watch": "§4.1·4.3"
+        },
+        {
+          "title": "광류 감독",
+          "body": "프레임 쌍의 RAFT displacement를 복원 영상과 원본 영상에서 비교한다. 픽셀 유사도만 높고 물체 이동이 틀리는 경우에 추가 오차가 발생한다. 다만 optical flow가 힘이나 질량을 직접 측정하지 않는다.",
+          "watch": "식 1–2"
+        },
+        {
+          "title": "미래 예측의 위치",
+          "body": "미래 영상 토큰과 잠재 action 토큰을 함께 학습해 언어 grounding과 시간적 priors를 전달한다. FM 후속학습에서는 직접 연속 제어로 전환한다.",
+          "watch": "식 3, Table 4"
+        },
+        {
+          "title": "거리 기반 연속 손실",
+          "body": "분류는 멀리 틀린 bin과 가까이 틀린 bin의 물리 차이를 직접 구분하지 않는다. 연속 vector field의 회귀는 거리 정보를 유지한다. 안전성은 별도 하드웨어 제약이 필요하다.",
+          "watch": "Appendix F"
+        },
+        {
+          "title": "실행 horizon",
+          "body": "길이 14 전체를 생성해도 실행 길이는 7로 줄일 수 있다. 긴 chunk는 효율과 smoothness에 유리할 수 있지만 중간 외란 대응이 느려진다.",
+          "watch": "§5.1·Appendix G.5"
+        },
+        {
+          "title": "데이터 범위",
+          "body": "SSv2 198k와 Fractal 87k, BridgeV2 25.4k, Kuka 85.6k 영상에서 로봇 행동 라벨 없이 사전학습. Appendix C는 8 H100×144h, 50k step, batch 512를 보고한다.",
+          "watch": "§5.1 Table 4"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 1 SIMPLER AR",
+          "value": "69.8%",
+          "context": "LAPA 53.1%, OpenVLA 38.6%; 4 Bridge task, 공통 100 fine-tune 시연."
+        },
+        {
+          "metric": "Table 1 SIMPLER FM",
+          "value": "62.5%",
+          "context": "Scratch-FM 41.7%, π0 27.1%, UniVLA 42.7%; AR이 FM보다 높음."
+        },
+        {
+          "metric": "Table 1 grasp",
+          "value": "71.9% (FM)",
+          "context": "AR 76.1%, LAPA 73.9%; 전체 성공과 구분."
+        },
+        {
+          "metric": "Figure 3 실물 full",
+          "value": "54.1%",
+          "context": "π0 41.8%, Scratch-FM 23.8%; Franka 단일팔 세 과제, 각각 180 시연."
+        },
+        {
+          "metric": "Figure 3 실물 partial",
+          "value": "79.1%",
+          "context": "π0 67.2%, Scratch-FM 43.6%; 올바른 대상 grasp. 완전 작업 아님."
+        },
+        {
+          "metric": "Table 2 AR ablation",
+          "value": "69.8 → 59.2 / 59.4 / 60.7%",
+          "context": "각각 chunk 제거, 사전학습 미래 상태 제거, latent action 제거."
+        },
+        {
+          "metric": "Table 2 FM ablation",
+          "value": "62.5 → 44.8 / 53.2 / 31.3%",
+          "context": "chunk 제거, 사전학습 미래 상태 제거, 미래 상태 감독을 후속학습으로 옮긴 변형."
+        },
+        {
+          "metric": "Appendix C Table 4",
+          "value": "H=14 / 50k steps",
+          "context": "LWM 초기화; 8 H100 144h, 4096D latent embedding, vocabulary 8."
+        },
+        {
+          "metric": "Appendix G Table 7",
+          "value": "510 ms / 14 actions",
+          "context": "π0 90ms/16, LAPA 220ms/1. 22Hz는 저자 보고 effective command rate이지 관측 갱신 22Hz가 아님."
+        }
+      ],
+      "evidence_note": "공식 HTML §4–6, Appendix B·C·D·F·G, Tables 1·2·4·7, Figures 2·3 및 원저자 이미지 직접 열람·대조. https://arxiv.org/html/2511.07732v1 · 원저자 보고치, 독립 재현 아님.",
+      "comparison": "LAPA와 같은 영상 잠재 행동 접근에서 단일 변화 대신 전체 clip과 H-step 감독을 활용한다. π0의 연속 제어에 가까운 후속학습을 결합하지만 사전학습은 실제 action label 없이 이루어진다. V-JEPA 2의 CEM 기반 목표 탐색과 달리 별도 후보 계획을 수행하는 구조가 아니다.",
+      "reading_guide": [
+        "공식 HTML §4–6, Appendix B·C·D·F·G, Tables 1·2·4·7, Figures 2·3 및 원저자 이미지 직접 열람·대조. https://arxiv.org/html/2511.07732v1 · 원저자 보고치, 독립 재현 아님.",
+        "실물 이산 모델은 명령 spike로 emergency stop이 발생해 비교에서 제외했으므로 실물 FM 결과가 모든 이산 방식보다 높다고 정량 단정할 수 없다. Figure 3의 54.1%와 79.1%는 엄격한 완수와 grasp의 차이다. Appendix G는 7/14 및 14/14 실행의 effective rate를 3.5/7Hz라 부르지만 510ms chunk 계산 자체는 약 1.96회/s이다. 서로 다른 정의와 측정 환경을 함께 보고해야 한다. §4.3 식은 s=1이 noise인 보간을 정의하면서 Euler 0→1이라고 설명하므로 부호·시간 방향은 코드로 재확인할 필요가 있다. 저자의 retry 정성 관찰을 독립적인 인과 증명으로 간주하지 않는다.",
+        "full/partial success, 토크 정지 빈도, 속도·가속·jerk, inference p50/p95, 실제 camera-to-command 지연 및 closed-loop update rate."
+      ],
+      "replication": {
+        "hypothesis": "광류 감독과 미래 상태 감독을 구분하면 접촉 안정성 개선 원인을 확인할 수 있다.",
+        "setup": "같은 LWM 초기화와 영상 split에서 reconstruction/LPIPS 고정, RAFT 유무×future-state 유무×chunk 길이 1/7/14 실험. 3 seed, 동일 100 SIMPLER 및 180 실물 시연 예산.",
+        "baselines": "LAPA-style two-frame latent, full temporal latent, AR/FM 각각 비교; 후속학습에서 미래 영상 감독 포함 여부와 실행 길이 독립 조절.",
+        "metrics": "full/partial success, 토크 정지 빈도, 속도·가속·jerk, inference p50/p95, 실제 camera-to-command 지연 및 closed-loop update rate.",
+        "risks": "실물에서는 속도/힘 제한과 정지 절차를 둔다. 광류 품질은 가림과 천 변형에서 별도 측정하고 데이터 중복을 방지한다."
+      },
+      "related": [
+        "2303.04137",
+        "2506.09985"
+      ]
+    }
+  },
+  "2502.09886": {
+    "summary_ko": "Video2Policy는 사람의 RGB 영상에서 물체와 관계를 복원하고 VLM이 생성·개선한 보상으로 시뮬레이션 정책을 학습해 이미지 기반 로봇 시연 데이터로 전환한다.",
+    "reading_minutes": 20,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-04",
+    "editorial_published_at": "2026-12-04",
+    "source_scope_ko": "공식 HTML §3–5, Appendix A.1–A.3, Tables 1–3·8–9, Figures 1·2 및 원저자 이미지 직접 열람·대조. https://arxiv.org/html/2502.09886v1 · 원저자 보고치, 독립 재현 아님.",
+    "review": {
+      "one_line": "Video2Policy는 사람의 RGB 영상에서 물체와 관계를 복원하고 VLM이 생성·개선한 보상으로 시뮬레이션 정책을 학습해 이미지 기반 로봇 시연 데이터로 전환한다.",
+      "problem": "MimicGen처럼 이미 로봇 시연이 있는 경우에는 기하 변환으로 데이터를 늘릴 수 있지만 인터넷 영상에는 로봇 궤적이 없다. LLM만으로 과제를 생성하면 물체 조합이나 행동이 실제 사람의 생활 분포를 반영하지 못할 수 있고 정확한 digital twin은 수집 비용이 크다. 이 연구는 영상으로부터 시뮬레이션 과제를 만들고 그 안에서 성공하는 행동을 새로 찾는 데이터 엔진을 제안한다.",
+      "idea": "사람이 포크를 통에 넣는 영상에서 사람 손의 궤적을 Franka에 직접 옮기는 대신 포크와 통의 모양, 크기, 초기·목표 관계를 추출한다. 시뮬레이터에서 로봇이 스스로 실행 가능한 경로를 탐색하고 성공 궤적을 정책 감독으로 사용한다. 완벽한 원본 장면 복제보다 행동과 물체 다양성을 확보하는 접근이다.",
+      "method": "1. 객체 grounding — SSv2 caption·물체 명칭으로 Grounding DINO의 첫 프레임 검출을 수행한다. SAM2에 box 및 mask에서 선택한 다섯 점을 제공해 영상 전체의 segmentation을 얻는다. 자체 촬영 영상에는 명칭을 수동 제공한다.\n\n2. mesh와 크기 복원 — 가림이 적은 첫/마지막 프레임에서 InstantMesh를 사용한다. UniDepth의 intrinsics와 depth를 역투영한 mask 내 최대 거리를 mesh 최대 거리로 나눈 비율로 스케일을 정한다. 단안 추정 오차가 남는다.\n\n3. 6D 추적 및 장면 구성 — FoundationPose로 mesh·깊이·내부 파라미터를 이용해 시점별 위치·회전을 추정한다. URDF와 물체 자세 목록을 포함한 JSON을 생성하며 시작 위치에 무작위성을 허용한다.\n\n4. 실행 코드 생성 — GPT-4o가 scene/reset/success/observation/observation space/reward의 여섯 부분을 생성한다. 8개 코드를 검토해 실행 가능하고 합리적인 후보를 선택한다. 이 단계의 성공 함수와 평가용 ground-truth 함수는 분리된다.\n\n5. RL 보상 개선 — PPO에서 dense reward에 100배의 이진 성공 보상을 더한다. 반복마다 8개 reward 후보의 로그를 보고 우수 후보 및 개선안을 선택한다. Appendix A.1은 던지기 과제의 보상 변화 예시를 제시한다.\n\n6. 시각 정책 전이 — 성공 궤적만 모아 ResNet18의 두 프레임 특징과 3층 MLP로 BC 정책을 학습한다. lifting 100개 장면에서 각각 100개 성공 궤적을 수집한 일반화 실험과 200개씩 모은 실물 전이 실험을 구분한다. mask 관측 및 domain randomization으로 시각 차이를 줄인다.",
+      "findings": "Table 1 12개 과제 평균 — 0.88. CoP 0.34, RoboGen 0.45, Eureka 0.71. 3 seeds, task-specific PPO/코드 정책 평가.\n\nTable 1 Cover — 0.07 ± 0.05. 다른 방법 0.00; 높은 전체 평균에도 복합 덮기 실패.\n\nTable 1 Push with object — 0.43 ± 0.40. Eureka 0.47 ± 0.38; 제안 방법이 항상 우세하지 않음.\n\nTable 1 Throw — 0.70 ± 0.36. Eureka 0.37 ± 0.29; 자체 촬영 영상 기반 동적 과제.\n\nFigure 5 새로운 lifting — 75%. BC-CoP 26%, state-input CoP 32%; 10 새 장면, 3 seed, seed당 10 rollout/과제.\n\nTable 2 실물 lifting — 47%. Mouse 50%, Cup 40%, Bread 50%; 동일 sim2real 정책의 sim 72%와 비교. 실물 세 물체, 새 위치 10cm 범위.\n\nTable 3 ablation — 0.87 → 0.75 / 0.57 / 0.48 / 0.51. 시각 제거 / success 선택 제거 / 반복 reward 개선 제거 / 다중 샘플 제거. Table 1 전체 평균 0.88과 별도.\n\nAppendix Table 8 — 0.40 → 0.19. 3개 과제 16샘플 1회 iteration, GPT-4o 선택에 따른 hallucination 비율; non-runnable·zero-score 포함.\n\nAppendix Table 9 reset 통제 — Eureka 0.61→0.62. Lifting/Uncover/Throw 3개 과제 평균. 동일 reset에서 RoboGen 0.33→0.30; V2P 0.87.",
+      "limitations": "실물에서는 lifting 하나만 평가하고 평균 47%에 그쳤다. 시뮬레이터 결과를 범용 실물 던지기·삽입 성공으로 해석하면 안 된다. 3D mesh와 단안 깊이, pose 추정, VLM 코드 생성의 오류가 누적될 수 있으며 실제 물체 재질·마찰의 차이는 특히 컵에서 문제다. 생성 함수 자체의 올바름은 별도 ground-truth 평가가 필요하다. Appendix의 hallucination 감소도 0이 아니다. 표의 ± 값은 Table 1 표준편차이며 개별 rollout의 이항 신뢰구간이 아니다.",
+      "questions": [
+        "영상에서 추출한 공간 관계의 이득이 보상 검색 비용과 독립적으로 나타나는지 검증한다.",
+        "caption-only vs mesh/pose vs oracle mesh/pose; 1/8 reward 후보를 동일 총 PPO step으로 비교; single-pass vs iterative feedback; BC-CoP 및 BC-V2P.",
+        "훈련용 success와 독립 ground-truth 검증, 데이터 생성 실패를 분모에서 누락하지 않는다. 실물 테스트는 안전 제약 하에 lifting부터 시행."
+      ]
+    },
+    "deep_dive": {
+      "lead": "MimicGen처럼 이미 로봇 시연이 있는 경우에는 기하 변환으로 데이터를 늘릴 수 있지만 인터넷 영상에는 로봇 궤적이 없다. LLM만으로 과제를 생성하면 물체 조합이나 행동이 실제 사람의 생활 분포를 반영하지 못할 수 있고 정확한 digital twin은 수집 비용이 크다. 이 연구는 영상으로부터 시뮬레이션 과제를 만들고 그 안에서 성공하는 행동을 새로 찾는 데이터 엔진을 제안한다.\n\n사람이 포크를 통에 넣는 영상에서 사람 손의 궤적을 Franka에 직접 옮기는 대신 포크와 통의 모양, 크기, 초기·목표 관계를 추출한다. 시뮬레이터에서 로봇이 스스로 실행 가능한 경로를 탐색하고 성공 궤적을 정책 감독으로 사용한다. 완벽한 원본 장면 복제보다 행동과 물체 다양성을 확보하는 접근이다.",
+      "pipeline": [
+        {
+          "title": "객체 grounding",
+          "detail": "SSv2 caption·물체 명칭으로 Grounding DINO의 첫 프레임 검출을 수행한다. SAM2에 box 및 mask에서 선택한 다섯 점을 제공해 영상 전체의 segmentation을 얻는다. 자체 촬영 영상에는 명칭을 수동 제공한다.",
+          "io": "RGB video + caption → masks"
+        },
+        {
+          "title": "mesh와 크기 복원",
+          "detail": "가림이 적은 첫/마지막 프레임에서 InstantMesh를 사용한다. UniDepth의 intrinsics와 depth를 역투영한 mask 내 최대 거리를 mesh 최대 거리로 나눈 비율로 스케일을 정한다. 단안 추정 오차가 남는다.",
+          "io": "mask + depth → scaled mesh"
+        },
+        {
+          "title": "6D 추적 및 장면 구성",
+          "detail": "FoundationPose로 mesh·깊이·내부 파라미터를 이용해 시점별 위치·회전을 추정한다. URDF와 물체 자세 목록을 포함한 JSON을 생성하며 시작 위치에 무작위성을 허용한다.",
+          "io": "mesh + poses → task JSON"
+        },
+        {
+          "title": "실행 코드 생성",
+          "detail": "GPT-4o가 scene/reset/success/observation/observation space/reward의 여섯 부분을 생성한다. 8개 코드를 검토해 실행 가능하고 합리적인 후보를 선택한다. 이 단계의 성공 함수와 평가용 ground-truth 함수는 분리된다.",
+          "io": "JSON + video + examples → Isaac Gym code"
+        },
+        {
+          "title": "RL 보상 개선",
+          "detail": "PPO에서 dense reward에 100배의 이진 성공 보상을 더한다. 반복마다 8개 reward 후보의 로그를 보고 우수 후보 및 개선안을 선택한다. Appendix A.1은 던지기 과제의 보상 변화 예시를 제시한다.",
+          "io": "candidate rewards → PPO rollouts → revised rewards"
+        },
+        {
+          "title": "시각 정책 전이",
+          "detail": "성공 궤적만 모아 ResNet18의 두 프레임 특징과 3층 MLP로 BC 정책을 학습한다. lifting 100개 장면에서 각각 100개 성공 궤적을 수집한 일반화 실험과 200개씩 모은 실물 전이 실험을 구분한다. mask 관측 및 domain randomization으로 시각 차이를 줄인다.",
+          "io": "sim expert → image policy → real robot"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "상대 크기",
+          "body": "절대 깊이 오차가 있어도 같은 카메라 좌표에서 두 물체의 상대 크기를 추정하는 장점이 있다. 컵 내부나 가려진 포크 끝처럼 숨은 형상은 여전히 복원이 어렵다.",
+          "watch": "§3.1"
+        },
+        {
+          "title": "학습용 보상과 검증용 성공",
+          "body": "LLM이 보상과 성공 판정까지 생성할 경우 reward hacking 가능성이 있다. 연구는 평가에 별도 사람이 작성한 ground-truth success를 사용한다. 완전 무인 검증이 아니다.",
+          "watch": "§3.2·4.1"
+        },
+        {
+          "title": "검색 예산",
+          "body": "8개 reward 후보를 반복해 RL 학습하므로 단일 후보 대비 더 많은 최적화 비용이 들어간다. 동일 학습 환경 수와 wall-clock으로 비교할 필요가 있다.",
+          "watch": "Table 3"
+        },
+        {
+          "title": "동적 행동",
+          "body": "물체를 던지는 행동은 정적 목표 pose만으로 충분하지 않다. 물체 속도 방향과 최종 상태를 보상으로 고려하며 PPO가 제어를 찾는다.",
+          "watch": "Appendix A.1"
+        },
+        {
+          "title": "모방 정책 입력",
+          "body": "expert는 시뮬레이터의 privileged state를 사용하지만 student는 두 이미지와 정책 head로 학습한다. 실물에서 segmentation mask를 사용하는 전이 설정은 RGB-only와 다르다.",
+          "watch": "§4.2–4.3"
+        },
+        {
+          "title": "데이터 엔진 규모",
+          "body": "100개 lifting scene에 성공 궤적 수를 곱해 데이터를 얻는다. 실패한 expert 정책의 사례는 걸러지므로 어려운 물체의 분포를 실제 배치에서 별도로 확인해야 한다.",
+          "watch": "Figure 6"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 1 12개 과제 평균",
+          "value": "0.88",
+          "context": "CoP 0.34, RoboGen 0.45, Eureka 0.71. 3 seeds, task-specific PPO/코드 정책 평가."
+        },
+        {
+          "metric": "Table 1 Cover",
+          "value": "0.07 ± 0.05",
+          "context": "다른 방법 0.00; 높은 전체 평균에도 복합 덮기 실패."
+        },
+        {
+          "metric": "Table 1 Push with object",
+          "value": "0.43 ± 0.40",
+          "context": "Eureka 0.47 ± 0.38; 제안 방법이 항상 우세하지 않음."
+        },
+        {
+          "metric": "Table 1 Throw",
+          "value": "0.70 ± 0.36",
+          "context": "Eureka 0.37 ± 0.29; 자체 촬영 영상 기반 동적 과제."
+        },
+        {
+          "metric": "Figure 5 새로운 lifting",
+          "value": "75%",
+          "context": "BC-CoP 26%, state-input CoP 32%; 10 새 장면, 3 seed, seed당 10 rollout/과제."
+        },
+        {
+          "metric": "Table 2 실물 lifting",
+          "value": "47%",
+          "context": "Mouse 50%, Cup 40%, Bread 50%; 동일 sim2real 정책의 sim 72%와 비교. 실물 세 물체, 새 위치 10cm 범위."
+        },
+        {
+          "metric": "Table 3 ablation",
+          "value": "0.87 → 0.75 / 0.57 / 0.48 / 0.51",
+          "context": "시각 제거 / success 선택 제거 / 반복 reward 개선 제거 / 다중 샘플 제거. Table 1 전체 평균 0.88과 별도."
+        },
+        {
+          "metric": "Appendix Table 8",
+          "value": "0.40 → 0.19",
+          "context": "3개 과제 16샘플 1회 iteration, GPT-4o 선택에 따른 hallucination 비율; non-runnable·zero-score 포함."
+        },
+        {
+          "metric": "Appendix Table 9 reset 통제",
+          "value": "Eureka 0.61→0.62",
+          "context": "Lifting/Uncover/Throw 3개 과제 평균. 동일 reset에서 RoboGen 0.33→0.30; V2P 0.87."
+        }
+      ],
+      "evidence_note": "공식 HTML §3–5, Appendix A.1–A.3, Tables 1–3·8–9, Figures 1·2 및 원저자 이미지 직접 열람·대조. https://arxiv.org/html/2502.09886v1 · 원저자 보고치, 독립 재현 아님.",
+      "comparison": "MimicGen은 물체 좌표계에서 기존 로봇 시연을 변환하지만 Video2Policy는 영상에서 장면을 구성하고 RL로 새 expert를 찾는다. LAPA와 ViPRA는 영상 자체에서 모델 표현을 학습하는 반면 여기서는 영상이 시뮬레이션 과제 명세와 자산의 출처가 된다.",
+      "reading_guide": [
+        "공식 HTML §3–5, Appendix A.1–A.3, Tables 1–3·8–9, Figures 1·2 및 원저자 이미지 직접 열람·대조. https://arxiv.org/html/2502.09886v1 · 원저자 보고치, 독립 재현 아님.",
+        "실물에서는 lifting 하나만 평가하고 평균 47%에 그쳤다. 시뮬레이터 결과를 범용 실물 던지기·삽입 성공으로 해석하면 안 된다. 3D mesh와 단안 깊이, pose 추정, VLM 코드 생성의 오류가 누적될 수 있으며 실제 물체 재질·마찰의 차이는 특히 컵에서 문제다. 생성 함수 자체의 올바름은 별도 ground-truth 평가가 필요하다. Appendix의 hallucination 감소도 0이 아니다. 표의 ± 값은 Table 1 표준편차이며 개별 rollout의 이항 신뢰구간이 아니다.",
+        "scene pose/scale error, 코드 실행 실패율, ground-truth success, reward-success 상관, student OOD success와 실물 confidence interval, 비용."
+      ],
+      "replication": {
+        "hypothesis": "영상에서 추출한 공간 관계의 이득이 보상 검색 비용과 독립적으로 나타나는지 검증한다.",
+        "setup": "SSv2 lifting 100 장면 및 10 held-out 장면의 고정 분할을 만들고 각 조건 PPO 환경 step, GPT-4o 호출 수, 성공 궤적 개수, student architecture를 통제한다. 최소 3 seed.",
+        "baselines": "caption-only vs mesh/pose vs oracle mesh/pose; 1/8 reward 후보를 동일 총 PPO step으로 비교; single-pass vs iterative feedback; BC-CoP 및 BC-V2P.",
+        "metrics": "scene pose/scale error, 코드 실행 실패율, ground-truth success, reward-success 상관, student OOD success와 실물 confidence interval, 비용.",
+        "risks": "훈련용 success와 독립 ground-truth 검증, 데이터 생성 실패를 분모에서 누락하지 않는다. 실물 테스트는 안전 제약 하에 lifting부터 시행."
+      },
+      "related": [
+        "2310.17596",
+        "2402.10329"
+      ]
+    }
   }
 }

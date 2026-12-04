@@ -2626,5 +2626,95 @@
         ]
       }
     ]
+  },
+  "2410.11758": {
+    "heading": "Latent Action Pretraining From Videos — 공식 원문 Figure",
+    "intro": "원저자 이미지의 번호와 캡션을 직접 대조한 한국어 해설.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 두 프레임의 변화 코드를 복원으로 학습하고 잠재 예측 VLM을 실제 행동 정책으로 전환하는 세 단계",
+        "verified_caption": "두 프레임의 변화 코드를 복원으로 학습하고 잠재 예측 VLM을 실제 행동 정책으로 전환하는 세 단계",
+        "context": "왼쪽은 영상 복원 학습이고 오른쪽은 실제 행동 후속학습이다. 중간 latent head는 마지막에 교체한다.",
+        "steps": [
+          "왼쪽은 영상 복원 학습이고 오른쪽은 실제 행동 후속학습이다. 중간 latent head는 마지막에 교체한다.",
+          "원문 https://arxiv.org/html/2410.11758v2"
+        ]
+      },
+      {
+        "number": 7,
+        "display_number": 7,
+        "placement": "findings",
+        "reading_title": "Figure 7 — 브로콜리를 냄비에서 꺼내라는 지시에 따른 생성 영상 폐루프 예시",
+        "verified_caption": "브로콜리를 냄비에서 꺼내라는 지시에 따른 생성 영상 폐루프 예시",
+        "context": "첫 사진 이후는 decoder의 예측 프레임이다. 흐릿해지고 물체가 사라지는 현상은 실제 성공률로 계산할 수 없다.",
+        "steps": [
+          "첫 사진 이후는 decoder의 예측 프레임이다. 흐릿해지고 물체가 사라지는 현상은 실제 성공률로 계산할 수 없다.",
+          "원문 https://arxiv.org/html/2410.11758v2"
+        ]
+      }
+    ]
+  },
+  "2511.07732": {
+    "heading": "ViPRA: Video Prediction for Robot Actions — 공식 원문 Figure",
+    "intro": "원저자 이미지의 번호와 캡션을 직접 대조한 한국어 해설.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 잠재 행동 학습, 영상·잠재 행동 공동 사전학습, 연속 flow matching 후속학습",
+        "verified_caption": "잠재 행동 학습, 영상·잠재 행동 공동 사전학습, 연속 flow matching 후속학습",
+        "context": "세 패널에서 입력과 감독이 다르다. 오른쪽은 현재 관측과 noisy action으로 연속 제어를 학습한다.",
+        "steps": [
+          "세 패널에서 입력과 감독이 다르다. 오른쪽은 현재 관측과 noisy action으로 연속 제어를 학습한다.",
+          "원문 https://arxiv.org/html/2511.07732v1"
+        ]
+      },
+      {
+        "number": 3,
+        "display_number": 3,
+        "placement": "findings",
+        "reading_title": "Figure 3 — 실물 세 과제의 부분 성공·전체 성공과 양팔 하드웨어 사진",
+        "verified_caption": "실물 세 과제의 부분 성공·전체 성공과 양팔 하드웨어 사진",
+        "context": "막대 라벨 79.1% partial과 54.1% full을 구분한다. 오른쪽 양팔 하드웨어 사진이 왼쪽 결과가 양팔 평가라는 뜻은 아니다.",
+        "steps": [
+          "막대 라벨 79.1% partial과 54.1% full을 구분한다. 오른쪽 양팔 하드웨어 사진이 왼쪽 결과가 양팔 평가라는 뜻은 아니다.",
+          "원문 https://arxiv.org/html/2511.07732v1"
+        ]
+      }
+    ]
+  },
+  "2502.09886": {
+    "heading": "Video2Policy: Scaling up Manipulation Tasks in Simulation through Internet Videos — 공식 원문 Figure",
+    "intro": "원저자 이미지의 번호와 캡션을 직접 대조한 한국어 해설.",
+    "figures": [
+      {
+        "number": 1,
+        "display_number": 1,
+        "placement": "method",
+        "reading_title": "Figure 1 — 인터넷 영상에서 장면 생성, 보상 반복 강화학습, expert 데이터와 이미지 정책으로 이어지는 전체 구조",
+        "verified_caption": "인터넷 영상에서 장면 생성, 보상 반복 강화학습, expert 데이터와 이미지 정책으로 이어지는 전체 구조",
+        "context": "그림의 생성 영상은 입력일 뿐 사람의 행동을 로봇에 직접 복제하지 않는다. VLM과 RL 로그가 순환한다.",
+        "steps": [
+          "그림의 생성 영상은 입력일 뿐 사람의 행동을 로봇에 직접 복제하지 않는다. VLM과 RL 로그가 순환한다.",
+          "원문 https://arxiv.org/html/2502.09886v1"
+        ]
+      },
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "findings",
+        "reading_title": "Figure 2 — SSv2 영상·복원 mesh·시뮬레이션 장면의 사례",
+        "verified_caption": "SSv2 영상·복원 mesh·시뮬레이션 장면의 사례",
+        "context": "펜, 장난감 자동차, 레몬 등 물체 복원의 사례이며 기하 정확도나 성공률을 정량적으로 증명하는 그림은 아니다.",
+        "steps": [
+          "펜, 장난감 자동차, 레몬 등 물체 복원의 사례이며 기하 정확도나 성공률을 정량적으로 증명하는 그림은 아니다.",
+          "원문 https://arxiv.org/html/2502.09886v1"
+        ]
+      }
+    ]
   }
 }

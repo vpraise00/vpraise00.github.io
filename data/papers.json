@@ -2,6 +2,129 @@
   "last_checked": "2026-11-05T02:00:06Z",
   "papers": [
     {
+      "id": "2502.09886",
+      "slug": "2502.09886",
+      "title": "Video2Policy: Scaling up Manipulation Tasks in Simulation through Internet Videos",
+      "authors": [
+        "Weirui Ye",
+        "Fangchen Liu",
+        "Zheng Ding",
+        "Yang Gao",
+        "Oleh Rybkin",
+        "Pieter Abbeel"
+      ],
+      "published": "2025-02-14",
+      "updated": "2025-02-14",
+      "abstract": "Video2Policy는 사람의 RGB 영상에서 물체와 관계를 복원하고 VLM이 생성·개선한 보상으로 시뮬레이션 정책을 학습해 이미지 기반 로봇 시연 데이터로 전환한다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2502.09886",
+      "pdf_url": "https://arxiv.org/pdf/2502.09886v1",
+      "primary_category": "robotics",
+      "categories": [
+        "robotics"
+      ],
+      "tags": [
+        "Robotics",
+        "Real2Sim2Real",
+        "Reinforcement Learning",
+        "Data Generation"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-04",
+      "reading_minutes": 20,
+      "project_url": "",
+      "code_url": "",
+      "summary_ko": "Video2Policy는 사람의 RGB 영상에서 물체와 관계를 복원하고 VLM이 생성·개선한 보상으로 시뮬레이션 정책을 학습해 이미지 기반 로봇 시연 데이터로 전환한다."
+    },
+    {
+      "id": "2511.07732",
+      "slug": "2511.07732",
+      "title": "ViPRA: Video Prediction for Robot Actions",
+      "authors": [
+        "Sandeep Routray",
+        "Hengkai Pan",
+        "Unnat Jain",
+        "Shikhar Bahl",
+        "Deepak Pathak"
+      ],
+      "published": "2025-11-11",
+      "updated": "2025-11-11",
+      "abstract": "ViPRA는 시간 문맥과 광류로 학습한 잠재 행동, 미래 영상 공동 예측 및 연속 Flow Matching 행동 chunk를 연결해 라벨 없는 영상의 제어 지식을 전이한다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2511.07732",
+      "pdf_url": "https://arxiv.org/pdf/2511.07732v1",
+      "primary_category": "wam",
+      "categories": [
+        "wam"
+      ],
+      "tags": [
+        "World-Action Model",
+        "Optical Flow",
+        "Latent Action",
+        "Flow Matching"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-04",
+      "reading_minutes": 20,
+      "project_url": "https://vipra-project.github.io/",
+      "code_url": "",
+      "summary_ko": "ViPRA는 시간 문맥과 광류로 학습한 잠재 행동, 미래 영상 공동 예측 및 연속 Flow Matching 행동 chunk를 연결해 라벨 없는 영상의 제어 지식을 전이한다."
+    },
+    {
+      "id": "2410.11758",
+      "slug": "2410.11758",
+      "title": "Latent Action Pretraining From Videos",
+      "authors": [
+        "Seonghyeon Ye",
+        "Joel Jang",
+        "Byeongguk Jeon",
+        "Sejune Joo",
+        "Jianwei Yang",
+        "Baolin Peng",
+        "Ajay Mandlekar",
+        "Reuben Tan",
+        "Yu-Wei Chao",
+        "Yuchen Lin",
+        "Lars Liden",
+        "Kimin Lee",
+        "Jianfeng Gao",
+        "Luke Zettlemoyer",
+        "Dieter Fox",
+        "Minjoon Seo"
+      ],
+      "published": "2024-10-15",
+      "updated": "2025-05-15",
+      "abstract": "LAPA는 두 프레임 사이의 변화만으로 이산 잠재 행동을 발견하고 VLM을 사전학습한 뒤 소량의 로봇 시연으로 실제 행동 헤드를 학습한다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2410.11758",
+      "pdf_url": "https://arxiv.org/pdf/2410.11758v2",
+      "primary_category": "vla",
+      "categories": [
+        "vla"
+      ],
+      "tags": [
+        "VLA",
+        "Latent Action",
+        "VQ-VAE",
+        "Video Pretraining"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-04",
+      "reading_minutes": 20,
+      "project_url": "https://latentactionpretraining.github.io/",
+      "code_url": "",
+      "summary_ko": "LAPA는 두 프레임 사이의 변화만으로 이산 잠재 행동을 발견하고 VLM을 사전학습한 뒤 소량의 로봇 시연으로 실제 행동 헤드를 학습한다."
+    },
+    {
       "id": "2306.03310",
       "slug": "2306.03310",
       "title": "LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning",
