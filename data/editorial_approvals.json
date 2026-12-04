@@ -91,6 +91,6 @@
     "2511.07732",
     "2502.09886"
   ],
-  "note_ko": "2026-12-04 LAPA, ViPRA, Video2Policy 3편 신규 승인. 공식 HTML 및 저자 Figure 6개 직접 대조; 독립 재현 아님.",
+  "note_ko": "2026-12-04 LAPA, ViPRA, Video2Policy 3편 신규 승인. 공식 HTML 및 저자 Figure 6개 직접 대조; 독립 재현 아님. 기존 85편과 ID 중복 없음. 승인 합계 88편; 실제 공개 여부는 정적 빌드와 Pages 배포 검증으로 별도 판단.",
   "updated_at": "2026-12-04"
 }
