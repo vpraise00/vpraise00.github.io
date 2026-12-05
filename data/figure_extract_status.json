@@ -1979,5 +1979,59 @@
       "caption": "SSv2 영상·복원 mesh·시뮬레이션 장면의 사례",
       "review": "2026-12-04: official HTML author image opened and visually checked; figure number and caption matched"
     }
+  },
+  "2503.20020": {
+    "14": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2503.20020v1/action_model_overview_new_alt.png",
+      "source": "https://arxiv.org/html/2503.20020v1/action_model_overview_new_alt.png",
+      "paper_source": "https://arxiv.org/html/2503.20020v1",
+      "caption": "멀티모달 입력, 클라우드 백본, 로컬 행동 디코더와 환경 피드백",
+      "review": "2026-12-05: official HTML author image opened and visually checked; figure number and caption matched"
+    },
+    "16": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2503.20020v1/actions-base-1-sr.png",
+      "source": "https://arxiv.org/html/2503.20020v1/actions-base-1-sr.png",
+      "paper_source": "https://arxiv.org/html/2503.20020v1",
+      "caption": "20개 기존 분포 정밀 조작 과제의 세 모델 성공률",
+      "review": "2026-12-05: official HTML author image opened and visually checked; figure number and caption matched"
+    }
+  },
+  "2405.15223": {
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2405.15223v2/architecture.png",
+      "source": "https://arxiv.org/html/2405.15223v2/architecture.png",
+      "paper_source": "https://arxiv.org/html/2405.15223v2",
+      "caption": "조건부 압축 토큰화와 행동·보상 slot을 포함한 자기회귀 Transformer",
+      "review": "2026-12-05: official HTML author image opened and visually checked; figure number and caption matched"
+    },
+    "7": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2405.15223v2/zeroshot2.png",
+      "source": "https://arxiv.org/html/2405.15223v2/zeroshot2.png",
+      "paper_source": "https://arxiv.org/html/2405.15223v2",
+      "caption": "BAIR에서 tokenizer 적응 유무에 따른 영상 예측",
+      "review": "2026-12-05: official HTML author image opened and visually checked; figure number and caption matched"
+    }
+  },
+  "2403.03954": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2403.03954v4/method_v3.png",
+      "source": "https://arxiv.org/html/2403.03954v4/method_v3.png",
+      "paper_source": "https://arxiv.org/html/2403.03954v4",
+      "caption": "점군 crop·FPS·MLP 및 확산 행동 모델의 end-to-end 학습과 평가",
+      "review": "2026-12-05: official HTML author image opened and visually checked; figure number and caption matched"
+    },
+    "8": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2403.03954v4/setup_figure2.png",
+      "source": "https://arxiv.org/html/2403.03954v4/setup_figure2.png",
+      "paper_source": "https://arxiv.org/html/2403.03954v4",
+      "caption": "Franka, Allegro 손·그리퍼와 RealSense L515 실물 실험 구성",
+      "review": "2026-12-05: official HTML author image opened and visually checked; figure number and caption matched"
+    }
   }
 }
