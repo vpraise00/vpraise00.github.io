@@ -13709,5 +13709,479 @@
         "2402.10329"
       ]
     }
+  },
+  "2503.20020": {
+    "summary_ko": "Gemini Robotics는 공간 추론 VLM을 증류한 클라우드 백본과 로컬 행동 디코더를 결합해 의미 일반화와 양팔 정밀 제어를 함께 겨냥한다.",
+    "reading_minutes": 20,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-05",
+    "editorial_published_at": "2026-12-05",
+    "source_scope_ko": "공식 v1 §2–4, Appendix C.1–C.2·D.1–D.4, Tables 1–2, Figures 14·16의 실제 이미지 및 캡션 확인. https://arxiv.org/html/2503.20020v1 · 원저자 보고치.",
+    "review": {
+      "one_line": "Gemini Robotics는 공간 추론 VLM을 증류한 클라우드 백본과 로컬 행동 디코더를 결합해 의미 일반화와 양팔 정밀 제어를 함께 겨냥한다.",
+      "problem": "이미지 속 물체를 정확히 가리키는 VLM도 두 손으로 헤드폰 선을 감을 수 있다는 보장은 없다. 언어 이해와 접촉 제어의 시간 척도가 다르기 때문이다. 코드 생성 방식은 로봇 API와 중간 표현에 의존하고, 모든 저수준 명령을 거대 VLM에서 생성하면 통신·계산 지연이 누적된다. 이 기술 보고서의 질문은 범용 시각언어 사전학습 지식을 실제 고주파 조작으로 어떻게 연결할 것인가이다.",
+      "idea": "예를 들어 도시락의 특정 칸에 포도를 넣으라는 지시는 목표 물체와 공간 관계를 이해해야 하고, 물체를 놓기 직전에는 그리퍼의 국소 상태에 반응해야 한다. 전자는 클라우드 백본, 후자는 로컬 디코더와 행동 chunk를 활용한다. 이 분담을 미래 영상 예측이나 계층별 독립 최적화로 해석해서는 안 된다. 공개된 것은 시스템 경계이며 세부 행동 헤드의 층 수나 손실은 공개되지 않았다.",
+      "method": "1. 시각언어 기반 — Gemini 2.0의 물체·공간·시간 추론 능력을 출발점으로 삼는다. Robotics-ER는 로봇에 필요한 시각적 grounding과 affordance 이해에 특화된다. ERQA는 이 부분을 별도로 평가한다.\n\n2. 행동 데이터 준비 — ALOHA 2 원격조작 데이터를 12개월간 수집했다. 수천 시간, 수천 과제에 웹 문서·코드·멀티모달 및 embodied reasoning 자료를 함께 사용한다. 정확한 혼합 비율과 전체 모델 파라미터 수는 이 보고서에서 확정할 수 없다.\n\n3. 클라우드 백본 — Robotics-ER의 증류 버전을 이용하며 질의 응답 지연을 160ms 미만으로 최적화했다고 보고한다. Figure 14에는 현재 관측과 텍스트 지시가 들어간다. 증류 손실 및 토큰 구성은 공개 수준을 넘겨 추정하지 않는다.\n\n4. 로컬 행동 디코더 — 온보드 컴퓨터가 백본 결과와 현재 로봇 영상·상태를 이용해 실행 가능한 행동 묶음을 만든다. 이 경로의 역할은 느린 백본의 지연을 보완하는 것이다. π0 비교군의 diffusion action expert와 동일한 구조라고 단정할 수 없다.\n\n5. 폐루프 실행 — 관측에서 명령 chunk까지 약 250ms로 보고한다. chunk에 여러 행동이 들어 있어 50Hz 명령 실행이 가능하다. 50Hz는 클라우드 전체 추론을 초당 50회 수행한다는 뜻이 아니다. 중간 관측이 어느 지점에서 실제 반영되는지 시간 측정이 중요하다.\n\n6. 후속 특화 — 긴 조작, 추론 강화, 소량 시연 적응, 새로운 몸체를 별도 미세조정으로 다룬다. 추론 강화 모델은 재라벨된 궤적 중간 표현을 로컬 행동으로 변환하도록 확장한다. 기본 모델의 결과와 특화 모델의 결과를 혼동하지 않는다.",
+      "findings": "Table 1 ERQA — 46.3 / 48.3 / 47.0%. Gemini 2.0 Flash / Pro Experimental / GPT-4o; 2025년 2월 객관식 정답률, 로봇 성공률 아님.\n\nTable 2 추론 프롬프트 — 48.3 → 54.8%. Pro Experimental, CoT 유무; 동일 ERQA. Flash 46.3→50.3.\n\n§3.1 지연 — <160ms / 약 250ms / 50Hz. 백본 응답 / 관측-행동 chunk / effective command frequency; 서로 다른 측정.\n\nFig.16 기존 분포 — 20과제. 과제 특화 미세조정 없이 평가. 그래프 판독: 바지 접기 세 모델 모두 100%, 이어폰 선 감기 Gemini 약 80%, 두 비교군 0%.\n\n§3.3 언어 — 25지시 / 5장면. 학습 장면과 미학습 물체·용기를 포함하며 pick과 pick-place를 구분.\n\n§3.4 일반화 — 85과제. ID 20%, 시각 28%, 지시 28%, 행동 24%; Fig.21 progress, Fig.40 binary success.\n\n§4.1 from scratch — 0%. 특화 데이터만으로 학습한 모델의 여섯 장기 과제 결과. Appendix D.1 일반 20회/모델·과제, spelling 12회 예외.\n\nFig.26 소량 적응 — 7/8 과제 >70%. 최대 100개 시연으로 특화; 2과제 100%. 기본 모델의 zero-shot 성과가 아니다.\n\n§4.4 다른 로봇 — 63%. 미세조정된 양팔 Franka 기존분포 평균. Appendix D.4.2 과제당 20회; Apollo도 시연하지만 동일 평균으로 합산하지 않는다.",
+      "limitations": "보고서는 모델 내부 층 구성, 정확한 action chunk 길이, 행동 손실과 학습 데이터 혼합 비율을 모두 공개하지 않으므로 독립적인 전체 모델 재학습을 보장할 수 없다. Figure 16의 막대 값은 눈금 판독이며 본문은 일반적인 성과를 서술한다. 신발끈 삽입처럼 어려운 과제는 기본 모델이 성공하지 못한다. 사전학습된 기술의 일반화와 새로운 물리 기술을 zero-shot으로 습득하는 것은 다르다. 클라우드 네트워크 지연 및 안전정지는 실제 배치에서 별도 측정해야 한다.",
+      "questions": [
+        "백본의 언어·공간 추론과 로컬 관측 피드백이 서로 다른 실패 유형을 줄인다는 가설을 검증한다.",
+        "공개 VLM과 ACT/flow action head로 대체 실험을 설계한다. 같은 ALOHA 데이터 split에서 백본 고정, 로컬 최신 상태 유무, 50/150/250ms 인위적 지연을 교차시키고 3 seed, 초기 배치별 20회 이상 반복한다.",
+        "동일 크기 local-only 정책, cloud-only chunk, cloud+local 보정, 추론 중간 궤적 감독 유무. 학습 데이터와 카메라, action horizon 통제.",
+        "엄격 성공률·부분 점수·잘못된 대상 선택·접촉 실패·p50/p95 관측-명령 지연·정지 횟수. paired bootstrap CI를 사용한다.",
+        "공개 모델을 이용한 기능적 재현이며 원래 Gemini checkpoint의 재현은 아니다. 안전 속도/힘 제한, 네트워크 단절시 정지, 실패 시연 보존이 필요하다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "이미지 속 물체를 정확히 가리키는 VLM도 두 손으로 헤드폰 선을 감을 수 있다는 보장은 없다. 언어 이해와 접촉 제어의 시간 척도가 다르기 때문이다. 코드 생성 방식은 로봇 API와 중간 표현에 의존하고, 모든 저수준 명령을 거대 VLM에서 생성하면 통신·계산 지연이 누적된다. 이 기술 보고서의 질문은 범용 시각언어 사전학습 지식을 실제 고주파 조작으로 어떻게 연결할 것인가이다.\n\n예를 들어 도시락의 특정 칸에 포도를 넣으라는 지시는 목표 물체와 공간 관계를 이해해야 하고, 물체를 놓기 직전에는 그리퍼의 국소 상태에 반응해야 한다. 전자는 클라우드 백본, 후자는 로컬 디코더와 행동 chunk를 활용한다. 이 분담을 미래 영상 예측이나 계층별 독립 최적화로 해석해서는 안 된다. 공개된 것은 시스템 경계이며 세부 행동 헤드의 층 수나 손실은 공개되지 않았다.",
+      "pipeline": [
+        {
+          "title": "시각언어 기반",
+          "detail": "Gemini 2.0의 물체·공간·시간 추론 능력을 출발점으로 삼는다. Robotics-ER는 로봇에 필요한 시각적 grounding과 affordance 이해에 특화된다. ERQA는 이 부분을 별도로 평가한다.",
+          "io": "영상·언어 → ER 표현"
+        },
+        {
+          "title": "행동 데이터 준비",
+          "detail": "ALOHA 2 원격조작 데이터를 12개월간 수집했다. 수천 시간, 수천 과제에 웹 문서·코드·멀티모달 및 embodied reasoning 자료를 함께 사용한다. 정확한 혼합 비율과 전체 모델 파라미터 수는 이 보고서에서 확정할 수 없다.",
+          "io": "시연 + 비행동 자료"
+        },
+        {
+          "title": "클라우드 백본",
+          "detail": "Robotics-ER의 증류 버전을 이용하며 질의 응답 지연을 160ms 미만으로 최적화했다고 보고한다. Figure 14에는 현재 관측과 텍스트 지시가 들어간다. 증류 손실 및 토큰 구성은 공개 수준을 넘겨 추정하지 않는다.",
+          "io": "관측·지시 → 백본 출력"
+        },
+        {
+          "title": "로컬 행동 디코더",
+          "detail": "온보드 컴퓨터가 백본 결과와 현재 로봇 영상·상태를 이용해 실행 가능한 행동 묶음을 만든다. 이 경로의 역할은 느린 백본의 지연을 보완하는 것이다. π0 비교군의 diffusion action expert와 동일한 구조라고 단정할 수 없다.",
+          "io": "백본 출력 + 로봇 상태 → chunk"
+        },
+        {
+          "title": "폐루프 실행",
+          "detail": "관측에서 명령 chunk까지 약 250ms로 보고한다. chunk에 여러 행동이 들어 있어 50Hz 명령 실행이 가능하다. 50Hz는 클라우드 전체 추론을 초당 50회 수행한다는 뜻이 아니다. 중간 관측이 어느 지점에서 실제 반영되는지 시간 측정이 중요하다.",
+          "io": "chunk → 실행 → 재관측"
+        },
+        {
+          "title": "후속 특화",
+          "detail": "긴 조작, 추론 강화, 소량 시연 적응, 새로운 몸체를 별도 미세조정으로 다룬다. 추론 강화 모델은 재라벨된 궤적 중간 표현을 로컬 행동으로 변환하도록 확장한다. 기본 모델의 결과와 특화 모델의 결과를 혼동하지 않는다.",
+          "io": "generalist → specialist"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "ERQA와 정책 평가의 분리",
+          "body": "객관식 400문항은 공간·행동·시점 추론을 측정한다. 정답을 선택하는 능력은 마찰, 그립 안정성이나 힘 제어의 실증과 다르다.",
+          "watch": "§2.1 / Table 1"
+        },
+        {
+          "title": "클라우드-엣지 시간 척도",
+          "body": "관측-출력 지연이 0.25초라면 단순 직렬 호출은 약 4회/s에 불과하다. 50Hz 저수준 명령 주기는 20ms다. 이 차이를 흡수할 로컬 반응 경로가 핵심 설계다.",
+          "watch": "§3.1 / Fig.14"
+        },
+        {
+          "title": "데이터와 구조의 교란",
+          "body": "두 주요 비교군은 동일 행동 데이터 혼합으로 학습했다. 그러나 백본 용량·멀티모달 사전학습·클라우드 계산 자원이 같지 않아 개선의 원인을 하나의 모듈로 특정하기 어렵다.",
+          "watch": "Appendix C.2"
+        },
+        {
+          "title": "특화와 사전학습",
+          "body": "장기 정밀 과제에서 특화 데이터만으로 처음부터 학습한 모델은 모두 실패했다. 이미 학습한 물리적 priors가 유용하다는 정황이지만, 동일 용량의 데이터 규모 통제 실험과는 다르다.",
+          "watch": "§4.1"
+        },
+        {
+          "title": "중간 추론 표현",
+          "body": "§4.2는 궤적 정보를 재라벨링해 예측과 실행을 연결한다. 시각화된 추론 경로가 이해를 돕지만 그 자체가 정확한 인과 모델을 증명하지는 않는다.",
+          "watch": "§4.2 / Fig.25"
+        },
+        {
+          "title": "평가 점수의 의미",
+          "body": "Appendix C.1은 동일 초기 조건에서 모델 순서를 무작위로 바꿔 평가한다. 올바른 칸에 넣기 1점, 잘못된 칸 0.5점, 잡기만 0.25점 같은 부분 점수는 엄격 성공률과 별개다.",
+          "watch": "Appendix C.1.3.3"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 1 ERQA",
+          "value": "46.3 / 48.3 / 47.0%",
+          "context": "Gemini 2.0 Flash / Pro Experimental / GPT-4o; 2025년 2월 객관식 정답률, 로봇 성공률 아님."
+        },
+        {
+          "metric": "Table 2 추론 프롬프트",
+          "value": "48.3 → 54.8%",
+          "context": "Pro Experimental, CoT 유무; 동일 ERQA. Flash 46.3→50.3."
+        },
+        {
+          "metric": "§3.1 지연",
+          "value": "<160ms / 약 250ms / 50Hz",
+          "context": "백본 응답 / 관측-행동 chunk / effective command frequency; 서로 다른 측정."
+        },
+        {
+          "metric": "Fig.16 기존 분포",
+          "value": "20과제",
+          "context": "과제 특화 미세조정 없이 평가. 그래프 판독: 바지 접기 세 모델 모두 100%, 이어폰 선 감기 Gemini 약 80%, 두 비교군 0%."
+        },
+        {
+          "metric": "§3.3 언어",
+          "value": "25지시 / 5장면",
+          "context": "학습 장면과 미학습 물체·용기를 포함하며 pick과 pick-place를 구분."
+        },
+        {
+          "metric": "§3.4 일반화",
+          "value": "85과제",
+          "context": "ID 20%, 시각 28%, 지시 28%, 행동 24%; Fig.21 progress, Fig.40 binary success."
+        },
+        {
+          "metric": "§4.1 from scratch",
+          "value": "0%",
+          "context": "특화 데이터만으로 학습한 모델의 여섯 장기 과제 결과. Appendix D.1 일반 20회/모델·과제, spelling 12회 예외."
+        },
+        {
+          "metric": "Fig.26 소량 적응",
+          "value": "7/8 과제 >70%",
+          "context": "최대 100개 시연으로 특화; 2과제 100%. 기본 모델의 zero-shot 성과가 아니다."
+        },
+        {
+          "metric": "§4.4 다른 로봇",
+          "value": "63%",
+          "context": "미세조정된 양팔 Franka 기존분포 평균. Appendix D.4.2 과제당 20회; Apollo도 시연하지만 동일 평균으로 합산하지 않는다."
+        }
+      ],
+      "evidence_note": "공식 v1 §2–4, Appendix C.1–C.2·D.1–D.4, Tables 1–2, Figures 14·16의 실제 이미지 및 캡션 확인. https://arxiv.org/html/2503.20020v1 · 원저자 보고치.",
+      "comparison": "π0는 공개 action expert와 연속 행동 모델을 제공하는 반면 이 논문의 구조 정보는 클라우드와 로컬의 분업 수준에 집중된다. RT-2의 행동 토큰 접근과도 내부 손실의 동일성을 가정하면 안 된다. 비교군의 π0는 저자 자체 재구현이며 공개 체크포인트를 그대로 사용한 것이 아니다.",
+      "reading_guide": [
+        "공식 v1 §2–4, Appendix C.1–C.2·D.1–D.4, Tables 1–2, Figures 14·16의 실제 이미지 및 캡션 확인. https://arxiv.org/html/2503.20020v1 · 원저자 보고치.",
+        "보고서는 모델 내부 층 구성, 정확한 action chunk 길이, 행동 손실과 학습 데이터 혼합 비율을 모두 공개하지 않으므로 독립적인 전체 모델 재학습을 보장할 수 없다. Figure 16의 막대 값은 눈금 판독이며 본문은 일반적인 성과를 서술한다. 신발끈 삽입처럼 어려운 과제는 기본 모델이 성공하지 못한다. 사전학습된 기술의 일반화와 새로운 물리 기술을 zero-shot으로 습득하는 것은 다르다. 클라우드 네트워크 지연 및 안전정지는 실제 배치에서 별도 측정해야 한다.",
+        "엄격 성공률·부분 점수·잘못된 대상 선택·접촉 실패·p50/p95 관측-명령 지연·정지 횟수. paired bootstrap CI를 사용한다."
+      ],
+      "replication": {
+        "hypothesis": "백본의 언어·공간 추론과 로컬 관측 피드백이 서로 다른 실패 유형을 줄인다는 가설을 검증한다.",
+        "setup": "공개 VLM과 ACT/flow action head로 대체 실험을 설계한다. 같은 ALOHA 데이터 split에서 백본 고정, 로컬 최신 상태 유무, 50/150/250ms 인위적 지연을 교차시키고 3 seed, 초기 배치별 20회 이상 반복한다.",
+        "baselines": "동일 크기 local-only 정책, cloud-only chunk, cloud+local 보정, 추론 중간 궤적 감독 유무. 학습 데이터와 카메라, action horizon 통제.",
+        "metrics": "엄격 성공률·부분 점수·잘못된 대상 선택·접촉 실패·p50/p95 관측-명령 지연·정지 횟수. paired bootstrap CI를 사용한다.",
+        "risks": "공개 모델을 이용한 기능적 재현이며 원래 Gemini checkpoint의 재현은 아니다. 안전 속도/힘 제한, 네트워크 단절시 정지, 실패 시연 보존이 필요하다."
+      },
+      "related": [
+        "2307.15818",
+        "2410.24164"
+      ]
+    }
+  },
+  "2405.15223": {
+    "summary_ko": "iVideoGPT는 초기 장면과 미래 변화의 토큰 예산을 비대칭으로 배분해 행동·보상 조건부 영상 세계모델과 MPC·모델 기반 RL을 연결한다.",
+    "reading_minutes": 20,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-05",
+    "editorial_published_at": "2026-12-05",
+    "source_scope_ko": "공식 v2 §3–6, Appendix A.2–A.5·B.2·C, Tables 1·4·5, Figures 3·7 원본 이미지 직접 대조. https://arxiv.org/html/2405.15223v2 · 원저자 보고치.",
+    "review": {
+      "one_line": "iVideoGPT는 초기 장면과 미래 변화의 토큰 예산을 비대칭으로 배분해 행동·보상 조건부 영상 세계모델과 MPC·모델 기반 RL을 연결한다.",
+      "problem": "비디오 생성 모델은 현실적인 영상을 만들더라도 로봇이 중간에 새 명령을 입력하고 그 결과를 예측하는 환경 모델로 사용하기 어렵다. 프레임마다 같은 수의 토큰을 생성하면 반복 배경에도 계산을 쓰며, 미래 전체를 한꺼번에 생성하면 행동을 단계적으로 삽입하기 어렵다. 이 연구는 GPT형 next-token 예측을 유지하면서 시간 중복을 줄이는 상호작용 가능한 세계모델을 제안한다.",
+      "idea": "고정 카메라에서 로봇이 컵을 오른쪽으로 밀 때 테이블·배경은 거의 그대로다. 첫 프레임의 상세 정보를 저장하고 이후에는 컵 위치와 손 움직임에 해당하는 적은 토큰을 생성하면 된다. 단, 이는 명시적인 물체 좌표나 광류가 아니라 학습된 조건부 영상 코드다. 미래를 직접 예측하는 모델이지 언어 지시에서 로봇 명령을 직접 출력하는 VLA가 아니다.",
+      "method": "1. 초기 문맥 토큰 — 처음 T0 프레임을 독립 VQGAN encoder/decoder로 표현한다. 본문 설정에서는 프레임당 16×16=256개 코드로 장면의 상세 정보를 유지한다.\n\n2. 조건부 미래 압축 — 이후 프레임은 문맥을 참조하는 encoder/decoder에서 4×4=16개 코드로 압축된다. 다중 scale 특징의 cross-attention으로 문맥을 전달한다. 재구성·commitment·perceptual 및 선택적 adversarial loss를 이용한다.\n\n3. 행동 없는 사전학습 — 초기 문맥 이후의 영상 토큰만 next-token CE로 예측한다. Appendix A.2에 따르면 OXE와 SSv2는 tokenizer에 사용되며 Transformer 학습에는 OXE만 사용된다. 따라서 모든 인간 영상이 Transformer에 직접 입력되었다고 기술하면 부정확하다.\n\n4. 행동과 보상 연결 — 행동 벡터를 선형 투영해 slot token embedding에 더하고 관측의 마지막 토큰 hidden state에서 선형 reward head로 보상을 예측한다. 영상 CE와 보상 MSE를 함께 사용한다.\n\n5. 새 도메인 적응 — tokenizer를 포함한 전체 모델을 업데이트하거나 tokenizer만 조정한다. BAIR의 미학습 그리퍼가 사전학습 코드에 맞지 않아 다른 로봇 형태를 생성하는 문제를 Fig.7에서 확인한다.\n\n6. 제어 적용 — 시각 MPC는 후보 행동에 대한 예측 영상을 이용해 계획을 고른다. MBPO 변형은 실제 replay의 상태에서 정책으로 가상 rollout을 생성해 DrQ-v2 actor-critic에 실제 데이터와 섞는다. 두 방식의 실행 경로를 구분한다.",
+      "findings": "Table 1 BAIR action-free FVD — 75.0 ±0.20. MAGVIT 62.0, MaskViT 93.7; 64², 한 프레임에서 15개 예측, 테스트 256개 영상.\n\nTable 1 BAIR action-conditioned FVD — 60.8 ±0.08. MaskViT 70.5; 행동 없는 75.0보다 개선. 조건 정보가 다른 비교.\n\nTable 1 RoboNet 64² — 63.2 FVD / 4.9 LPIPS. FitVid 62.5 / 2.4; 2개 초기 프레임→10개 예측. LPIPS 표는 ×100, 테스트 영상 256개.\n\nTable 1 RoboNet 256² — 197.9 FVD / 23.8 PSNR. MaskViT 211.7 / 20.4; 해상도 다른 표의 FVD끼리 직접 비교하지 않는다.\n\nFig.4 VP² — 4+7 과제. Robosuite 5K, RoboDesk 35K 학습 궤적. 3 control runs; 평균 정규화 점수에서 flat block 제외.\n\nFig.6 MetaWorld — 6과제 / 5 runs. DrQ-v2·DreamerV3 비교. 20 evaluation episodes의 성공률 및 95% CI. 그림의 곡선을 하나의 평균 성공률로 치환하지 않는다.\n\nFig.8c tokenizer ablation — 16× 토큰 생성 횟수 감소. 16×16 독립·4×4 독립·조건부 방식 비교, 같은 training steps; 조건부는 고해상도 코드 대비 복원 품질 일부 양보.\n\nTable 4 데이터 — 1,491,063 궤적. SSv2 193,690; tokenizer는 OXE+SSv2, Transformer는 OXE만 (§A.2).\n\nTable 5 MBPO — horizon 10 / real ratio 0.5. 200 환경 step마다 rollout, batch 32; 실제/생성 replay 혼합.",
+      "limitations": "주된 영상 실험은 64×64로 접촉 판별이 어렵고 카메라가 크게 움직이거나 긴 시간에 새 장면이 나타나면 초기 문맥 가정이 약해진다. Appendix A.3의 PSNR·SSIM·LPIPS는 테스트 영상당 100개 예측 중 최적 샘플을 택하고 FVD는 전체 샘플을 이용한다. 단일 rollout 품질과 다르다. BAIR는 새 그리퍼 전이의 영상 실험이지 실물 제어의 zero-shot 증명은 아니다. MPC·RL 성공률은 Fig.4·6의 조건별 그래프로 보고하며 원문에 없는 통합 성공률을 만들지 않았다.",
+      "questions": [
+        "조건부 압축이 같은 생성 연산 예산에서 접촉 판단과 MPC 성공을 개선하는지 검증한다.",
+        "VP² 동일 초기 상태·행동 후보·horizon에서 독립 256코드, 독립 16코드, 문맥 조건부 16코드를 3 seed로 학습한다. 64²/256²를 별도 실험하고 접촉 이벤트가 있는 open slide를 집중 측정한다.",
+        "scratch vs OXE 사전학습, tokenizer-only vs full adaptation, 실제 replay ratio 0.25/0.5/0.75. RL은 동일 실제 env step budget.",
+        "FVD와 단일 샘플 LPIPS, 손잡이 접촉 분류, 실제 목표 성공률, rollout당 시간, GPU 메모리, model-error horizon curve.",
+        "RoboNet pretrain/test 중복 제거, best-of-100과 single-sample 지표 분리, 카메라 이동 테스트는 별도 보고. 실제 로봇은 시뮬레이션 확인 후 제한 속도로 검증한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "비디오 생성 모델은 현실적인 영상을 만들더라도 로봇이 중간에 새 명령을 입력하고 그 결과를 예측하는 환경 모델로 사용하기 어렵다. 프레임마다 같은 수의 토큰을 생성하면 반복 배경에도 계산을 쓰며, 미래 전체를 한꺼번에 생성하면 행동을 단계적으로 삽입하기 어렵다. 이 연구는 GPT형 next-token 예측을 유지하면서 시간 중복을 줄이는 상호작용 가능한 세계모델을 제안한다.\n\n고정 카메라에서 로봇이 컵을 오른쪽으로 밀 때 테이블·배경은 거의 그대로다. 첫 프레임의 상세 정보를 저장하고 이후에는 컵 위치와 손 움직임에 해당하는 적은 토큰을 생성하면 된다. 단, 이는 명시적인 물체 좌표나 광류가 아니라 학습된 조건부 영상 코드다. 미래를 직접 예측하는 모델이지 언어 지시에서 로봇 명령을 직접 출력하는 VLA가 아니다.",
+      "pipeline": [
+        {
+          "title": "초기 문맥 토큰",
+          "detail": "처음 T0 프레임을 독립 VQGAN encoder/decoder로 표현한다. 본문 설정에서는 프레임당 16×16=256개 코드로 장면의 상세 정보를 유지한다.",
+          "io": "o₁:T0 → context codes"
+        },
+        {
+          "title": "조건부 미래 압축",
+          "detail": "이후 프레임은 문맥을 참조하는 encoder/decoder에서 4×4=16개 코드로 압축된다. 다중 scale 특징의 cross-attention으로 문맥을 전달한다. 재구성·commitment·perceptual 및 선택적 adversarial loss를 이용한다.",
+          "io": "future + context → 16 codes"
+        },
+        {
+          "title": "행동 없는 사전학습",
+          "detail": "초기 문맥 이후의 영상 토큰만 next-token CE로 예측한다. Appendix A.2에 따르면 OXE와 SSv2는 tokenizer에 사용되며 Transformer 학습에는 OXE만 사용된다. 따라서 모든 인간 영상이 Transformer에 직접 입력되었다고 기술하면 부정확하다.",
+          "io": "context → future tokens"
+        },
+        {
+          "title": "행동과 보상 연결",
+          "detail": "행동 벡터를 선형 투영해 slot token embedding에 더하고 관측의 마지막 토큰 hidden state에서 선형 reward head로 보상을 예측한다. 영상 CE와 보상 MSE를 함께 사용한다.",
+          "io": "o,a → next o,reward"
+        },
+        {
+          "title": "새 도메인 적응",
+          "detail": "tokenizer를 포함한 전체 모델을 업데이트하거나 tokenizer만 조정한다. BAIR의 미학습 그리퍼가 사전학습 코드에 맞지 않아 다른 로봇 형태를 생성하는 문제를 Fig.7에서 확인한다.",
+          "io": "new images → adapted tokenizer"
+        },
+        {
+          "title": "제어 적용",
+          "detail": "시각 MPC는 후보 행동에 대한 예측 영상을 이용해 계획을 고른다. MBPO 변형은 실제 replay의 상태에서 정책으로 가상 rollout을 생성해 DrQ-v2 actor-critic에 실제 데이터와 섞는다. 두 방식의 실행 경로를 구분한다.",
+          "io": "candidate actions → rollout → MPC / RL"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "토큰 예산의 비대칭",
+          "body": "미래 F개 프레임일 때 토큰 수는 대략 256T0+16F다. 독립 프레임 256(T0+F)와 비교한 이득은 F가 커질 때 16배에 접근한다. 전체 처리 시간 16배 개선을 보장하는 수식은 아니다.",
+          "watch": "§3.1"
+        },
+        {
+          "title": "조건부 복원의 병목",
+          "body": "미래 코드 수만 줄인 VQGAN은 장면 상세를 잃는다. 초기 관측을 decoder에도 주어 새 코드가 담아야 할 정보를 줄이는 것이 핵심이다.",
+          "watch": "Fig.3 / Fig.8c"
+        },
+        {
+          "title": "행동의 위치",
+          "body": "각 관측 사이의 slot에 행동 조건을 넣어 영상 예측을 입력 행동에 따라 달리한다. 보상 예측은 downstream에서만 필요할 수 있다. 사전학습에는 둘 다 필수적이지 않다.",
+          "watch": "§3.2–3.3"
+        },
+        {
+          "title": "시각 품질과 제어",
+          "body": "FVD가 낮아도 작은 손잡이에 그리퍼가 닿았는지 틀릴 수 있다. RoboDesk open slide 실패는 이러한 지표 불일치를 보여준다.",
+          "watch": "Appendix B.2"
+        },
+        {
+          "title": "정책과 모델의 분리",
+          "body": "실제 환경의 replay와 모델 rollout replay를 분리하고 정책은 동일한 model-free 목적함수로 학습한다. Dreamer의 latent imagination 방식과 다른 실험 설계다.",
+          "watch": "Algorithm 1 / Table 5"
+        },
+        {
+          "title": "적응의 범위",
+          "body": "사전학습 Transformer를 고정하고 tokenizer만 바꾸어도 새로운 그리퍼를 그릴 수 있었지만, 이것은 새 로봇의 실제 제어 성공을 직접 보여준 결과가 아니다.",
+          "watch": "Fig.7–8"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 1 BAIR action-free FVD",
+          "value": "75.0 ±0.20",
+          "context": "MAGVIT 62.0, MaskViT 93.7; 64², 한 프레임에서 15개 예측, 테스트 256개 영상."
+        },
+        {
+          "metric": "Table 1 BAIR action-conditioned FVD",
+          "value": "60.8 ±0.08",
+          "context": "MaskViT 70.5; 행동 없는 75.0보다 개선. 조건 정보가 다른 비교."
+        },
+        {
+          "metric": "Table 1 RoboNet 64²",
+          "value": "63.2 FVD / 4.9 LPIPS",
+          "context": "FitVid 62.5 / 2.4; 2개 초기 프레임→10개 예측. LPIPS 표는 ×100, 테스트 영상 256개."
+        },
+        {
+          "metric": "Table 1 RoboNet 256²",
+          "value": "197.9 FVD / 23.8 PSNR",
+          "context": "MaskViT 211.7 / 20.4; 해상도 다른 표의 FVD끼리 직접 비교하지 않는다."
+        },
+        {
+          "metric": "Fig.4 VP²",
+          "value": "4+7 과제",
+          "context": "Robosuite 5K, RoboDesk 35K 학습 궤적. 3 control runs; 평균 정규화 점수에서 flat block 제외."
+        },
+        {
+          "metric": "Fig.6 MetaWorld",
+          "value": "6과제 / 5 runs",
+          "context": "DrQ-v2·DreamerV3 비교. 20 evaluation episodes의 성공률 및 95% CI. 그림의 곡선을 하나의 평균 성공률로 치환하지 않는다."
+        },
+        {
+          "metric": "Fig.8c tokenizer ablation",
+          "value": "16× 토큰 생성 횟수 감소",
+          "context": "16×16 독립·4×4 독립·조건부 방식 비교, 같은 training steps; 조건부는 고해상도 코드 대비 복원 품질 일부 양보."
+        },
+        {
+          "metric": "Table 4 데이터",
+          "value": "1,491,063 궤적",
+          "context": "SSv2 193,690; tokenizer는 OXE+SSv2, Transformer는 OXE만 (§A.2)."
+        },
+        {
+          "metric": "Table 5 MBPO",
+          "value": "horizon 10 / real ratio 0.5",
+          "context": "200 환경 step마다 rollout, batch 32; 실제/생성 replay 혼합."
+        }
+      ],
+      "evidence_note": "공식 v2 §3–6, Appendix A.2–A.5·B.2·C, Tables 1·4·5, Figures 3·7 원본 이미지 직접 대조. https://arxiv.org/html/2405.15223v2 · 원저자 보고치.",
+      "comparison": "V-JEPA 2가 픽셀 decoder 없이 잠재공간 거리로 계획하는 것과 달리 iVideoGPT는 영상 토큰 및 보상을 예측하고 이미지 rollout을 실제 정책 학습에 사용할 수 있다. ViPRA처럼 사전학습 이후 미래 영상 없이 직접 행동을 생성하는 정책과도 방향이 반대다. WAM 범주 안에서 action-conditioned world model로 분류한다.",
+      "reading_guide": [
+        "공식 v2 §3–6, Appendix A.2–A.5·B.2·C, Tables 1·4·5, Figures 3·7 원본 이미지 직접 대조. https://arxiv.org/html/2405.15223v2 · 원저자 보고치.",
+        "주된 영상 실험은 64×64로 접촉 판별이 어렵고 카메라가 크게 움직이거나 긴 시간에 새 장면이 나타나면 초기 문맥 가정이 약해진다. Appendix A.3의 PSNR·SSIM·LPIPS는 테스트 영상당 100개 예측 중 최적 샘플을 택하고 FVD는 전체 샘플을 이용한다. 단일 rollout 품질과 다르다. BAIR는 새 그리퍼 전이의 영상 실험이지 실물 제어의 zero-shot 증명은 아니다. MPC·RL 성공률은 Fig.4·6의 조건별 그래프로 보고하며 원문에 없는 통합 성공률을 만들지 않았다.",
+        "FVD와 단일 샘플 LPIPS, 손잡이 접촉 분류, 실제 목표 성공률, rollout당 시간, GPU 메모리, model-error horizon curve."
+      ],
+      "replication": {
+        "hypothesis": "조건부 압축이 같은 생성 연산 예산에서 접촉 판단과 MPC 성공을 개선하는지 검증한다.",
+        "setup": "VP² 동일 초기 상태·행동 후보·horizon에서 독립 256코드, 독립 16코드, 문맥 조건부 16코드를 3 seed로 학습한다. 64²/256²를 별도 실험하고 접촉 이벤트가 있는 open slide를 집중 측정한다.",
+        "baselines": "scratch vs OXE 사전학습, tokenizer-only vs full adaptation, 실제 replay ratio 0.25/0.5/0.75. RL은 동일 실제 env step budget.",
+        "metrics": "FVD와 단일 샘플 LPIPS, 손잡이 접촉 분류, 실제 목표 성공률, rollout당 시간, GPU 메모리, model-error horizon curve.",
+        "risks": "RoboNet pretrain/test 중복 제거, best-of-100과 single-sample 지표 분리, 카메라 이동 테스트는 별도 보고. 실제 로봇은 시뮬레이션 확인 후 제한 속도로 검증한다."
+      },
+      "related": [
+        "2506.09985",
+        "2511.07732"
+      ]
+    }
+  },
+  "2403.03954": {
+    "summary_ko": "DP3는 RGB 대신 희소 XYZ 점군과 작은 MLP를 사용해 64차원 기하 표현을 학습하고 확산 행동 생성으로 소량 시연 기반 조작을 개선한다.",
+    "reading_minutes": 20,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-05",
+    "editorial_published_at": "2026-12-05",
+    "source_scope_ko": "공식 v4 §III–V, Appendix A–C 및 관련 구현, Tables I–VI·VIII–XIII, Figures 2·8 원본 이미지와 캡션 확인. https://arxiv.org/html/2403.03954v4 · 원저자 보고치.",
+    "review": {
+      "one_line": "DP3는 RGB 대신 희소 XYZ 점군과 작은 MLP를 사용해 64차원 기하 표현을 학습하고 확산 행동 생성으로 소량 시연 기반 조작을 개선한다.",
+      "problem": "이미지 기반 정책은 물체의 깊이와 로봇 말단 간 실제 거리를 영상의 텍스처·투영 변화에서 추론해야 한다. 일부 3D 정책은 keyframe 목표 자세 예측과 별도 계획기를 사용하므로 다관절 손의 연속 제어에 직접 적용하기 어렵다. DP3의 문제 설정은 적은 시연으로 학습하는 offline visuomotor imitation이며 언어 지시를 받는 범용 VLA가 아니다.",
+      "idea": "그릇을 잡을 때 색상이 바뀌어도 손과 그릇 사이의 3D 거리·높이·윤곽은 동일할 수 있다. 깊이를 XYZ로 바꾸고 작업 영역만 남겨 기하적 정보에 집중시키면 정책이 배경 색상에 의존할 가능성을 줄인다. 다만 색상이 목표 선택의 유일한 단서라면 XYZ만으로 해결할 수 없다. 단순화가 모든 과제에서 유리하다는 뜻은 아니다.",
+      "method": "1. 시연과 RGB-D 관측 — 시뮬레이션 expert 및 실물 원격조작으로 관측-행동을 모은다. 깊이 영상을 XYZ 점군으로 변환하며 기본 DP3는 색상 채널을 사용하지 않는다.\n\n2. 작업 영역 표본화 — 불필요한 테이블·바닥 등을 bounding box로 제거하고 farthest point sampling으로 512 또는 1024점을 남긴다. 작업 영역 crop은 사전 설정이며 임의 카메라에 완전 불변하지 않다.\n\n3. 경량 점 인코더 — 점별 Linear 3→64→128→256, LayerNorm과 ReLU를 적용하고 점 축 max pooling으로 256차원을 집계한다. Linear 256→64와 LayerNorm으로 최종 특징을 얻는다.\n\n4. 상태 조건화 — 로봇 자세를 별도 MLP로 64차원으로 만들고 점군 64차원과 연결해 관측별 128차원 조건을 구성한다. 정규화는 Appendix A에 따라 차원별 min-max를 [-1,1]로 맞춘다.\n\n5. 확산 학습 — 정답 행동에 noise를 가하고 convolutional diffusion backbone과 인코더를 end-to-end로 훈련한다. 식 2는 epsilon prediction의 일반 목적을 설명하지만 실제 구현은 sample prediction, 학습 100 timesteps, batch 128을 사용한다고 명시한다.\n\n6. 추론과 재관측 — DDIM 10 step으로 행동을 생성한다. Appendix A의 H=4, Nobs=2, Nact=3을 사용해 마지막 3개 행동을 실행하고 새 관측으로 반복한다. 10 denoising step과 실제 로봇 command rate는 별개다.",
+      "findings": "Table I 72과제 — 74.4 vs 59.8%. DP3 vs RGB Diffusion Policy, 원문 상대 향상 24.2%; 절대 차이 14.6%p. 3 seed, 매 200 epoch 20회 평가 중 상위 5개 평균.\n\nTable III 시연 — 대부분 10개/과제. DexArt 4과제·HORA 1과제는 100개, 나머지 67과제 10개. 7개 domain.\n\nTable II 10과제 — 74.4 / 44.0 / 14.5 / 10.4%. DP3 / Diffusion Policy / BCRNN+3D / IBC+3D; 원문 일부 선택 과제 비교.\n\nTable IV 표현 ablation — 78.3 / 76.8 / 40.7 / 34.7%. 점군 / oracle state / RGB / RGB-D; 6과제, 각 10 시연.\n\nTable V encoder — 78.3 vs 15.7 vs 8.8%. DP3 encoder / PointNet / pretrained PointNeXt; 동일 6과제.\n\nTable VI PointNet — 15.7 →72.5%. Conv와 1024D 유지, T-Net·BN 제거; 모든 변경을 동시에 일반화하지 않는다.\n\nTable VIII 실물 — 85 / 35 / 20%. DP3 / RGB / depth diffusion, 4과제×10회, 각 40개 시연. DP3 90/70/80/100%, 총 34/40.\n\nTables IX–XII 일반화 — 4/5, 5/5, 5/5, 3/3. 미학습 위치·색·물체·카메라. 조건당 1회이므로 정밀 추정치 아님; 카메라 수동 변환.\n\nTable XIII clutter — 80 / 80 / 60 / 0%. DP3 / DP3 color / RGB DP / PointNeXt, 학습 색상 10회, 학습 시연 50개. 미학습 색·물체 각 1회에서 XYZ 방식 우위.",
+      "limitations": "시뮬레이션 수치는 최종 checkpoint 성능이 아니라 학습 중 상위 5개 평가 성공률을 평균하는 프로토콜이다. 3 seed로 분산을 보고해도 선택 효과가 남는다. 실물 85%는 4개 과제×10회로 전체 환경·로봇으로 일반화할 수 없다. 카메라 변경 시 점군을 수동 변환하고 crop을 조정했다. 깊이 센서의 반사·투명 물체·가림 오류도 남는다. 색을 제거하는 설계는 의미 또는 색상 지정 작업에 불리할 수 있다. 안전 위반 관찰을 안전성 보증으로 해석하지 않는다.",
+      "questions": [
+        "XYZ 기하 표현과 단순 encoder의 효과가 서로 독립적인지 동일 action generator로 확인한다.",
+        "Adroit Hammer/Door/Pen 및 MetaWorld Assembly/Disassemble/Stick-Push, 시연 10·25·50개, 3~5 seed. 같은 depth·RGB 해상도와 augmentation, diffusion scheduler·batch·steps를 고정한다.",
+        "RGB, depth, XYZ, XYZRGB × DP3/PointNet(-TNet,-BN)/PointNeXt, FPS vs random 128/512/1024점. fixed-final checkpoint와 원문 top5를 모두 평가.",
+        "성공률·CI, sample efficiency, 미학습 색상/위치/카메라별 성공, depth dropout, 카메라 extrinsic 오차, p95 추론 지연, 안전정지 빈도.",
+        "가림·투명 물체와 색상 구분 지시를 별도 실패군으로 넣고 시연 split의 동일성을 검사한다. 실물은 제한 속도·토크로 사전 점검 후 실행한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "이미지 기반 정책은 물체의 깊이와 로봇 말단 간 실제 거리를 영상의 텍스처·투영 변화에서 추론해야 한다. 일부 3D 정책은 keyframe 목표 자세 예측과 별도 계획기를 사용하므로 다관절 손의 연속 제어에 직접 적용하기 어렵다. DP3의 문제 설정은 적은 시연으로 학습하는 offline visuomotor imitation이며 언어 지시를 받는 범용 VLA가 아니다.\n\n그릇을 잡을 때 색상이 바뀌어도 손과 그릇 사이의 3D 거리·높이·윤곽은 동일할 수 있다. 깊이를 XYZ로 바꾸고 작업 영역만 남겨 기하적 정보에 집중시키면 정책이 배경 색상에 의존할 가능성을 줄인다. 다만 색상이 목표 선택의 유일한 단서라면 XYZ만으로 해결할 수 없다. 단순화가 모든 과제에서 유리하다는 뜻은 아니다.",
+      "pipeline": [
+        {
+          "title": "시연과 RGB-D 관측",
+          "detail": "시뮬레이션 expert 및 실물 원격조작으로 관측-행동을 모은다. 깊이 영상을 XYZ 점군으로 변환하며 기본 DP3는 색상 채널을 사용하지 않는다.",
+          "io": "depth → XYZ"
+        },
+        {
+          "title": "작업 영역 표본화",
+          "detail": "불필요한 테이블·바닥 등을 bounding box로 제거하고 farthest point sampling으로 512 또는 1024점을 남긴다. 작업 영역 crop은 사전 설정이며 임의 카메라에 완전 불변하지 않다.",
+          "io": "raw points → sparse cloud"
+        },
+        {
+          "title": "경량 점 인코더",
+          "detail": "점별 Linear 3→64→128→256, LayerNorm과 ReLU를 적용하고 점 축 max pooling으로 256차원을 집계한다. Linear 256→64와 LayerNorm으로 최종 특징을 얻는다.",
+          "io": "N×3 → 64D"
+        },
+        {
+          "title": "상태 조건화",
+          "detail": "로봇 자세를 별도 MLP로 64차원으로 만들고 점군 64차원과 연결해 관측별 128차원 조건을 구성한다. 정규화는 Appendix A에 따라 차원별 min-max를 [-1,1]로 맞춘다.",
+          "io": "v,q → 128D"
+        },
+        {
+          "title": "확산 학습",
+          "detail": "정답 행동에 noise를 가하고 convolutional diffusion backbone과 인코더를 end-to-end로 훈련한다. 식 2는 epsilon prediction의 일반 목적을 설명하지만 실제 구현은 sample prediction, 학습 100 timesteps, batch 128을 사용한다고 명시한다.",
+          "io": "noisy action + context → denoised target"
+        },
+        {
+          "title": "추론과 재관측",
+          "detail": "DDIM 10 step으로 행동을 생성한다. Appendix A의 H=4, Nobs=2, Nact=3을 사용해 마지막 3개 행동을 실행하고 새 관측으로 반복한다. 10 denoising step과 실제 로봇 command rate는 별개다.",
+          "io": "noise → 4 actions → execute 3"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "색상 제거의 inductive bias",
+          "body": "표면 색상 변동에 둔감한 것은 좌표 입력의 구조적 결과다. 반면 언어로 특정 색상 물체를 구별하는 경우에는 별도 의미 특징이 필요하다.",
+          "watch": "§III / Table X"
+        },
+        {
+          "title": "FPS와 공간 coverage",
+          "body": "점 개수를 일정하게 유지하면서 멀리 떨어진 점을 선택한다. 작은 물체·가려진 접촉점이 사라질 가능성은 여전히 있어 점 수에 따른 실험이 필요하다.",
+          "watch": "Fig.2"
+        },
+        {
+          "title": "Max pooling",
+          "body": "입력 순서를 바꾸어도 pooled feature는 동일하다. 좌표의 회전·이동 불변성이 자동으로 성립하는 것은 아니다. 로봇 기준 좌표 보정이 필요하다.",
+          "watch": "Appendix A"
+        },
+        {
+          "title": "T-Net과 BatchNorm",
+          "body": "고정 카메라 조건에서 T-Net의 변환은 위치 단서의 보존에 불리할 수 있다는 저자 해석이다. 두 요소를 제거한 PointNet이 성능을 크게 회복하므로 단순히 파라미터 수 문제로 해석하지 않는다.",
+          "watch": "Table VI"
+        },
+        {
+          "title": "표현과 행동 모델 상호작용",
+          "body": "동일 3D 인코더를 BCRNN·IBC에 추가해도 DP3 수준에 미치지 않았다. 확산 표현이 다중 모드 시연을 다루는 방식과 기하 특징을 함께 평가해야 한다.",
+          "watch": "Table II"
+        },
+        {
+          "title": "짧은 실행 horizon",
+          "body": "실제 외란을 빨리 반영할 수 있도록 실행 구간을 짧게 택했다. 긴 horizon보다 항상 유리하다는 증명은 아니며 Appendix A가 Table XV를 인용한다.",
+          "watch": "Appendix A"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table I 72과제",
+          "value": "74.4 vs 59.8%",
+          "context": "DP3 vs RGB Diffusion Policy, 원문 상대 향상 24.2%; 절대 차이 14.6%p. 3 seed, 매 200 epoch 20회 평가 중 상위 5개 평균."
+        },
+        {
+          "metric": "Table III 시연",
+          "value": "대부분 10개/과제",
+          "context": "DexArt 4과제·HORA 1과제는 100개, 나머지 67과제 10개. 7개 domain."
+        },
+        {
+          "metric": "Table II 10과제",
+          "value": "74.4 / 44.0 / 14.5 / 10.4%",
+          "context": "DP3 / Diffusion Policy / BCRNN+3D / IBC+3D; 원문 일부 선택 과제 비교."
+        },
+        {
+          "metric": "Table IV 표현 ablation",
+          "value": "78.3 / 76.8 / 40.7 / 34.7%",
+          "context": "점군 / oracle state / RGB / RGB-D; 6과제, 각 10 시연."
+        },
+        {
+          "metric": "Table V encoder",
+          "value": "78.3 vs 15.7 vs 8.8%",
+          "context": "DP3 encoder / PointNet / pretrained PointNeXt; 동일 6과제."
+        },
+        {
+          "metric": "Table VI PointNet",
+          "value": "15.7 →72.5%",
+          "context": "Conv와 1024D 유지, T-Net·BN 제거; 모든 변경을 동시에 일반화하지 않는다."
+        },
+        {
+          "metric": "Table VIII 실물",
+          "value": "85 / 35 / 20%",
+          "context": "DP3 / RGB / depth diffusion, 4과제×10회, 각 40개 시연. DP3 90/70/80/100%, 총 34/40."
+        },
+        {
+          "metric": "Tables IX–XII 일반화",
+          "value": "4/5, 5/5, 5/5, 3/3",
+          "context": "미학습 위치·색·물체·카메라. 조건당 1회이므로 정밀 추정치 아님; 카메라 수동 변환."
+        },
+        {
+          "metric": "Table XIII clutter",
+          "value": "80 / 80 / 60 / 0%",
+          "context": "DP3 / DP3 color / RGB DP / PointNeXt, 학습 색상 10회, 학습 시연 50개. 미학습 색·물체 각 1회에서 XYZ 방식 우위."
+        }
+      ],
+      "evidence_note": "공식 v4 §III–V, Appendix A–C 및 관련 구현, Tables I–VI·VIII–XIII, Figures 2·8 원본 이미지와 캡션 확인. https://arxiv.org/html/2403.03954v4 · 원저자 보고치.",
+      "comparison": "Diffusion Policy의 행동 분포 모델은 유지하고 시각 입력 표현을 바꾼 접근이다. SpatialVLA처럼 언어와 공간 토큰을 결합하거나 SGRv2처럼 점별 상대 목표 위치를 예측하는 것이 아니다. 고차원 손과 짧은 연속 행동을 같은 프레임워크에서 평가한 점이 기반 연구로서 중요하다.",
+      "reading_guide": [
+        "공식 v4 §III–V, Appendix A–C 및 관련 구현, Tables I–VI·VIII–XIII, Figures 2·8 원본 이미지와 캡션 확인. https://arxiv.org/html/2403.03954v4 · 원저자 보고치.",
+        "시뮬레이션 수치는 최종 checkpoint 성능이 아니라 학습 중 상위 5개 평가 성공률을 평균하는 프로토콜이다. 3 seed로 분산을 보고해도 선택 효과가 남는다. 실물 85%는 4개 과제×10회로 전체 환경·로봇으로 일반화할 수 없다. 카메라 변경 시 점군을 수동 변환하고 crop을 조정했다. 깊이 센서의 반사·투명 물체·가림 오류도 남는다. 색을 제거하는 설계는 의미 또는 색상 지정 작업에 불리할 수 있다. 안전 위반 관찰을 안전성 보증으로 해석하지 않는다.",
+        "성공률·CI, sample efficiency, 미학습 색상/위치/카메라별 성공, depth dropout, 카메라 extrinsic 오차, p95 추론 지연, 안전정지 빈도."
+      ],
+      "replication": {
+        "hypothesis": "XYZ 기하 표현과 단순 encoder의 효과가 서로 독립적인지 동일 action generator로 확인한다.",
+        "setup": "Adroit Hammer/Door/Pen 및 MetaWorld Assembly/Disassemble/Stick-Push, 시연 10·25·50개, 3~5 seed. 같은 depth·RGB 해상도와 augmentation, diffusion scheduler·batch·steps를 고정한다.",
+        "baselines": "RGB, depth, XYZ, XYZRGB × DP3/PointNet(-TNet,-BN)/PointNeXt, FPS vs random 128/512/1024점. fixed-final checkpoint와 원문 top5를 모두 평가.",
+        "metrics": "성공률·CI, sample efficiency, 미학습 색상/위치/카메라별 성공, depth dropout, 카메라 extrinsic 오차, p95 추론 지연, 안전정지 빈도.",
+        "risks": "가림·투명 물체와 색상 구분 지시를 별도 실패군으로 넣고 시연 split의 동일성을 검사한다. 실물은 제한 속도·토크로 사전 점검 후 실행한다."
+      },
+      "related": [
+        "2303.04137",
+        "2406.10615"
+      ]
+    }
   }
 }
