@@ -2,6 +2,119 @@
   "last_checked": "2026-11-05T02:00:06Z",
   "papers": [
     {
+      "id": "2403.03954",
+      "slug": "2403.03954",
+      "title": "3D Diffusion Policy: Generalizable Visuomotor Policy Learning via Simple 3D Representations",
+      "authors": [
+        "Yanjie Ze",
+        "Gu Zhang",
+        "Kangning Zhang",
+        "Chenyuan Hu",
+        "Muhan Wang",
+        "Huazhe Xu"
+      ],
+      "published": "2024-03-06",
+      "updated": "2024-05-15",
+      "abstract": "DP3는 RGB 대신 희소 XYZ 점군과 작은 MLP를 사용해 64차원 기하 표현을 학습하고 확산 행동 생성으로 소량 시연 기반 조작을 개선한다.",
+      "arxiv_categories": [
+        "cs.RO",
+        "cs.CV",
+        "cs.LG"
+      ],
+      "source_url": "https://arxiv.org/abs/2403.03954",
+      "pdf_url": "https://arxiv.org/pdf/2403.03954v4",
+      "primary_category": "robotics",
+      "categories": [
+        "robotics"
+      ],
+      "tags": [
+        "Robotics",
+        "Point Cloud",
+        "Diffusion Policy",
+        "Imitation Learning"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-05",
+      "reading_minutes": 20,
+      "project_url": "https://3d-diffusion-policy.github.io/",
+      "code_url": "https://github.com/YanjieZe/3D-Diffusion-Policy",
+      "summary_ko": "DP3는 RGB 대신 희소 XYZ 점군과 작은 MLP를 사용해 64차원 기하 표현을 학습하고 확산 행동 생성으로 소량 시연 기반 조작을 개선한다."
+    },
+    {
+      "id": "2405.15223",
+      "slug": "2405.15223",
+      "title": "iVideoGPT: Interactive VideoGPTs are Scalable World Models",
+      "authors": [
+        "Jialong Wu",
+        "Shaofeng Yin",
+        "Ningya Feng",
+        "Xu He",
+        "Dong Li",
+        "Jianye Hao",
+        "Mingsheng Long"
+      ],
+      "published": "2024-05-24",
+      "updated": "2024-06-02",
+      "abstract": "iVideoGPT는 초기 장면과 미래 변화의 토큰 예산을 비대칭으로 배분해 행동·보상 조건부 영상 세계모델과 MPC·모델 기반 RL을 연결한다.",
+      "arxiv_categories": [
+        "cs.CV",
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2405.15223",
+      "pdf_url": "https://arxiv.org/pdf/2405.15223v2",
+      "primary_category": "wam",
+      "categories": [
+        "wam"
+      ],
+      "tags": [
+        "World Model",
+        "VQGAN",
+        "Visual MPC",
+        "Model-based RL"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-05",
+      "reading_minutes": 20,
+      "project_url": "https://thuml.github.io/iVideoGPT",
+      "code_url": "",
+      "summary_ko": "iVideoGPT는 초기 장면과 미래 변화의 토큰 예산을 비대칭으로 배분해 행동·보상 조건부 영상 세계모델과 MPC·모델 기반 RL을 연결한다."
+    },
+    {
+      "id": "2503.20020",
+      "slug": "2503.20020",
+      "title": "Gemini Robotics: Bringing AI into the Physical World",
+      "authors": [
+        "Gemini Robotics Team"
+      ],
+      "published": "2025-03-25",
+      "updated": "2025-03-25",
+      "abstract": "Gemini Robotics는 공간 추론 VLM을 증류한 클라우드 백본과 로컬 행동 디코더를 결합해 의미 일반화와 양팔 정밀 제어를 함께 겨냥한다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2503.20020",
+      "pdf_url": "https://arxiv.org/pdf/2503.20020v1",
+      "primary_category": "vla",
+      "categories": [
+        "vla"
+      ],
+      "tags": [
+        "VLA",
+        "Embodied Reasoning",
+        "Action Chunking",
+        "Cloud-edge Control"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-05",
+      "reading_minutes": 20,
+      "project_url": "",
+      "code_url": "",
+      "summary_ko": "Gemini Robotics는 공간 추론 VLM을 증류한 클라우드 백본과 로컬 행동 디코더를 결합해 의미 일반화와 양팔 정밀 제어를 함께 겨냥한다."
+    },
+    {
       "id": "2502.09886",
       "slug": "2502.09886",
       "title": "Video2Policy: Scaling up Manipulation Tasks in Simulation through Internet Videos",
