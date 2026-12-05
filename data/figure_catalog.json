@@ -2716,5 +2716,95 @@
         ]
       }
     ]
+  },
+  "2503.20020": {
+    "heading": "Gemini Robotics: Bringing AI into the Physical World — 공식 원문 Figure",
+    "intro": "원저자 이미지와 공식 HTML 캡션 대조. 한국어 해설은 편집 해석이다.",
+    "figures": [
+      {
+        "number": 14,
+        "display_number": 14,
+        "placement": "method",
+        "reading_title": "Figure 14 — 멀티모달 입력, 클라우드 백본, 로컬 행동 디코더와 환경 피드백",
+        "verified_caption": "멀티모달 입력, 클라우드 백본, 로컬 행동 디코더와 환경 피드백",
+        "context": "그림에서 로봇 영상·상태가 로컬 디코더에도 들어오는 화살표를 확인한다. 백본과 저수준 실행 경계를 보여주지만 내부 레이어는 표시하지 않는다.",
+        "steps": [
+          "그림에서 로봇 영상·상태가 로컬 디코더에도 들어오는 화살표를 확인한다. 백본과 저수준 실행 경계를 보여주지만 내부 레이어는 표시하지 않는다.",
+          "원문 https://arxiv.org/html/2503.20020v1"
+        ]
+      },
+      {
+        "number": 16,
+        "display_number": 16,
+        "placement": "findings",
+        "reading_title": "Figure 16 — 20개 기존 분포 정밀 조작 과제의 세 모델 성공률",
+        "verified_caption": "20개 기존 분포 정밀 조작 과제의 세 모델 성공률",
+        "context": "파란색 Gemini, 노란색 π0 재구현, 초록색 multi-task diffusion이다. 쉬운 과제의 포화와 어려운 신발끈 삽입의 실패가 함께 나타난다.",
+        "steps": [
+          "파란색 Gemini, 노란색 π0 재구현, 초록색 multi-task diffusion이다. 쉬운 과제의 포화와 어려운 신발끈 삽입의 실패가 함께 나타난다.",
+          "원문 https://arxiv.org/html/2503.20020v1"
+        ]
+      }
+    ]
+  },
+  "2405.15223": {
+    "heading": "iVideoGPT: Interactive VideoGPTs are Scalable World Models — 공식 원문 Figure",
+    "intro": "원저자 이미지와 공식 HTML 캡션 대조. 한국어 해설은 편집 해석이다.",
+    "figures": [
+      {
+        "number": 3,
+        "display_number": 3,
+        "placement": "method",
+        "reading_title": "Figure 3 — 조건부 압축 토큰화와 행동·보상 slot을 포함한 자기회귀 Transformer",
+        "verified_caption": "조건부 압축 토큰화와 행동·보상 slot을 포함한 자기회귀 Transformer",
+        "context": "왼쪽 주황 문맥 코드와 파란 미래 코드를 비교하고 오른쪽 행동 slot에서 보상 head로 연결되는 위치를 확인한다.",
+        "steps": [
+          "왼쪽 주황 문맥 코드와 파란 미래 코드를 비교하고 오른쪽 행동 slot에서 보상 head로 연결되는 위치를 확인한다.",
+          "원문 https://arxiv.org/html/2405.15223v2"
+        ]
+      },
+      {
+        "number": 7,
+        "display_number": 7,
+        "placement": "findings",
+        "reading_title": "Figure 7 — BAIR에서 tokenizer 적응 유무에 따른 영상 예측",
+        "verified_caption": "BAIR에서 tokenizer 적응 유무에 따른 영상 예측",
+        "context": "두 번째 행은 움직임은 자연스럽지만 그리퍼 형태가 다르고 세 번째 행은 tokenizer 적응으로 형태가 맞는다. 제어 성공률 그래프는 아니다.",
+        "steps": [
+          "두 번째 행은 움직임은 자연스럽지만 그리퍼 형태가 다르고 세 번째 행은 tokenizer 적응으로 형태가 맞는다. 제어 성공률 그래프는 아니다.",
+          "원문 https://arxiv.org/html/2405.15223v2"
+        ]
+      }
+    ]
+  },
+  "2403.03954": {
+    "heading": "3D Diffusion Policy: Generalizable Visuomotor Policy Learning via Simple 3D Representations — 공식 원문 Figure",
+    "intro": "원저자 이미지와 공식 HTML 캡션 대조. 한국어 해설은 편집 해석이다.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 점군 crop·FPS·MLP 및 확산 행동 모델의 end-to-end 학습과 평가",
+        "verified_caption": "점군 crop·FPS·MLP 및 확산 행동 모델의 end-to-end 학습과 평가",
+        "context": "왼쪽에서 XYZ만 남기고 64D를 얻는 과정을, 오른쪽에서 로봇 상태와 noise를 조건으로 행동을 복원하는 과정을 확인한다.",
+        "steps": [
+          "왼쪽에서 XYZ만 남기고 64D를 얻는 과정을, 오른쪽에서 로봇 상태와 noise를 조건으로 행동을 복원하는 과정을 확인한다.",
+          "원문 https://arxiv.org/html/2403.03954v4"
+        ]
+      },
+      {
+        "number": 8,
+        "display_number": 8,
+        "placement": "findings",
+        "reading_title": "Figure 8 — Franka, Allegro 손·그리퍼와 RealSense L515 실물 실험 구성",
+        "verified_caption": "Franka, Allegro 손·그리퍼와 RealSense L515 실물 실험 구성",
+        "context": "두 가지 말단 장치와 고정 카메라, 다양한 물체를 보여준다. Figure 8은 평가 환경 사진이며 수치는 Table VIII에서 확인한다.",
+        "steps": [
+          "두 가지 말단 장치와 고정 카메라, 다양한 물체를 보여준다. Figure 8은 평가 환경 사진이며 수치는 Table VIII에서 확인한다.",
+          "원문 https://arxiv.org/html/2403.03954v4"
+        ]
+      }
+    ]
   }
 }
