@@ -146,6 +146,15 @@ def render_visual_figures(p: dict) -> dict[str, str]:
         # arbitrary remote URLs from metadata as executable/embedded markup.
         remote=str(record.get('remote_url') or '')
         author_remote=bool(
+          (pid == '2403.03954' and record.get('method') == 'arxiv_html_exact_figure'
+           and remote in {'https://arxiv.org/html/2403.03954v4/method_v3.png', 'https://arxiv.org/html/2403.03954v4/setup_figure2.png'})
+          or
+          (pid == '2405.15223' and record.get('method') == 'arxiv_html_exact_figure'
+           and remote in {'https://arxiv.org/html/2405.15223v2/architecture.png', 'https://arxiv.org/html/2405.15223v2/zeroshot2.png'})
+          or
+          (pid == '2503.20020' and record.get('method') == 'arxiv_html_exact_figure'
+           and remote in {'https://arxiv.org/html/2503.20020v1/action_model_overview_new_alt.png', 'https://arxiv.org/html/2503.20020v1/actions-base-1-sr.png'})
+          or
           (pid == '2410.11758' and record.get('method') == 'arxiv_html_exact_figure'
            and remote in {'https://arxiv.org/html/2410.11758v2/latent_action_pretraining.png', 'https://arxiv.org/html/2410.11758v2/rollout.png'})
           or
@@ -349,7 +358,7 @@ def render_visual_figures(p: dict) -> dict[str, str]:
             img=(remote if author_remote else '../'+path)
             img=h(img,quote=True)
             method=record.get('method','')
-            kind=(('arXiv HTML 저자 원본 (외부 링크)' if pid in ('2501.15830','2611.30907','2306.03310','2411.19650','2605.06481','2402.10329','2610.08150','2312.13139','2310.17596','2603.00926','2506.09985','2304.13705','2501.09747','2507.04447','2303.04137','2502.19645','2611.07229','2406.10615','2602.12063','2606.15768','2406.07539','2610.22146','2611.04839','2611.14365','2611.06447','2611.17626','2611.03103','2611.21607','2611.15368','2611.09293','2611.22584','2611.22592','2611.23143','2611.23843','2506.21539','2406.02523','2506.19850','2506.18088','2611.26596') else '저자 공식 프로젝트 원본 (외부 링크)') if author_remote else ('arXiv HTML 저자 원본' if method=='arxiv_html_exact_figure' else '원논문 PDF 자동 추출 (크롭 검수 필요)'))
+            kind=(('arXiv HTML 저자 원본 (외부 링크)' if pid in ('2503.20020','2405.15223','2403.03954','2501.15830','2611.30907','2306.03310','2411.19650','2605.06481','2402.10329','2610.08150','2312.13139','2310.17596','2603.00926','2506.09985','2304.13705','2501.09747','2507.04447','2303.04137','2502.19645','2611.07229','2406.10615','2602.12063','2606.15768','2406.07539','2610.22146','2611.04839','2611.14365','2611.06447','2611.17626','2611.03103','2611.21607','2611.15368','2611.09293','2611.22584','2611.22592','2611.23143','2611.23843','2506.21539','2406.02523','2506.19850','2506.18088','2611.26596') else '저자 공식 프로젝트 원본 (외부 링크)') if author_remote else ('arXiv HTML 저자 원본' if method=='arxiv_html_exact_figure' else '원논문 PDF 자동 추출 (크롭 검수 필요)'))
             source_link=h(record.get('source',source),quote=True)
             image='<div class="original-figure-stage"><a href="'+img+'" target="_blank" rel="noopener noreferrer" title="원문 그림 크게 보기"><img src="'+img+'" alt="'+h(p['title']+f' Figure {display_n} 원본',quote=True)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"/></a></div>'
             clip=clip_original_caption(fig.get('verified_caption') or record.get('caption',''))
