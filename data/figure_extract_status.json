@@ -2033,5 +2033,59 @@
       "caption": "Franka, Allegro 손·그리퍼와 RealSense L515 실물 실험 구성",
       "review": "2026-12-05: official HTML author image opened and visually checked; figure number and caption matched"
     }
+  },
+  "2612.05733": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.05733v1/teaser_1_3.png",
+      "source": "https://arxiv.org/html/2612.05733v1/teaser_1_3.png",
+      "paper_source": "https://arxiv.org/html/2612.05733v1",
+      "caption": "전체 추론과 상태 의존적 적응 추론 비교",
+      "review": "2026-12-06: official HTML author image opened and visually checked; figure number and caption matched; original attributed and linked"
+    },
+    "8": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.05733v1/OPENVLA_PLOT.png",
+      "source": "https://arxiv.org/html/2612.05733v1/OPENVLA_PLOT.png",
+      "paper_source": "https://arxiv.org/html/2612.05733v1",
+      "caption": "WidowX 실물 rollout의 추론 항목 변화 및 4과제 성공률",
+      "review": "2026-12-06: official HTML author image opened and visually checked; figure number and caption matched; original attributed and linked"
+    }
+  },
+  "2612.05971": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.05971v1/method.png",
+      "source": "https://arxiv.org/html/2612.05971v1/method.png",
+      "paper_source": "https://arxiv.org/html/2612.05971v1",
+      "caption": "세 전문가의 구조화 공동 Attention 및 모달리티별 헤드",
+      "review": "2026-12-06: official HTML author image opened and visually checked; figure number and caption matched; original attributed and linked"
+    },
+    "6": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.05971v1/real_robot_rollouts.png",
+      "source": "https://arxiv.org/html/2612.05971v1/real_robot_rollouts.png",
+      "paper_source": "https://arxiv.org/html/2612.05971v1",
+      "caption": "조건부 물체 선택과 콜라 채우기 실물 폐루프 rollout",
+      "review": "2026-12-06: official HTML author image opened and visually checked; figure number and caption matched; original attributed and linked"
+    }
+  },
+  "2612.06308": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.06308v1/figures/figure1.png",
+      "source": "https://arxiv.org/html/2612.06308v1/figures/figure1.png",
+      "paper_source": "https://arxiv.org/html/2612.06308v1",
+      "caption": "정책 내부 신호 수집과 네 범주 WAIT 관계형 feature",
+      "review": "2026-12-06: official HTML author image opened and visually checked; figure number and caption matched; original attributed and linked"
+    },
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.06308v1/figures/smallset_by_step_2x3_auroc_compact.png",
+      "source": "https://arxiv.org/html/2612.06308v1/figures/smallset_by_step_2x3_auroc_compact.png",
+      "paper_source": "https://arxiv.org/html/2612.06308v1",
+      "caption": "세 VLA의 episode-random 및 task-disjoint AUROC 시간 곡선",
+      "review": "2026-12-06: official HTML author image opened and visually checked; figure number and caption matched; original attributed and linked"
+    }
   }
 }

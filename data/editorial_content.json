@@ -14183,5 +14183,482 @@
         "2406.10615"
       ]
     }
+  },
+  "2612.05733": {
+    "summary_ko": "AWARE는 행동 예측 오차로 상태별 추론 항목을 고르고 전체 추론 정책을 자기 증류해, 로봇의 행동 품질을 유지하면서 불필요한 언어 생성 비용을 줄인다.",
+    "reading_minutes": 21,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-06",
+    "editorial_published_at": "2026-12-06",
+    "source_scope_ko": "공식 v1 §III–V, Appendices A–F, Tables I·II·IV–VIII, Figures 1·8 원본 이미지 및 캡션 대조. Fig.8은 막대 위 표기값을 사용. 원저자 보고치. https://arxiv.org/html/2612.05733v1",
+    "review": {
+      "one_line": "AWARE는 행동 예측 오차로 상태별 추론 항목을 고르고 전체 추론 정책을 자기 증류해, 로봇의 행동 품질을 유지하면서 불필요한 언어 생성 비용을 줄인다.",
+      "problem": "ECoT 계열 자기회귀 VLA는 매 제어 호출마다 계획, 물체, 하위 목표, 움직임, 그리퍼 위치 등을 반복 생성한다. 같은 장면에서도 물체에 접근하는 순간과 놓기 직전의 필요한 정보는 다르다. 항상 모든 항목을 생성하면 지연이 커지고, 반대로 추론을 통째로 제거하면 어려운 작업에서 성공률이 떨어질 수 있다. 연구 문제는 토큰을 단순히 적게 만드는 것이 아니라 현재 행동을 예측하는 데 유용한 추론 부분을 정책 자체가 선택할 수 있게 하는 것이다.",
+      "idea": "예를 들어 컵을 잡아 선반에 놓을 때 이동 중에는 목표 물체의 위치와 이동 방향이 중요하지만 마지막 정렬에는 손끝 경로가 더 중요할 수 있다. AWARE는 어떤 단계에서 어느 항목을 남길지를 사람이 규칙으로 지정하지 않고, 학습 데이터에서 추론의 일부를 제거했을 때 정답 행동과 얼마나 달라지는지 측정해 선택한다. 이는 추론 전체의 진실성이나 장기 계획의 최적성을 평가하는 것이 아니라 현재 시연 행동에 대한 유용성을 측정하는 방법이다.",
+      "method": "1. 출발 정책과 시연 — Full-Reasoning VLA 및 관측·지시·시연 행동·구조화 추론이 짝지어진 데이터를 준비한다. LIBERO-90과 WidowX는 7개 항목, RoboCasa는 물체 박스·향후 그리퍼 경로·다음 움직임 3개 항목이다.\n\n2. 마스크 후보 생성 — 각 상태에서 K개 항목의 유지/제거 조합을 만든다. 가능한 2^K개 전부 또는 일부 무작위 후보를 이용하며 빈 추론과 전체 추론은 항상 포함한다. 제거 항목의 경계 태그는 남기고 내용을 단일 skip 토큰으로 치환한다.\n\n3. 행동 우선 선택 — 동결 교사에 각 후보 추론을 조건으로 넣고 복호화한 행동과 시연 행동 사이 L1 오차를 측정한다. 오차가 최소인 후보를 선택하고 정확히 동률일 때만 더 짧은 추론을 택한다. 임의의 길이 패널티를 추가하는 목적과 다르다.\n\n4. 일관성 증류 — 같은 Full-Reasoning 체크포인트로 교사와 학생을 초기화한다. 교사는 전체 추론, 학생은 선택 추론을 조건으로 사용한다. 학생은 선택 추론 및 시연 행동 손실과 행동 토큰 KL·마지막 층 행동 은닉 상태 정렬을 함께 최적화한다. 세 보조 손실 가중치는 모두 1이다.\n\n5. 구현별 후속학습 — LIBERO MiniVLA는 0.5B Qwen2.5와 DINOv2·SigLIP, VQ 토크나이저로 8-step chunk 전체를 실행한다. 476,773 프레임으로 10K 증류 업데이트. WidowX는 7B ECoT-Bridge, 104,752 프레임으로 10,500 업데이트 전체 미세조정하며 처음 6,000번에 skip 토큰 보조 항을 적용한다.\n\n6. 폐루프 추론 — 교사와 후보 검색을 제거한 학생이 현재 관측에서 각 항목의 내용 또는 skip과 행동 토큰을 한 번의 자기회귀 호출로 생성한다. 새 관측마다 다시 결정한다. 실제 디코딩 시간은 토큰 길이와 하드웨어에 의존한다.",
+      "findings": "Fig.6 LIBERO-90 — 88.0% → 86.0% / 82.3%. 원래 추론(재디코딩 포함) / 드물게 선택되는 항목 훼손 / 자주 선택되는 항목 훼손. 토큰 수 일치.\n\nFig.6 RoboCasa — 32.0% → 11.0% / 3.0%. 같은 개입 비교. 다른 상태 추론으로 바꾸면 LIBERO 최대 41.8%p, RoboCasa 최대 22.2%p 하락.\n\nFig.3 RoboCasa — 32.0% vs 11.5%. AWARE와 No Reasoning, 두 pick-and-place 과제. Full-Reasoning과는 비슷한 수준으로 보고.\n\nTable I 국면 — 정렬−파지 +47.5%p. LIBERO 7개 항목 평균 생략률 차이, 95% CI [36.9,58.5], Holm 보정 p=0.0006; 총 120 대비.\n\nTable II LIBERO-90 — 537 → 450 ms. 추론 디코딩 평균, GH200 MiniVLA 0.5B 900 에피소드, 항목 11.65% 생략, 전체 출력 248→213.9 토큰.\n\nTable II RoboCasa — 252 → 179 ms. GH200 MiniVLA 200 에피소드, 항목 29.82% 생략, 108→76.3 추론 본문 토큰.\n\nTable II WidowX — 1,343.5 → 1,104.1 ms. H200 TensorRT-LLM ECoT 7B, 정책당 96 에피소드. 항목 40.85% 생략, 전체 토큰 281→229.1.\n\nFig.8 WidowX 성공률 — 0.88 / 0.17 / 0.42 / 0.33. AWARE 그래프 표기값: 바나나/브러시/당근/가지 순. Full-Reasoning은 0.92/0.04/0.33/0.33. 각 작업 24회(3배치×8). 반올림 표시.\n\nFig.7 미학습 색상 지시 — 10/12 vs 4/12 파지; 45.8 vs 25.0% 진행. 동적 vs 고정 마스크, 3레이아웃×4회. 진행 점수는 완전 성공률 아님. 호출 1.14s vs 1.04s로 낯선 조건에서는 더 느리다.",
+      "limitations": "실물 결과는 4개 집기·놓기와 별도 12회 미학습 지시에 한정된다. 성공률이 낮은 브러시 등은 추론을 줄여도 해결되지 않는다. 현재 행동 오차가 긴 시간의 계획 가치나 미래 안전을 반영하지 못할 수 있다. 미리 라벨링된 추론 문법과 Full-Reasoning 정책이 필요하며 마스크 후보 평가에 오프라인 계산이 든다. Table II 디코딩 시간은 전체 센서→모터 지연 또는 제어 주파수가 아니다. 고정 마스크 Appendix F는 skip 보조 항을 전체 업데이트 동안 사용하고 AWARE는 초반 6K에만 사용하므로 완전히 동일한 손실 스케줄은 아니다.",
+      "questions": [
+        "같은 행동 품질에서 적응형 추론이 고정 토큰 예산보다 낯선 상태에 강건한지 검증한다.",
+        "LIBERO-90 학습 데이터와 동일 VQ tokenizer, Full-Reasoning checkpoint를 고정하고 동일 마스크 후보 수·훈련 업데이트·3개 이상의 seed를 사용한다. LIBERO-PRO와 실제 WidowX는 별도 평가한다.",
+        "No Reasoning, Full-Reasoning, 고정 마스크, 적응형 마스크, KL 제거, hidden 제거, 길이 패널티 방식 비교. 고정/동적 skip 보조 손실 일정도 일치시킨다.",
+        "작업 완료율과 부분 진행, 성공률 차이의 bootstrap CI, 프리필·디코딩·모터 실행 지연 p50/p95, 상태별 토큰 수, 오프라인 후보 검색 GPU 시간.",
+        "낯선 작업으로 일반화할 때 정답 행동의 다중 모드를 고려해 오차 평가를 반복한다. 인과 개입은 시뮬레이션부터 수행하고 실물은 제한 속도 및 정지 장치를 사용한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "ECoT 계열 자기회귀 VLA는 매 제어 호출마다 계획, 물체, 하위 목표, 움직임, 그리퍼 위치 등을 반복 생성한다. 같은 장면에서도 물체에 접근하는 순간과 놓기 직전의 필요한 정보는 다르다. 항상 모든 항목을 생성하면 지연이 커지고, 반대로 추론을 통째로 제거하면 어려운 작업에서 성공률이 떨어질 수 있다. 연구 문제는 토큰을 단순히 적게 만드는 것이 아니라 현재 행동을 예측하는 데 유용한 추론 부분을 정책 자체가 선택할 수 있게 하는 것이다.\n\n예를 들어 컵을 잡아 선반에 놓을 때 이동 중에는 목표 물체의 위치와 이동 방향이 중요하지만 마지막 정렬에는 손끝 경로가 더 중요할 수 있다. AWARE는 어떤 단계에서 어느 항목을 남길지를 사람이 규칙으로 지정하지 않고, 학습 데이터에서 추론의 일부를 제거했을 때 정답 행동과 얼마나 달라지는지 측정해 선택한다. 이는 추론 전체의 진실성이나 장기 계획의 최적성을 평가하는 것이 아니라 현재 시연 행동에 대한 유용성을 측정하는 방법이다.",
+      "pipeline": [
+        {
+          "title": "출발 정책과 시연",
+          "detail": "Full-Reasoning VLA 및 관측·지시·시연 행동·구조화 추론이 짝지어진 데이터를 준비한다. LIBERO-90과 WidowX는 7개 항목, RoboCasa는 물체 박스·향후 그리퍼 경로·다음 움직임 3개 항목이다.",
+          "io": "x, a*, full trace"
+        },
+        {
+          "title": "마스크 후보 생성",
+          "detail": "각 상태에서 K개 항목의 유지/제거 조합을 만든다. 가능한 2^K개 전부 또는 일부 무작위 후보를 이용하며 빈 추론과 전체 추론은 항상 포함한다. 제거 항목의 경계 태그는 남기고 내용을 단일 skip 토큰으로 치환한다.",
+          "io": "full trace → candidate masks"
+        },
+        {
+          "title": "행동 우선 선택",
+          "detail": "동결 교사에 각 후보 추론을 조건으로 넣고 복호화한 행동과 시연 행동 사이 L1 오차를 측정한다. 오차가 최소인 후보를 선택하고 정확히 동률일 때만 더 짧은 추론을 택한다. 임의의 길이 패널티를 추가하는 목적과 다르다.",
+          "io": "candidate → L1 error → selected trace"
+        },
+        {
+          "title": "일관성 증류",
+          "detail": "같은 Full-Reasoning 체크포인트로 교사와 학생을 초기화한다. 교사는 전체 추론, 학생은 선택 추론을 조건으로 사용한다. 학생은 선택 추론 및 시연 행동 손실과 행동 토큰 KL·마지막 층 행동 은닉 상태 정렬을 함께 최적화한다. 세 보조 손실 가중치는 모두 1이다.",
+          "io": "teacher full / student compact → losses"
+        },
+        {
+          "title": "구현별 후속학습",
+          "detail": "LIBERO MiniVLA는 0.5B Qwen2.5와 DINOv2·SigLIP, VQ 토크나이저로 8-step chunk 전체를 실행한다. 476,773 프레임으로 10K 증류 업데이트. WidowX는 7B ECoT-Bridge, 104,752 프레임으로 10,500 업데이트 전체 미세조정하며 처음 6,000번에 skip 토큰 보조 항을 적용한다.",
+          "io": "offline targets → student"
+        },
+        {
+          "title": "폐루프 추론",
+          "detail": "교사와 후보 검색을 제거한 학생이 현재 관측에서 각 항목의 내용 또는 skip과 행동 토큰을 한 번의 자기회귀 호출로 생성한다. 새 관측마다 다시 결정한다. 실제 디코딩 시간은 토큰 길이와 하드웨어에 의존한다.",
+          "io": "observation → adaptive trace → action"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "상태별 마스크",
+          "body": "최적 마스크는 상태마다 다르며 추론 구조 자체는 고정되어 있다. 항목의 존재 여부는 모델이 결정하지만 새 항목의 발명이나 새로운 추론 문법의 학습은 아니다.",
+          "watch": "§III-A"
+        },
+        {
+          "title": "행동 오차 우선",
+          "body": "시연 행동과의 L1 거리를 먼저 최소화하고 길이는 tie-break로만 사용한다. 동일 행동 오차를 만드는 여러 설명 중 짧은 것을 택하는 규칙이므로 약간의 행동 오차 증가를 허용하는 비용-성능 최적화와는 다르다.",
+          "watch": "Eq. 1–2"
+        },
+        {
+          "title": "토큰 경계 보존",
+          "body": "skip은 내용을 없애되 구분자를 유지한다. 따라서 40.85% 항목 생략이 40.85% 전체 출력 토큰 감소를 뜻하지 않는다. Llama-2에는 새 토큰을 추가하고 MiniVLA에는 예약 토큰을 활용한다.",
+          "watch": "Appendix A,D"
+        },
+        {
+          "title": "KL과 hidden alignment",
+          "body": "학생이 정답 행동을 학습하는 것 외에도 교사의 행동 분포 및 최종 층 은닉 표현을 닮도록 한다. 이것이 전 구간 행동 동등성을 수학적으로 보장하지는 않는다.",
+          "watch": "Eq. 3"
+        },
+        {
+          "title": "국면별 선택 검증",
+          "body": "접근·파지·운반·정렬·해제는 생성 추론이 아니라 시뮬레이터 접촉 및 높이·거리로 독립 판정한다. 예컨대 LIBERO는 첫 파지 후 2.5cm 이상 들어 올렸는지, 목표와 수평 8cm 이내인지 구분한다.",
+          "watch": "Table I"
+        },
+        {
+          "title": "인과 개입",
+          "body": "같은 토큰 수로 유지하고 방향/좌표를 바꾸거나 다른 에피소드의 동일·다른 국면 추론으로 교체한다. 단순 재디코딩 대조군도 둬 개입 절차 자체의 영향을 확인한다.",
+          "watch": "Fig.6"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Fig.6 LIBERO-90",
+          "value": "88.0% → 86.0% / 82.3%",
+          "context": "원래 추론(재디코딩 포함) / 드물게 선택되는 항목 훼손 / 자주 선택되는 항목 훼손. 토큰 수 일치."
+        },
+        {
+          "metric": "Fig.6 RoboCasa",
+          "value": "32.0% → 11.0% / 3.0%",
+          "context": "같은 개입 비교. 다른 상태 추론으로 바꾸면 LIBERO 최대 41.8%p, RoboCasa 최대 22.2%p 하락."
+        },
+        {
+          "metric": "Fig.3 RoboCasa",
+          "value": "32.0% vs 11.5%",
+          "context": "AWARE와 No Reasoning, 두 pick-and-place 과제. Full-Reasoning과는 비슷한 수준으로 보고."
+        },
+        {
+          "metric": "Table I 국면",
+          "value": "정렬−파지 +47.5%p",
+          "context": "LIBERO 7개 항목 평균 생략률 차이, 95% CI [36.9,58.5], Holm 보정 p=0.0006; 총 120 대비."
+        },
+        {
+          "metric": "Table II LIBERO-90",
+          "value": "537 → 450 ms",
+          "context": "추론 디코딩 평균, GH200 MiniVLA 0.5B 900 에피소드, 항목 11.65% 생략, 전체 출력 248→213.9 토큰."
+        },
+        {
+          "metric": "Table II RoboCasa",
+          "value": "252 → 179 ms",
+          "context": "GH200 MiniVLA 200 에피소드, 항목 29.82% 생략, 108→76.3 추론 본문 토큰."
+        },
+        {
+          "metric": "Table II WidowX",
+          "value": "1,343.5 → 1,104.1 ms",
+          "context": "H200 TensorRT-LLM ECoT 7B, 정책당 96 에피소드. 항목 40.85% 생략, 전체 토큰 281→229.1."
+        },
+        {
+          "metric": "Fig.8 WidowX 성공률",
+          "value": "0.88 / 0.17 / 0.42 / 0.33",
+          "context": "AWARE 그래프 표기값: 바나나/브러시/당근/가지 순. Full-Reasoning은 0.92/0.04/0.33/0.33. 각 작업 24회(3배치×8). 반올림 표시."
+        },
+        {
+          "metric": "Fig.7 미학습 색상 지시",
+          "value": "10/12 vs 4/12 파지; 45.8 vs 25.0% 진행",
+          "context": "동적 vs 고정 마스크, 3레이아웃×4회. 진행 점수는 완전 성공률 아님. 호출 1.14s vs 1.04s로 낯선 조건에서는 더 느리다."
+        }
+      ],
+      "evidence_note": "공식 v1 §III–V, Appendices A–F, Tables I·II·IV–VIII, Figures 1·8 원본 이미지 및 캡션 대조. Fig.8은 막대 위 표기값을 사용. 원저자 보고치. https://arxiv.org/html/2612.05733v1",
+      "comparison": "Next-WAM이 Reason/Act 토큰으로 하위 지시를 새로 만들지 결정하는 것과 달리 AWARE는 매 호출 내부의 구조화 추론 항목을 선별한다. 미래 영상 예측이나 별도 world model은 도입하지 않는다. RT-2식 직접 행동 예측과 전체 ECoT 사이에서 상태 의존적 언어 계산량을 학습하는 후속학습 방법이다.",
+      "reading_guide": [
+        "공식 v1 §III–V, Appendices A–F, Tables I·II·IV–VIII, Figures 1·8 원본 이미지 및 캡션 대조. Fig.8은 막대 위 표기값을 사용. 원저자 보고치. https://arxiv.org/html/2612.05733v1",
+        "실물 결과는 4개 집기·놓기와 별도 12회 미학습 지시에 한정된다. 성공률이 낮은 브러시 등은 추론을 줄여도 해결되지 않는다. 현재 행동 오차가 긴 시간의 계획 가치나 미래 안전을 반영하지 못할 수 있다. 미리 라벨링된 추론 문법과 Full-Reasoning 정책이 필요하며 마스크 후보 평가에 오프라인 계산이 든다. Table II 디코딩 시간은 전체 센서→모터 지연 또는 제어 주파수가 아니다. 고정 마스크 Appendix F는 skip 보조 항을 전체 업데이트 동안 사용하고 AWARE는 초반 6K에만 사용하므로 완전히 동일한 손실 스케줄은 아니다.",
+        "작업 완료율과 부분 진행, 성공률 차이의 bootstrap CI, 프리필·디코딩·모터 실행 지연 p50/p95, 상태별 토큰 수, 오프라인 후보 검색 GPU 시간."
+      ],
+      "replication": {
+        "hypothesis": "같은 행동 품질에서 적응형 추론이 고정 토큰 예산보다 낯선 상태에 강건한지 검증한다.",
+        "setup": "LIBERO-90 학습 데이터와 동일 VQ tokenizer, Full-Reasoning checkpoint를 고정하고 동일 마스크 후보 수·훈련 업데이트·3개 이상의 seed를 사용한다. LIBERO-PRO와 실제 WidowX는 별도 평가한다.",
+        "baselines": "No Reasoning, Full-Reasoning, 고정 마스크, 적응형 마스크, KL 제거, hidden 제거, 길이 패널티 방식 비교. 고정/동적 skip 보조 손실 일정도 일치시킨다.",
+        "metrics": "작업 완료율과 부분 진행, 성공률 차이의 bootstrap CI, 프리필·디코딩·모터 실행 지연 p50/p95, 상태별 토큰 수, 오프라인 후보 검색 GPU 시간.",
+        "risks": "낯선 작업으로 일반화할 때 정답 행동의 다중 모드를 고려해 오차 평가를 반복한다. 인과 개입은 시뮬레이션부터 수행하고 실물은 제한 속도 및 정지 장치를 사용한다."
+      },
+      "related": [
+        "2307.15818",
+        "2503.20020",
+        "2612.05971"
+      ]
+    }
+  },
+  "2612.05971": {
+    "summary_ko": "Next-WAM은 의미 이해·영상 생성·행동 생성을 별도 Transformer 전문가로 처리하고 마스킹된 공동 Attention으로 연결하여 미래 영상 학습과 실시간 행동 생성을 분리한다.",
+    "reading_minutes": 21,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-06",
+    "editorial_published_at": "2026-12-06",
+    "source_scope_ko": "공식 v1 §3–5, Appendices B–F, Tables 2–4·S1–S4, Figures 2·6 원본 이미지와 캡션 직접 대조. 원저자 보고치. https://arxiv.org/html/2612.05971v1",
+    "review": {
+      "one_line": "Next-WAM은 의미 이해·영상 생성·행동 생성을 별도 Transformer 전문가로 처리하고 마스킹된 공동 Attention으로 연결하여 미래 영상 학습과 실시간 행동 생성을 분리한다.",
+      "problem": "직접 행동을 생성하는 VLA는 의미 이해에 강하지만 물리적 상태 변화에 대한 직접 감독이 제한되고, 미래 영상을 생성한 후 역동역학을 적용하는 WAM은 실행 지연과 예측 오차 전파가 발생할 수 있다. 또한 의미적 추상화, 영상 세부 공간 구조, 연속 제어에 필요한 표현이 다르다. 세 과제의 파라미터를 완전히 공유하거나 서로 분리된 모델을 순차 호출하는 대신 전문화된 모듈이 정보를 교환하게 하는 것이 연구 문제다.",
+      "idea": "냉장고에 콜라를 다섯 개 채우라는 명령을 생각해 보자. 현재 세 개가 있다면 네 번째와 다섯 번째를 집고 멈추어야 한다. 의미 전문가는 현재 할 일을 문장으로 갱신하고, 생성 전문가는 학습 중 현재 장면이 어떻게 변하는지 예측하며, 행동 전문가는 팔과 그리퍼의 연속 제어 궤적을 만든다. 실제 실행에서 미래 영상이 완성될 때까지 기다리지 않는 설계가 핵심이다. 이는 미래 rollout을 여러 개 평가하는 계획 알고리즘이 아니다.",
+      "method": "1. 시각·언어 입력 — 지시와 현재/선택적 과거 영상의 Qwen2.5-VL ViT 및 projector 표현을 이해 전문가에 입력한다. 실물에서는 머리 카메라와 양 손목 카메라, LIBERO는 외부·손목 카메라를 결합한다.\n\n2. 영상 잠재공간 — 동결 Wan2.2 VAE로 현재 및 미래 프레임을 인코딩한다. 현재 latent는 깨끗한 상태로 유지하며 미래 latent는 별도로 추출한 flow 시간에서 noise와 보간하고 위치·시간 임베딩을 추가한다.\n\n3. 행동과 상태 — noised action chunk를 선형 투영하여 행동 토큰을 만들고 proprioception은 별도 투영 후 cross-attention으로 공급한다. 기본 행동 전문가는 36 blocks, hidden 512, FFN 2048, 약 382M이다.\n\n4. 마스킹된 공동 Attention — 각 전문가는 자체 Q/K/V·출력 projection·FFN을 가지며 QKV를 연결해 공동 Attention을 수행한다. 행동은 의미 토큰·현재 영상 latent·행동 토큰을 보되 미래 latent는 못 본다. 이해/생성 토큰도 행동에 접근하지 않는다.\n\n5. 공동학습 — 이미지와 행동은 독립 시간 샘플의 flow matching 속도 MSE, 텍스트 주석이 있는 샘플은 자기회귀 언어 감독을 사용한다. Lance-3B로 초기화, VAE 동결, 나머지 최적화. Reason 샘플은 이전 하위 작업→갱신 문장, Act 샘플은 현재 하위 작업 조건으로 행동·미래 영상 학습.\n\n6. 실행과 갱신 — 관측마다 Reason 또는 Act를 선택한다. Reason이면 하위 작업을 새로 저장하고 다음 호출에 사용, Act면 기존 문장으로 10회 flow 적분(τ=1→0)을 수행한다. LIBERO는 32개 행동 중 10개 실행 후 재관측. 문맥 KV 캐시를 매 재계획마다 갱신하고 미래 프레임 생성은 생략한다.",
+      "findings": "Table 3 LIBERO — 98.4% vs 97.6%. Next-WAM vs Fast-WAM, 추가 embodied pretraining 없음. 40과제×50 rollout; Spatial/Object/Goal/Long 98.6/99.8/98.2/97.0.\n\nTable 2 LIBERO-Plus — 72.5% vs 51.5%. LIBERO 체크포인트 추가 적응 없이 평가. 카메라 63.6 vs 16.4, 노이즈 73.3 vs 37.7. OpenVLA-OFT 배경 93.3은 Next 65.3보다 높다.\n\nTable 4 미래 감독 — 98.4% vs 96.4%. 현재 프레임에서 +32 미래 프레임 예측 vs 이미지 손실 제거. +4,+8,…,+32 밀집 예측은 97.2%.\n\nTable 4 과거 프레임 — 98.4% vs 97.4%. 본문의 현재 영상 단독 98.4와 두 종류 과거 프레임 추가 97.4. 시간 문맥이 항상 개선하는 것은 아님.\n\nFig.5(a) 행동 전문가 — 92.1 / 98.4 / 97.2%. 0.2B/0.4B/1.0B, 동일 LIBERO 4 suite 평균. 모델 규모 증가가 단조 향상 아님.\n\nFig.5(b,c) 구조 — 96.4% / 97.3% / 98.4%. 이미지 손실 0.5 / 미래 latent 생성 후 IDM / 기본 직접 행동. 손실 0도 96.4. 본문 §4.4는 Fig.5 패널을 Table 4(a–c)로 잘못 참조.\n\nFig.4 실물 — 조건부 +5%p / 콜라 +10%p. Next-WAM vs π0.5 텍스트 출력 설정의 차이. 각 조건 10회; 조건부 2분기, 콜라 0→1·1→3·3→5. 절대 막대 수치는 확인된 본문에 없으므로 차이만 사용.\n\nTable S3 실행 horizon — 98.40 → 96.20%. H=32 유지, 실행 prefix 10→5. Long 97→92%; flow shift 5→1의 별도 변형 96.95%.\n\nTable S4 지연 — 1965.98 → 168.29 ms. RTX 4090 단일 GPU, 30회 중앙값. 캐시·그래프·커널 최적화 및 20→10 적분 감소를 모두 포함.",
+      "limitations": "표준 LIBERO의 높은 평균은 물리적 장기 작업 전체의 신뢰성을 보장하지 않는다. LIBERO-Plus는 다른 사전학습을 쓴 비교군과 동일한 백본·예산을 통제하지 않았다. 카메라 변화에 강해졌으나 배경 조건은 OpenVLA-OFT보다 낮다. 실물은 두 과제군·조건별 10회에 그치는 예비 평가로 통계적 불확실성이 크다. 미래 영상 감독의 성능 효과를 이해 전문가와 생성 전문가의 분리 효과와 완전히 분리하지 않았다. 본문 Eq.10 언어 손실 부호 및 §4.4 표 참조 불일치를 기록한다. 체크포인트·코드는 v1에서 공개 예정으로 기술한다.",
+      "questions": [
+        "이미지 감독과 의미적 하위 작업 갱신이 분포 변화 및 장기 조작에 독립적으로 기여하는지 검증한다.",
+        "LIBERO 40과제, 같은 데이터·Lance 초기화·batch·epoch·학습 seed 3개 이상. LIBERO-Plus는 체크포인트 수정 없이 평가하고 콜라 작업은 수량과 가림을 층화한다.",
+        "이미지 loss 0/0.5/1 × 하위 작업 텍스트 없음/고정 갱신/Reason-Act, 직접 행동 vs IDM, 동일 0.4B expert, 현재 영상 복원 대조군. H/E와 적분 횟수도 따로 변경.",
+        "성공률·Wilson CI, perturbation별 결과, 잘못된 대상 선택과 수량 초과/미달, Reason 빈도, 문장 갱신 지연, GPU p50/p95 및 실제 제어 지연.",
+        "텍스트 annotation 및 최종 goal 판정 규칙을 고정한다. 영상 손실 변경 시 학습 계산량 차이를 보고한다. 실제 로봇은 시뮬레이터 및 저속 테스트 후 진행한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "직접 행동을 생성하는 VLA는 의미 이해에 강하지만 물리적 상태 변화에 대한 직접 감독이 제한되고, 미래 영상을 생성한 후 역동역학을 적용하는 WAM은 실행 지연과 예측 오차 전파가 발생할 수 있다. 또한 의미적 추상화, 영상 세부 공간 구조, 연속 제어에 필요한 표현이 다르다. 세 과제의 파라미터를 완전히 공유하거나 서로 분리된 모델을 순차 호출하는 대신 전문화된 모듈이 정보를 교환하게 하는 것이 연구 문제다.\n\n냉장고에 콜라를 다섯 개 채우라는 명령을 생각해 보자. 현재 세 개가 있다면 네 번째와 다섯 번째를 집고 멈추어야 한다. 의미 전문가는 현재 할 일을 문장으로 갱신하고, 생성 전문가는 학습 중 현재 장면이 어떻게 변하는지 예측하며, 행동 전문가는 팔과 그리퍼의 연속 제어 궤적을 만든다. 실제 실행에서 미래 영상이 완성될 때까지 기다리지 않는 설계가 핵심이다. 이는 미래 rollout을 여러 개 평가하는 계획 알고리즘이 아니다.",
+      "pipeline": [
+        {
+          "title": "시각·언어 입력",
+          "detail": "지시와 현재/선택적 과거 영상의 Qwen2.5-VL ViT 및 projector 표현을 이해 전문가에 입력한다. 실물에서는 머리 카메라와 양 손목 카메라, LIBERO는 외부·손목 카메라를 결합한다.",
+          "io": "L, O → understanding tokens"
+        },
+        {
+          "title": "영상 잠재공간",
+          "detail": "동결 Wan2.2 VAE로 현재 및 미래 프레임을 인코딩한다. 현재 latent는 깨끗한 상태로 유지하며 미래 latent는 별도로 추출한 flow 시간에서 noise와 보간하고 위치·시간 임베딩을 추가한다.",
+          "io": "I_t, I_future → clean/noisy latents"
+        },
+        {
+          "title": "행동과 상태",
+          "detail": "noised action chunk를 선형 투영하여 행동 토큰을 만들고 proprioception은 별도 투영 후 cross-attention으로 공급한다. 기본 행동 전문가는 36 blocks, hidden 512, FFN 2048, 약 382M이다.",
+          "io": "action noise, S_t → action expert"
+        },
+        {
+          "title": "마스킹된 공동 Attention",
+          "detail": "각 전문가는 자체 Q/K/V·출력 projection·FFN을 가지며 QKV를 연결해 공동 Attention을 수행한다. 행동은 의미 토큰·현재 영상 latent·행동 토큰을 보되 미래 latent는 못 본다. 이해/생성 토큰도 행동에 접근하지 않는다.",
+          "io": "separate parameters → masked joint attention"
+        },
+        {
+          "title": "공동학습",
+          "detail": "이미지와 행동은 독립 시간 샘플의 flow matching 속도 MSE, 텍스트 주석이 있는 샘플은 자기회귀 언어 감독을 사용한다. Lance-3B로 초기화, VAE 동결, 나머지 최적화. Reason 샘플은 이전 하위 작업→갱신 문장, Act 샘플은 현재 하위 작업 조건으로 행동·미래 영상 학습.",
+          "io": "L_img + L_act + optional L_text"
+        },
+        {
+          "title": "실행과 갱신",
+          "detail": "관측마다 Reason 또는 Act를 선택한다. Reason이면 하위 작업을 새로 저장하고 다음 호출에 사용, Act면 기존 문장으로 10회 flow 적분(τ=1→0)을 수행한다. LIBERO는 32개 행동 중 10개 실행 후 재관측. 문맥 KV 캐시를 매 재계획마다 갱신하고 미래 프레임 생성은 생략한다.",
+          "io": "reason/act → action prefix → replan"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "전문가 분리",
+          "body": "MoT는 동일 토큰을 학습된 라우터가 임의로 전문가에 보내는 전형적 sparse MoE와 구분된다. 입력 모달리티에 따라 전문가가 정해지고 각자의 QKV로 연결한다.",
+          "watch": "Eq.6–8, Fig.2"
+        },
+        {
+          "title": "미래 latent 차단",
+          "body": "미래 정답 또는 생성 latent를 행동 전문가가 직접 읽지 않으므로 추론 시 미래 latent의 생성 자체를 생략할 수 있다. 학습 때 미래 영상 손실은 공유 정보 경로를 통해 표현 학습에 기여한다.",
+          "watch": "Fig.3"
+        },
+        {
+          "title": "Flow Matching",
+          "body": "xτ=(1−τ)x+τε, 목표 속도 ε−x. 이미지와 행동 τ는 독립이다. 추론은 Gaussian에서 τ를 감소시키며 적분한다. 원문 Eq.10은 log probability 앞의 음수가 표기되지 않아 텍스트 손실 구현 부호는 확인이 필요하다.",
+          "watch": "Eq.9–11"
+        },
+        {
+          "title": "하위 작업의 지속성",
+          "body": "Reason 결과가 매 행동 호출에서 새로 쓰이지 않고 Act 동안 유지된다. 조건부 물체 선택 및 수량 세기에서는 올바른 시점 갱신이 중요하다. 잘못 갱신된 언어가 얼마나 오래 지속되는지는 별도 분석이 필요하다.",
+          "watch": "Appendix B, Fig.6"
+        },
+        {
+          "title": "훈련 비용과 사전학습",
+          "body": "추가 embodied pretraining 없음은 Lance-3B 및 Wan2.2 등의 일반 사전학습이 없다는 뜻이 아니다. 8 H100, BF16 ZeRO-1, effective batch 128, AdamW 1e-4, 500 warmup.",
+          "watch": "Table S1"
+        },
+        {
+          "title": "가속의 조건",
+          "body": "고정 관측 문맥의 KV를 재사용하고 CUDA Graphs·FlashAttention 2·compact KV·컴파일을 추가한다. 마지막에 denoising 20→10회 변경까지 포함하여 11.68배를 얻었다.",
+          "watch": "Table S4"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 3 LIBERO",
+          "value": "98.4% vs 97.6%",
+          "context": "Next-WAM vs Fast-WAM, 추가 embodied pretraining 없음. 40과제×50 rollout; Spatial/Object/Goal/Long 98.6/99.8/98.2/97.0."
+        },
+        {
+          "metric": "Table 2 LIBERO-Plus",
+          "value": "72.5% vs 51.5%",
+          "context": "LIBERO 체크포인트 추가 적응 없이 평가. 카메라 63.6 vs 16.4, 노이즈 73.3 vs 37.7. OpenVLA-OFT 배경 93.3은 Next 65.3보다 높다."
+        },
+        {
+          "metric": "Table 4 미래 감독",
+          "value": "98.4% vs 96.4%",
+          "context": "현재 프레임에서 +32 미래 프레임 예측 vs 이미지 손실 제거. +4,+8,…,+32 밀집 예측은 97.2%."
+        },
+        {
+          "metric": "Table 4 과거 프레임",
+          "value": "98.4% vs 97.4%",
+          "context": "본문의 현재 영상 단독 98.4와 두 종류 과거 프레임 추가 97.4. 시간 문맥이 항상 개선하는 것은 아님."
+        },
+        {
+          "metric": "Fig.5(a) 행동 전문가",
+          "value": "92.1 / 98.4 / 97.2%",
+          "context": "0.2B/0.4B/1.0B, 동일 LIBERO 4 suite 평균. 모델 규모 증가가 단조 향상 아님."
+        },
+        {
+          "metric": "Fig.5(b,c) 구조",
+          "value": "96.4% / 97.3% / 98.4%",
+          "context": "이미지 손실 0.5 / 미래 latent 생성 후 IDM / 기본 직접 행동. 손실 0도 96.4. 본문 §4.4는 Fig.5 패널을 Table 4(a–c)로 잘못 참조."
+        },
+        {
+          "metric": "Fig.4 실물",
+          "value": "조건부 +5%p / 콜라 +10%p",
+          "context": "Next-WAM vs π0.5 텍스트 출력 설정의 차이. 각 조건 10회; 조건부 2분기, 콜라 0→1·1→3·3→5. 절대 막대 수치는 확인된 본문에 없으므로 차이만 사용."
+        },
+        {
+          "metric": "Table S3 실행 horizon",
+          "value": "98.40 → 96.20%",
+          "context": "H=32 유지, 실행 prefix 10→5. Long 97→92%; flow shift 5→1의 별도 변형 96.95%."
+        },
+        {
+          "metric": "Table S4 지연",
+          "value": "1965.98 → 168.29 ms",
+          "context": "RTX 4090 단일 GPU, 30회 중앙값. 캐시·그래프·커널 최적화 및 20→10 적분 감소를 모두 포함."
+        }
+      ],
+      "evidence_note": "공식 v1 §3–5, Appendices B–F, Tables 2–4·S1–S4, Figures 2·6 원본 이미지와 캡션 직접 대조. 원저자 보고치. https://arxiv.org/html/2612.05971v1",
+      "comparison": "ReWAM과 Fast-WAM처럼 미래를 학습 감독으로 쓰지만 행동 추론 시 미래를 생성하지 않는다. V-JEPA 2-AC는 행동 조건 미래 latent를 후보별 평가하는 MPC인 반면 Next-WAM은 직접 flow 정책이다. AWARE는 상태별로 언어 항목을 생략하지만 Next-WAM은 하위 작업 문장을 갱신할 시점을 학습한다.",
+      "reading_guide": [
+        "공식 v1 §3–5, Appendices B–F, Tables 2–4·S1–S4, Figures 2·6 원본 이미지와 캡션 직접 대조. 원저자 보고치. https://arxiv.org/html/2612.05971v1",
+        "표준 LIBERO의 높은 평균은 물리적 장기 작업 전체의 신뢰성을 보장하지 않는다. LIBERO-Plus는 다른 사전학습을 쓴 비교군과 동일한 백본·예산을 통제하지 않았다. 카메라 변화에 강해졌으나 배경 조건은 OpenVLA-OFT보다 낮다. 실물은 두 과제군·조건별 10회에 그치는 예비 평가로 통계적 불확실성이 크다. 미래 영상 감독의 성능 효과를 이해 전문가와 생성 전문가의 분리 효과와 완전히 분리하지 않았다. 본문 Eq.10 언어 손실 부호 및 §4.4 표 참조 불일치를 기록한다. 체크포인트·코드는 v1에서 공개 예정으로 기술한다.",
+        "성공률·Wilson CI, perturbation별 결과, 잘못된 대상 선택과 수량 초과/미달, Reason 빈도, 문장 갱신 지연, GPU p50/p95 및 실제 제어 지연."
+      ],
+      "replication": {
+        "hypothesis": "이미지 감독과 의미적 하위 작업 갱신이 분포 변화 및 장기 조작에 독립적으로 기여하는지 검증한다.",
+        "setup": "LIBERO 40과제, 같은 데이터·Lance 초기화·batch·epoch·학습 seed 3개 이상. LIBERO-Plus는 체크포인트 수정 없이 평가하고 콜라 작업은 수량과 가림을 층화한다.",
+        "baselines": "이미지 loss 0/0.5/1 × 하위 작업 텍스트 없음/고정 갱신/Reason-Act, 직접 행동 vs IDM, 동일 0.4B expert, 현재 영상 복원 대조군. H/E와 적분 횟수도 따로 변경.",
+        "metrics": "성공률·Wilson CI, perturbation별 결과, 잘못된 대상 선택과 수량 초과/미달, Reason 빈도, 문장 갱신 지연, GPU p50/p95 및 실제 제어 지연.",
+        "risks": "텍스트 annotation 및 최종 goal 판정 규칙을 고정한다. 영상 손실 변경 시 학습 계산량 차이를 보고한다. 실제 로봇은 시뮬레이터 및 저속 테스트 후 진행한다."
+      },
+      "related": [
+        "2609.38163",
+        "2506.09985",
+        "2612.05733"
+      ]
+    }
+  },
+  "2612.06308": {
+    "summary_ko": "WAIT는 VLA 내부 attention·value·hidden state·gradient attribution 및 행동의 관계를 시간적으로 모델링하여 정책을 바꾸지 않고 실패 가능성을 조기에 예측한다.",
+    "reading_minutes": 21,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-06",
+    "editorial_published_at": "2026-12-06",
+    "source_scope_ko": "공식 v1 §3–7, Appendices A–E 관련 방법 및 분석, Tables 1–7, Figures 1·2 원본 이미지와 캡션 직접 대조. CC BY-NC-SA 4.0 저자 이미지 외부 출처 표시. 원저자 보고치. https://arxiv.org/html/2612.06308v1",
+    "review": {
+      "one_line": "WAIT는 VLA 내부 attention·value·hidden state·gradient attribution 및 행동의 관계를 시간적으로 모델링하여 정책을 바꾸지 않고 실패 가능성을 조기에 예측한다.",
+      "problem": "평균 성공률이 높은 정책도 한 번의 실패가 중요한 실제 로봇에서는 실행 중 실패를 조기 감지해야 한다. 입력의 novelty 또는 행동 확률의 불확실성만 보면 자신 있게 잘못 움직이는 정책을 놓칠 수 있고, 내부 은닉 상태만 학습한 탐지기는 훈련한 작업을 기억해 미학습 작업에서 성능이 떨어질 수 있다. WAIT는 정책 내부 신호 간 관계와 시간 변화가 미래 실패의 증거인지 검증하는 연구로 새로운 조작 정책 자체는 아니다.",
+      "idea": "예를 들어 로봇이 컵에 접근하는 중 장면은 크게 변했지만 모델의 시각 attention과 행동 gradient는 거의 바뀌지 않고, 이전 호출과 새 호출의 겹치는 행동 궤적이 갑자기 불일치한다면 단일 출력 confidence가 높더라도 위험 신호일 수 있다. 이러한 현상이 반드시 실패의 원인이라는 뜻은 아니며, 여러 신호 관계를 학습한 별도의 시간 모델이 최종 실패를 확률로 예측하도록 한다.",
+      "method": "1. 정책 rollout — π0-FAST, π0.5, OpenVLA-OFT에서 기존 정책을 실행하며 관측, prefix embedding, 2번째 및 끝에서 두 번째 층 attention/value, 마지막 층 hidden state와 행동 chunk를 기록한다.\n\n2. 행동 귀속 신호 — π0-FAST 첫 선택 행동 토큰 logit, π0.5 첫 flow step 속도 합, OFT 정규화 행동 합을 스칼라 Y로 정한다. prefix embedding에 대한 gradient를 구해 토큰별 norm, signed sum, gradient×embedding 내적을 만든다. 이는 전체 행동 결과에 대한 인과 설명과 다르다.\n\n3. 관계형 feature 구성 — 관측 변화와 내부 변화(World Sensitivity), attention과 attribution의 일치, 층·head·모달리티의 내부 조정, 시간적 신호와 겹치는 행동 예측의 일관성을 구성한다. cosine, top-k IoU, Spearman, Wasserstein 등을 쓴다.\n\n4. 데이터 분리와 선택 — 작업 미학습 검증은 10개 작업 중 8개 개발/2개 테스트, LIBERO-Plus 변형은 원 작업과 같은 그룹. 각 split에서 개발 데이터의 feature 순위 및 표준화 통계만 사용한다. 모델별 후보는 π0.5 238, π0-FAST 243, OFT 185개이며 주 실험은 6개 feature.\n\n5. 실패 확률 학습 — 최대 첫 60회의 정책 호출을 입력으로 사용. 훈련 평균·분산으로 표준화 후 dropout과 단층 단방향 GRU(32 hidden units), sigmoid head를 학습한다. 매 prefix의 target은 동일 에피소드 최종 성공/실패이며 실패 클래스 가중 BCE의 ω는 성공/실패 개수 비율이다.\n\n6. 추론 및 경보 — 현재까지의 feature로 순차 GRU hidden을 갱신하고 실패 확률을 계산한다. 성공 에피소드에서 정한 시간별 threshold로 목표 episode-level FPR을 맞추고 최초 초과 시점을 평가한다. 실제 중단·복구 정책은 논문에서 별도로 입증하지 않는다.",
+      "findings": "Table 5 π0.5 — 0.131 ± 0.038. 목표 FPR 10%, 검출된 실패의 최초 경보 시점/길이, 40 task-disjoint split 평균±표준편차. SAFE 0.214±0.142, FAIL-Detect 0.383±0.176.\n\nTable 5 π0-FAST — 0.130 ± 0.045. 같은 10% 목표, SAFE 0.164±0.149, INSIGHT 0.291±0.142. 비교군은 각자 원래 operating point.\n\nTable 5 OpenVLA-OFT — 0.136 ± 0.035. 같은 10% 목표, SAFE 0.169±0.145. 5% 목표에서 WAIT 0.178±0.042로 SAFE보다 늦으므로 모든 조건 우위 아님.\n\nFig.2 AUROC — 미학습 작업에서 개선. episode-random vs task-disjoint 40회 공유 split. FAIL-Detect는 미학습 작업에서 0.5 근처/이하로 하락, WAIT가 대다수 시점 우위. 그래프를 정확한 전체 평균으로 환산하지 않음.\n\nFig.3, Table 6 — 6개 feature. 모델별 서로 다른 조합. π0.5의 첫 선택은 task gradient norm attribution magnitude, FAST는 replan_raw, OFT는 base attribution magnitude.\n\nFig.4 관계 vs raw — 동일 6입력 GRU 비교. 동일 훈련 절차·분할로 raw보다 relational 우세, 특히 π 계열. 파라미터 수 자체의 이득과 구분.\n\nAppendix Table 7 — 154 / 569 실패; 121 / 2,067 성공. INSIGHT의 다수 fold 경보 기준에서 낮은 불확실성 실패 및 높은 불확실성 성공. 불확실성과 실제 실패는 같지 않다.\n\nAppendix Fig.7 — 초기 내부 신호의 기여. 내부 attention/hidden/gradient를 제거한 관측·행동 일관성만의 GRU는 초기 AUROC 저하, 후반 일부 회복.\n\nAppendix A.5 — 7,200 GRU. 3모델×4범주×40fold×15크기의 backward elimination. few-feature 포화와 attention-attribution 범주의 상대적 중복을 보고.",
+      "limitations": "실험은 LIBERO-10 및 LIBERO-Plus 기반 시뮬레이션의 성공/실패 예측이다. 실제 로봇 성공률 향상이나 충돌 예방률은 보고된 지표가 아니므로 만들어내지 않는다. LIBERO-Plus 언어 변형은 손상 지시를 이유로 제외했고, 전체 벤치마크 일반화라고 부를 수 없다. FIPER는 π0.5만, INSIGHT는 π0-FAST만 적용 가능하다. Table 5 baseline은 원래 threshold 설정이므로 동일 FPR 비교가 아니다. 최초 경보 시간은 검출된 실패만 대상으로 하여 미검출률을 함께 보아야 한다. gradient 추출의 실행 시간·메모리와 모델 내부 접근 필요성이 실물 적용의 제약이다. 작업별로 feature와 GRU를 새로 학습하는 것과 로봇 형태 간 무학습 전이를 혼동하지 않는다.",
+      "questions": [
+        "동일한 센서·행동 로그에서 관계형 feature가 원시 신호보다 조기 실패를 더 잘 검출하는지, 실제 제어 시간 예산을 만족하는지 확인한다.",
+        "LIBERO-10 및 Plus를 원 작업별 그룹으로 분할하고 40회 8:2 split을 재현한다. 다른 로봇/벤치마크를 최종 외부 테스트로 동결하며 모든 feature 선택과 threshold는 훈련 fold 안에서 수행한다.",
+        "관측/행동만, raw hidden, raw 6개, WAIT 6개, gradient 없는 WAIT, 단일 step MLP vs GRU, 동일 FPR로 SAFE/FIPER/INSIGHT 적용 가능한 정책만 비교.",
+        "AUROC·AUPRC·실패 recall·실현 episode FPR, 모든 실패를 분모로 한 시간별 검출율, detection time, gradient 및 GRU p95 계산 시간·GPU memory.",
+        "에피소드 간 누수, 정상 초기 장면만으로 작업 ID를 유추하는 편향, 종료 시점 누수를 점검한다. 경보 후 정지/복구는 별도 시뮬레이터와 제한 속도에서 평가한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "평균 성공률이 높은 정책도 한 번의 실패가 중요한 실제 로봇에서는 실행 중 실패를 조기 감지해야 한다. 입력의 novelty 또는 행동 확률의 불확실성만 보면 자신 있게 잘못 움직이는 정책을 놓칠 수 있고, 내부 은닉 상태만 학습한 탐지기는 훈련한 작업을 기억해 미학습 작업에서 성능이 떨어질 수 있다. WAIT는 정책 내부 신호 간 관계와 시간 변화가 미래 실패의 증거인지 검증하는 연구로 새로운 조작 정책 자체는 아니다.\n\n예를 들어 로봇이 컵에 접근하는 중 장면은 크게 변했지만 모델의 시각 attention과 행동 gradient는 거의 바뀌지 않고, 이전 호출과 새 호출의 겹치는 행동 궤적이 갑자기 불일치한다면 단일 출력 confidence가 높더라도 위험 신호일 수 있다. 이러한 현상이 반드시 실패의 원인이라는 뜻은 아니며, 여러 신호 관계를 학습한 별도의 시간 모델이 최종 실패를 확률로 예측하도록 한다.",
+      "pipeline": [
+        {
+          "title": "정책 rollout",
+          "detail": "π0-FAST, π0.5, OpenVLA-OFT에서 기존 정책을 실행하며 관측, prefix embedding, 2번째 및 끝에서 두 번째 층 attention/value, 마지막 층 hidden state와 행동 chunk를 기록한다.",
+          "io": "O,E,W,V,H,A"
+        },
+        {
+          "title": "행동 귀속 신호",
+          "detail": "π0-FAST 첫 선택 행동 토큰 logit, π0.5 첫 flow step 속도 합, OFT 정규화 행동 합을 스칼라 Y로 정한다. prefix embedding에 대한 gradient를 구해 토큰별 norm, signed sum, gradient×embedding 내적을 만든다. 이는 전체 행동 결과에 대한 인과 설명과 다르다.",
+          "io": "∂Y/∂E → GN,GS,GC"
+        },
+        {
+          "title": "관계형 feature 구성",
+          "detail": "관측 변화와 내부 변화(World Sensitivity), attention과 attribution의 일치, 층·head·모달리티의 내부 조정, 시간적 신호와 겹치는 행동 예측의 일관성을 구성한다. cosine, top-k IoU, Spearman, Wasserstein 등을 쓴다.",
+          "io": "raw signals → WAIT features"
+        },
+        {
+          "title": "데이터 분리와 선택",
+          "detail": "작업 미학습 검증은 10개 작업 중 8개 개발/2개 테스트, LIBERO-Plus 변형은 원 작업과 같은 그룹. 각 split에서 개발 데이터의 feature 순위 및 표준화 통계만 사용한다. 모델별 후보는 π0.5 238, π0-FAST 243, OFT 185개이며 주 실험은 6개 feature.",
+          "io": "episode/task split → selected features"
+        },
+        {
+          "title": "실패 확률 학습",
+          "detail": "최대 첫 60회의 정책 호출을 입력으로 사용. 훈련 평균·분산으로 표준화 후 dropout과 단층 단방향 GRU(32 hidden units), sigmoid head를 학습한다. 매 prefix의 target은 동일 에피소드 최종 성공/실패이며 실패 클래스 가중 BCE의 ω는 성공/실패 개수 비율이다.",
+          "io": "features through t → p(failure)"
+        },
+        {
+          "title": "추론 및 경보",
+          "detail": "현재까지의 feature로 순차 GRU hidden을 갱신하고 실패 확률을 계산한다. 성공 에피소드에서 정한 시간별 threshold로 목표 episode-level FPR을 맞추고 최초 초과 시점을 평가한다. 실제 중단·복구 정책은 논문에서 별도로 입증하지 않는다.",
+          "io": "p_t → threshold → alert"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "World Sensitivity",
+          "body": "연속 카메라/상태 변화 크기와 prefix cosine, 모델 내부 신호의 변화, 가장 변화한 10개 base-camera patch의 신호 비교를 이용한다. 민감도가 낮다는 사실만으로 실패라 단정할 수 없다.",
+          "watch": "Table 1"
+        },
+        {
+          "title": "Attention–Attribution Agreement",
+          "body": "Attention weight와 gradient norm 등 신호의 순위·분포 관계를 비교한다. 높은 attention이 출력 민감도와 동일하다는 가정이 아니며 불일치가 학습 입력이다.",
+          "watch": "Table 3"
+        },
+        {
+          "title": "Internal Coordination",
+          "body": "모달리티별 attribution 합/비율, centered log ratio, 층 간 attention cosine, head 간 유사도와 entropy를 이용한다. 아키텍처별 사용 가능한 모달리티가 다르다.",
+          "watch": "Table 4"
+        },
+        {
+          "title": "Temporal Consistency",
+          "body": "이전 행동 chunk에서 이미 실행한 e개를 제외한 A_prev[e:C]와 새 chunk A_now[0:C−e]의 RMS 차이를 계산한다. 장면 변화 대비 계획 변화 로그 비율과 신호 간 시간 유사도도 쓴다.",
+          "watch": "Table 2"
+        },
+        {
+          "title": "Feature 선택",
+          "body": "30개 starter 후보는 시점별 AUROC 최대 coverage로 뽑고 forward selection으로 GRU를 다시 학습하며 6개를 정한다. 주 실험의 개별 AUROC 상위 6개와 상호 보완성 선택 분석은 구분한다.",
+          "watch": "§6.1, Table 6"
+        },
+        {
+          "title": "경보 지표",
+          "body": "AUROC는 threshold와 별개인 실패/성공 구별력, 최초 탐지 시간은 정확히 검출한 실패만 대상으로 한 t/T이다. 목표 FPR 10%는 성공 episode 중 경보를 낸 비율이지 시간별 오류율 10%가 아니다.",
+          "watch": "§5.2, Table 5"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 5 π0.5",
+          "value": "0.131 ± 0.038",
+          "context": "목표 FPR 10%, 검출된 실패의 최초 경보 시점/길이, 40 task-disjoint split 평균±표준편차. SAFE 0.214±0.142, FAIL-Detect 0.383±0.176."
+        },
+        {
+          "metric": "Table 5 π0-FAST",
+          "value": "0.130 ± 0.045",
+          "context": "같은 10% 목표, SAFE 0.164±0.149, INSIGHT 0.291±0.142. 비교군은 각자 원래 operating point."
+        },
+        {
+          "metric": "Table 5 OpenVLA-OFT",
+          "value": "0.136 ± 0.035",
+          "context": "같은 10% 목표, SAFE 0.169±0.145. 5% 목표에서 WAIT 0.178±0.042로 SAFE보다 늦으므로 모든 조건 우위 아님."
+        },
+        {
+          "metric": "Fig.2 AUROC",
+          "value": "미학습 작업에서 개선",
+          "context": "episode-random vs task-disjoint 40회 공유 split. FAIL-Detect는 미학습 작업에서 0.5 근처/이하로 하락, WAIT가 대다수 시점 우위. 그래프를 정확한 전체 평균으로 환산하지 않음."
+        },
+        {
+          "metric": "Fig.3, Table 6",
+          "value": "6개 feature",
+          "context": "모델별 서로 다른 조합. π0.5의 첫 선택은 task gradient norm attribution magnitude, FAST는 replan_raw, OFT는 base attribution magnitude."
+        },
+        {
+          "metric": "Fig.4 관계 vs raw",
+          "value": "동일 6입력 GRU 비교",
+          "context": "동일 훈련 절차·분할로 raw보다 relational 우세, 특히 π 계열. 파라미터 수 자체의 이득과 구분."
+        },
+        {
+          "metric": "Appendix Table 7",
+          "value": "154 / 569 실패; 121 / 2,067 성공",
+          "context": "INSIGHT의 다수 fold 경보 기준에서 낮은 불확실성 실패 및 높은 불확실성 성공. 불확실성과 실제 실패는 같지 않다."
+        },
+        {
+          "metric": "Appendix Fig.7",
+          "value": "초기 내부 신호의 기여",
+          "context": "내부 attention/hidden/gradient를 제거한 관측·행동 일관성만의 GRU는 초기 AUROC 저하, 후반 일부 회복."
+        },
+        {
+          "metric": "Appendix A.5",
+          "value": "7,200 GRU",
+          "context": "3모델×4범주×40fold×15크기의 backward elimination. few-feature 포화와 attention-attribution 범주의 상대적 중복을 보고."
+        }
+      ],
+      "evidence_note": "공식 v1 §3–7, Appendices A–E 관련 방법 및 분석, Tables 1–7, Figures 1·2 원본 이미지와 캡션 직접 대조. CC BY-NC-SA 4.0 저자 이미지 외부 출처 표시. 원저자 보고치. https://arxiv.org/html/2612.06308v1",
+      "comparison": "VLA가 스스로 더 적절한 행동을 생성하는 AWARE나 Next-WAM과 달리 WAIT는 별도 안전 모니터 계층을 학습한다. SAFE가 내부 표현을 그대로 이용하는 데 비해 WAIT는 관계를 명시적으로 만든다. 결과는 고장 예측의 식별력과 조기성에 대한 것이며 제어기의 안전 인증은 아니다.",
+      "reading_guide": [
+        "공식 v1 §3–7, Appendices A–E 관련 방법 및 분석, Tables 1–7, Figures 1·2 원본 이미지와 캡션 직접 대조. CC BY-NC-SA 4.0 저자 이미지 외부 출처 표시. 원저자 보고치. https://arxiv.org/html/2612.06308v1",
+        "실험은 LIBERO-10 및 LIBERO-Plus 기반 시뮬레이션의 성공/실패 예측이다. 실제 로봇 성공률 향상이나 충돌 예방률은 보고된 지표가 아니므로 만들어내지 않는다. LIBERO-Plus 언어 변형은 손상 지시를 이유로 제외했고, 전체 벤치마크 일반화라고 부를 수 없다. FIPER는 π0.5만, INSIGHT는 π0-FAST만 적용 가능하다. Table 5 baseline은 원래 threshold 설정이므로 동일 FPR 비교가 아니다. 최초 경보 시간은 검출된 실패만 대상으로 하여 미검출률을 함께 보아야 한다. gradient 추출의 실행 시간·메모리와 모델 내부 접근 필요성이 실물 적용의 제약이다. 작업별로 feature와 GRU를 새로 학습하는 것과 로봇 형태 간 무학습 전이를 혼동하지 않는다.",
+        "AUROC·AUPRC·실패 recall·실현 episode FPR, 모든 실패를 분모로 한 시간별 검출율, detection time, gradient 및 GRU p95 계산 시간·GPU memory."
+      ],
+      "replication": {
+        "hypothesis": "동일한 센서·행동 로그에서 관계형 feature가 원시 신호보다 조기 실패를 더 잘 검출하는지, 실제 제어 시간 예산을 만족하는지 확인한다.",
+        "setup": "LIBERO-10 및 Plus를 원 작업별 그룹으로 분할하고 40회 8:2 split을 재현한다. 다른 로봇/벤치마크를 최종 외부 테스트로 동결하며 모든 feature 선택과 threshold는 훈련 fold 안에서 수행한다.",
+        "baselines": "관측/행동만, raw hidden, raw 6개, WAIT 6개, gradient 없는 WAIT, 단일 step MLP vs GRU, 동일 FPR로 SAFE/FIPER/INSIGHT 적용 가능한 정책만 비교.",
+        "metrics": "AUROC·AUPRC·실패 recall·실현 episode FPR, 모든 실패를 분모로 한 시간별 검출율, detection time, gradient 및 GRU p95 계산 시간·GPU memory.",
+        "risks": "에피소드 간 누수, 정상 초기 장면만으로 작업 ID를 유추하는 편향, 종료 시점 누수를 점검한다. 경보 후 정지/복구는 별도 시뮬레이터와 제한 속도에서 평가한다."
+      },
+      "related": [
+        "2504.16054",
+        "2501.09747",
+        "2612.05733"
+      ]
+    }
   }
 }

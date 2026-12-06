@@ -6182,6 +6182,122 @@
           "클릭과 언어 정보량 차이를 보고하고 VLM 오류와 정책 오류를 oracle heatmap으로 분리한다."
         ]
       }
+    },
+    {
+      "id": "2612.05733",
+      "slug": "2612.05733",
+      "title": "Think Less, Act Better: Adaptive Reasoning for Vision-Language-Action Models",
+      "authors": [
+        "Šimon Sukup",
+        "Albert Wilcox",
+        "Giuliano Albanese",
+        "Carl Brander",
+        "Isar Meijer",
+        "Reuben Tan",
+        "Marc Pollefeys",
+        "Oier Mees"
+      ],
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "abstract": "AWARE는 행동 예측 오차로 상태별 추론 항목을 고르고 전체 추론 정책을 자기 증류해, 로봇의 행동 품질을 유지하면서 불필요한 언어 생성 비용을 줄인다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.05733",
+      "pdf_url": "https://arxiv.org/pdf/2612.05733v1",
+      "primary_category": "vla",
+      "categories": [
+        "vla"
+      ],
+      "tags": [
+        "VLA",
+        "Adaptive Reasoning",
+        "ECoT",
+        "Self-Distillation"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-06",
+      "reading_minutes": 21,
+      "summary_ko": "AWARE는 행동 예측 오차로 상태별 추론 항목을 고르고 전체 추론 정책을 자기 증류해, 로봇의 행동 품질을 유지하면서 불필요한 언어 생성 비용을 줄인다.",
+      "project_url": "https://adaptive-vla-reasoning.github.io/"
+    },
+    {
+      "id": "2612.05971",
+      "slug": "2612.05971",
+      "title": "Next-WAM: Any-to-any World Action Model for Robotic Manipulation",
+      "authors": [
+        "Dongming Wu",
+        "Xilin He",
+        "Yijia Fan",
+        "Hangjian Ye",
+        "Jiaxu Wang",
+        "Ryan Ji",
+        "Shuo Jiang",
+        "Runwei Guan",
+        "Peiwen Sun",
+        "Fei Zhou",
+        "Chuang Yu",
+        "Mingxing Wen",
+        "Xiangyu Yue"
+      ],
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "abstract": "Next-WAM은 의미 이해·영상 생성·행동 생성을 별도 Transformer 전문가로 처리하고 마스킹된 공동 Attention으로 연결하여 미래 영상 학습과 실시간 행동 생성을 분리한다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.05971",
+      "pdf_url": "https://arxiv.org/pdf/2612.05971v1",
+      "primary_category": "wam",
+      "categories": [
+        "wam"
+      ],
+      "tags": [
+        "World-Action Model",
+        "Mixture-of-Transformers",
+        "Reasoning",
+        "Flow Matching"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-06",
+      "reading_minutes": 21,
+      "summary_ko": "Next-WAM은 의미 이해·영상 생성·행동 생성을 별도 Transformer 전문가로 처리하고 마스킹된 공동 Attention으로 연결하여 미래 영상 학습과 실시간 행동 생성을 분리한다."
+    },
+    {
+      "id": "2612.06308",
+      "slug": "2612.06308",
+      "title": "Introspective Features for Failure Prediction in Vision-Language-Action Models",
+      "authors": [
+        "Ziyao Shangguan",
+        "Ann Song",
+        "Tesca Fitzgerald"
+      ],
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "abstract": "WAIT는 VLA 내부 attention·value·hidden state·gradient attribution 및 행동의 관계를 시간적으로 모델링하여 정책을 바꾸지 않고 실패 가능성을 조기에 예측한다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.06308",
+      "pdf_url": "https://arxiv.org/pdf/2612.06308v1",
+      "primary_category": "robotics",
+      "categories": [
+        "robotics"
+      ],
+      "tags": [
+        "Robotics",
+        "Failure Prediction",
+        "VLA",
+        "Runtime Monitoring",
+        "GRU"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-06",
+      "reading_minutes": 21,
+      "summary_ko": "WAIT는 VLA 내부 attention·value·hidden state·gradient attribution 및 행동의 관계를 시간적으로 모델링하여 정책을 바꾸지 않고 실패 가능성을 조기에 예측한다."
     }
   ]
 }
