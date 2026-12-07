@@ -2896,5 +2896,65 @@
         ]
       }
     ]
+  },
+  "2612.02077": {
+    "heading": "LeanWAM: Lean Imagination for Efficient World Action Model Training — 공식 원문 Figure",
+    "intro": "저자 제공 원본 HTML 이미지 및 캡션 대조. 한국어 설명은 편집 해설이며 원본 링크를 표시한다.",
+    "figures": [
+      {
+        "number": 1,
+        "display_number": 1,
+        "placement": "method",
+        "reading_title": "Figure 1 — 전체 깊이 WAM과 경계 층 sparse routing의 비교",
+        "verified_caption": "전체 깊이 WAM과 경계 층 sparse routing의 비교",
+        "context": "파란 관측·주황 행동은 모든 층, 빨간 미래만 중간에서 우회한다. 점선은 토큰을 삭제하는 것이 아니라 상태를 유지한다.",
+        "steps": [
+          "파란 관측·주황 행동은 모든 층, 빨간 미래만 중간에서 우회한다. 점선은 토큰을 삭제하는 것이 아니라 상태를 유지한다.",
+          "원문 https://arxiv.org/html/2612.02077v1"
+        ]
+      },
+      {
+        "number": 3,
+        "display_number": 3,
+        "placement": "findings",
+        "reading_title": "Figure 3 — Franka 실물 세 과제의 대표 실행",
+        "verified_caption": "Franka 실물 세 과제의 대표 실행",
+        "context": "세 행은 바구니 담기·블록 쌓기·브래킷 뒤집기다. 선택된 rollout 그림이므로 성공률은 Table 3을 확인한다.",
+        "steps": [
+          "세 행은 바구니 담기·블록 쌓기·브래킷 뒤집기다. 선택된 rollout 그림이므로 성공률은 Table 3을 확인한다.",
+          "원문 https://arxiv.org/html/2612.02077v1"
+        ]
+      }
+    ]
+  },
+  "2612.01678": {
+    "heading": "LocoMan: A Large-Scale Dataset and Benchmark for Whole-Body Humanoid Loco-Manipulation — 공식 원문 Figure",
+    "intro": "저자 제공 원본 HTML 이미지 및 캡션 대조. 한국어 설명은 편집 해설이며 원본 링크를 표시한다.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 121개 과제의 여섯 능력 범주와 대표 장면",
+        "verified_caption": "121개 과제의 여섯 능력 범주와 대표 장면",
+        "context": "가운데 분포와 주변 1·3인칭 장면을 비교한다. 하체와 전신 협응이 별개로 분류된다.",
+        "steps": [
+          "가운데 분포와 주변 1·3인칭 장면을 비교한다. 하체와 전신 협응이 별개로 분류된다.",
+          "원문 https://arxiv.org/html/2612.01678v2"
+        ]
+      },
+      {
+        "number": 5,
+        "display_number": 5,
+        "placement": "findings",
+        "reading_title": "Figure 5 — 장애물 넘기에서 SONIC과 ScaleBFM의 계획 및 실행",
+        "verified_caption": "장애물 넘기에서 SONIC과 ScaleBFM의 계획 및 실행",
+        "context": "왼쪽은 장애물을 통과하고 오른쪽은 발 궤적이 계획에서 벗어나 넘어지는 예시. Table 5의 추적 오차와 함께 읽는다.",
+        "steps": [
+          "왼쪽은 장애물을 통과하고 오른쪽은 발 궤적이 계획에서 벗어나 넘어지는 예시. Table 5의 추적 오차와 함께 읽는다.",
+          "원문 https://arxiv.org/html/2612.01678v2"
+        ]
+      }
+    ]
   }
 }

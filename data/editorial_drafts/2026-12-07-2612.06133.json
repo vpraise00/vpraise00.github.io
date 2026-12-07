@@ -1,0 +1,210 @@
+{
+  "id": "2612.06133",
+  "title": "S²Mem: From Sparse Cues to Decision-Relevant Memory in Vision-Language-Action Models",
+  "source_url": "https://arxiv.org/html/2612.06133v1",
+  "editorial_entry": {
+    "summary_ko": "S²Mem은 기억할 장면을 고르는 일, 저장한 장면의 의미를 읽는 일, 행동에 그 정보를 실제로 사용하는 일을 분리해 학습한다.",
+    "reading_minutes": 20,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": false,
+    "editorial_status": "awaiting_supplement_review",
+    "reviewed_at": "2026-12-07",
+    "source_scope_ko": "공식 v1 §3–4 및 Tables 1–7, Figures 1·2 실제 이미지 확인. 본문이 별도 supplement를 참조하지만 공식 HTML에는 독립 부록이 없고 저자 LaTeX ZIP 접근 실패. 세부 구현 검증 전 승인 보류. https://arxiv.org/html/2612.06133v1",
+    "review": {
+      "one_line": "S²Mem은 기억할 장면을 고르는 일, 저장한 장면의 의미를 읽는 일, 행동에 그 정보를 실제로 사용하는 일을 분리해 학습한다.",
+      "problem": "현재 장면만으로 결정할 수 없는 조작에서 잠깐 나타난 증거를 놓치면 정책은 정답 행동을 고를 수 없다. 그러나 과거를 저장해도 시연 대부분이 현재 관측만으로 설명되면 행동 손실이 그 기억을 읽는 능력을 보존하지 못할 수 있다. 따라서 저장 여부와 의미 해독, 행동 사용 여부를 별도로 평가해야 한다.",
+      "idea": "세 덮개를 열어 카드, 자동차, 마우스를 순서대로 확인한 뒤 모두 닫으면 마지막 영상은 순서와 무관하게 같아진다. 첫 집기 대상은 현재 영상이 아닌 앞서 본 순서로 결정된다. Figure 1은 이 차이를 보여 준다.",
+      "method": "1. 과거 조건 정책 — DM0.5에서 시작해 현재 영상·언어·상태 및 과거 프레임을 입력한다. 조건부 정보량 I(Y;H|O,L)>0이면 현재만으로는 결정 대상을 확정할 수 없다.\n\n2. 퇴출 시점 기억 — 최근 영상 window의 가장 오래된 프레임을 퇴출할 때 frozen visual feature와 그동안 관측한 DCT/local·global motion 정보를 결합해 점수를 낸다. bank는 최대 16개, 꽉 차면 가장 오래된 것을 교체한다.\n\n3. 선택기 감독 — 상호작용 timestamp로 −15~+15 offset 31개와 no-event 1개 class를 만들어 CE로 별도 학습한다. annotation 기반 퇴출 저장은 학습 속도를 높이고 추론은 학습 selector를 사용한다. 상태 이력은 8개 proprioceptive token으로 공급한다.\n\n4. 표현 보존 — VLM vision tower와 원래 LM weight 동결, attention 및 MLP에 rank-16 LoRA. action expert, memory query, proprio encoder는 학습한다. full FT도 vision tower는 동일하게 동결한다.\n\n5. 과거 이벤트 복원 — 유효한 이벤트가 있는 샘플에서 최근 frame slot 및 separator를 query에 대해 가린다. 현재 관측/지시는 query 뒤에 위치하고 bank는 recent를 읽지 않는다. frozen DINOv2 patch target과 query projection의 cosine distance를 평균한다.\n\n6. 학습과 배포 — flow matching 행동 loss + λe event loss; selector는 별도 CE. 배포에서는 teacher 및 복원 loss가 없고 bank와 memory query는 계속 사용한다. action expert는 전체 prefix KV를 읽는다.",
+      "findings": "Table 1 RoboTwin-MeM — 96.3 vs 75.2 vs 71.3%. 8과제×50회. 385/400, 논문 보고 Wilson CI 93.9–97.7. 기존 EventVLA와 동일 환경 재현 baseline 구분.\n\nTable 2 RMBench — 85.3% (384/450). 9과제×50회. M(1) 80.0, M(n) 92.0, LingBot-VA 80.0/76.0.\n\nTable 3 실물 — 80.9 vs 39.5 vs 8.6%. S²Mem/EventVLA/π0.5, 7조건 동일 가중치 평균. Mobile ALOHA 및 DOS W1; 각 조건 30회.\n\nTable 4 bank no queries — 54.0→90.0%. FT→LoRA, 같은 DM0.5·data·budget. 저장만으로 충분하지 않음.\n\nTable 4 전체 — 76.3→96.3%. FT→LoRA, bank와 MPE 유지; 미래 keyframe query+LoRA 89.5%, no DCT+LoRA 92.0.\n\nTable 5 실물 robustness — 80.0 / 78.6 / 75.2 / 77.6%. timestamp shift, 5% 오라벨, 10% 오라벨, training-free selector. 각 210 trials.\n\nTable 6 해독 — 76→93% / 74→90%. identity probe / held-out success, FT→LoRA. 훈련 성공은 99→94%.\n\nTable 7 개입 — 46/50 = 92%. 시각 이력만 교환한 pair의 correct target switch, 47/50 두 대상 모두 정확, 43/50 두 작업 완수.\n\n§3.2 저장 방식 — 96.3 vs 96.0%. annotation 기반 저장 vs selector 기반 학습, RoboTwin-MeM; timestamp label 의존.",
+      "limitations": "논문 본문에는 보충자료의 visual feature 추출·융합 및 데이터 세부를 참조하지만 접근한 v1 HTML과 프로젝트 페이지에서 해당 보충자료 원문을 얻지 못했다. 원문의 Table 2 caption에 EventVLA VA+KEM overall 66.7로 기재된 반면 Figure 1과 프로젝트 요약은 67.8을 보여 비교군의 variant를 확인해야 한다. 학습은 sparse interaction timestamp에 의존하며 실제 영상 이력 교환은 expert prefix 이후 제어로 제한되어 전체 자율 기억 형성의 증거와 구분해야 한다. bank 용량 및 긴 episode에서 오래된 중요 프레임을 잊는 문제도 남는다. 현재 승인 보류.",
+      "questions": [
+        "동일 memory budget에서 퇴출 시점 선택과 과거 복원, LoRA가 각각 history-dependent decision에 기여한다.",
+        "RoboTwin-MeM 8과제×50 evaluation seeds 및 RMBench 9과제, 3 training seeds. 같은 50 demonstrations/task 조건을 고정하며 supplement를 먼저 확보한다.",
+        "Recent only, oracle bank, learned bank, FIFO, fixed sampling; FT/LoRA × MPE/NFK/no query × DCT on/off.",
+        "bank retention recall, identity probe, matched visual-history target switch, success, p95 latency, memory peak.",
+        "시간 순서 누수와 episode overlap을 방지하고 expert prefix 이후 평가와 전체 자율 rollout을 따로 보고한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "현재 장면만으로 결정할 수 없는 조작에서 잠깐 나타난 증거를 놓치면 정책은 정답 행동을 고를 수 없다. 그러나 과거를 저장해도 시연 대부분이 현재 관측만으로 설명되면 행동 손실이 그 기억을 읽는 능력을 보존하지 못할 수 있다. 따라서 저장 여부와 의미 해독, 행동 사용 여부를 별도로 평가해야 한다.\n\n세 덮개를 열어 카드, 자동차, 마우스를 순서대로 확인한 뒤 모두 닫으면 마지막 영상은 순서와 무관하게 같아진다. 첫 집기 대상은 현재 영상이 아닌 앞서 본 순서로 결정된다. Figure 1은 이 차이를 보여 준다.",
+      "pipeline": [
+        {
+          "title": "과거 조건 정책",
+          "detail": "DM0.5에서 시작해 현재 영상·언어·상태 및 과거 프레임을 입력한다. 조건부 정보량 I(Y;H|O,L)>0이면 현재만으로는 결정 대상을 확정할 수 없다.",
+          "io": "observation/history → action"
+        },
+        {
+          "title": "퇴출 시점 기억",
+          "detail": "최근 영상 window의 가장 오래된 프레임을 퇴출할 때 frozen visual feature와 그동안 관측한 DCT/local·global motion 정보를 결합해 점수를 낸다. bank는 최대 16개, 꽉 차면 가장 오래된 것을 교체한다.",
+          "io": "recent → selector → keyframe bank"
+        },
+        {
+          "title": "선택기 감독",
+          "detail": "상호작용 timestamp로 −15~+15 offset 31개와 no-event 1개 class를 만들어 CE로 별도 학습한다. annotation 기반 퇴출 저장은 학습 속도를 높이고 추론은 학습 selector를 사용한다. 상태 이력은 8개 proprioceptive token으로 공급한다.",
+          "io": "log timestamp → classification"
+        },
+        {
+          "title": "표현 보존",
+          "detail": "VLM vision tower와 원래 LM weight 동결, attention 및 MLP에 rank-16 LoRA. action expert, memory query, proprio encoder는 학습한다. full FT도 vision tower는 동일하게 동결한다.",
+          "io": "history tokens → prefix KV"
+        },
+        {
+          "title": "과거 이벤트 복원",
+          "detail": "유효한 이벤트가 있는 샘플에서 최근 frame slot 및 separator를 query에 대해 가린다. 현재 관측/지시는 query 뒤에 위치하고 bank는 recent를 읽지 않는다. frozen DINOv2 patch target과 query projection의 cosine distance를 평균한다.",
+          "io": "masked event → query → feature loss"
+        },
+        {
+          "title": "학습과 배포",
+          "detail": "flow matching 행동 loss + λe event loss; selector는 별도 CE. 배포에서는 teacher 및 복원 loss가 없고 bank와 memory query는 계속 사용한다. action expert는 전체 prefix KV를 읽는다.",
+          "io": "noise → action chunk → observation update"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "이중 희소성",
+          "body": "짧게 노출되는 시각 증거와 시연에서 과거 의존 행동이 적다는 두 문제가 독립적이다.",
+          "watch": "§3.1"
+        },
+        {
+          "title": "미래 정보 누수 방지",
+          "body": "퇴출 시 후보의 도착 이후 관측을 보지만 현재 시점 이후 프레임은 보지 않는다. 후보는 퇴출 전 최근 window에서 읽을 수 있다.",
+          "watch": "Fig.2, §3.2"
+        },
+        {
+          "title": "LoRA의 역할",
+          "body": "bank 고정 및 query 제거 상태에서도 FT와 LoRA 차이가 크다. 용량 제한이 과거 의미 해독을 보존한다는 가설을 지지한다.",
+          "watch": "Table 4·6"
+        },
+        {
+          "title": "MPE는 과거 감독",
+          "body": "미래 keyframe 생성과 달리 이미 발생한 이벤트의 patch 특징을 복원한다. 픽셀 복원과는 다르며 query가 실제 정책에서 읽히는지는 별도 개입으로 확인한다.",
+          "watch": "Eq.4, Table 4"
+        },
+        {
+          "title": "Counterfactual history",
+          "body": "현재 상태와 로봇 과거 state까지 고정하고 영상 이력만 바꾼 paired rollout에서 대상 선택이 바뀌는지 측정한다.",
+          "watch": "Table 7"
+        },
+        {
+          "title": "비용과 공개 범위",
+          "body": "warm cache 고정 snapshot에서 RTX 4090 424–428ms/50 actions, 10 flow steps. supplement 세부 파라미터는 확인 못했으므로 window 크기·loss weight를 추정하지 않는다.",
+          "watch": "§4.3"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 1 RoboTwin-MeM",
+          "value": "96.3 vs 75.2 vs 71.3%",
+          "context": "8과제×50회. 385/400, 논문 보고 Wilson CI 93.9–97.7. 기존 EventVLA와 동일 환경 재현 baseline 구분."
+        },
+        {
+          "metric": "Table 2 RMBench",
+          "value": "85.3% (384/450)",
+          "context": "9과제×50회. M(1) 80.0, M(n) 92.0, LingBot-VA 80.0/76.0."
+        },
+        {
+          "metric": "Table 3 실물",
+          "value": "80.9 vs 39.5 vs 8.6%",
+          "context": "S²Mem/EventVLA/π0.5, 7조건 동일 가중치 평균. Mobile ALOHA 및 DOS W1; 각 조건 30회."
+        },
+        {
+          "metric": "Table 4 bank no queries",
+          "value": "54.0→90.0%",
+          "context": "FT→LoRA, 같은 DM0.5·data·budget. 저장만으로 충분하지 않음."
+        },
+        {
+          "metric": "Table 4 전체",
+          "value": "76.3→96.3%",
+          "context": "FT→LoRA, bank와 MPE 유지; 미래 keyframe query+LoRA 89.5%, no DCT+LoRA 92.0."
+        },
+        {
+          "metric": "Table 5 실물 robustness",
+          "value": "80.0 / 78.6 / 75.2 / 77.6%",
+          "context": "timestamp shift, 5% 오라벨, 10% 오라벨, training-free selector. 각 210 trials."
+        },
+        {
+          "metric": "Table 6 해독",
+          "value": "76→93% / 74→90%",
+          "context": "identity probe / held-out success, FT→LoRA. 훈련 성공은 99→94%."
+        },
+        {
+          "metric": "Table 7 개입",
+          "value": "46/50 = 92%",
+          "context": "시각 이력만 교환한 pair의 correct target switch, 47/50 두 대상 모두 정확, 43/50 두 작업 완수."
+        },
+        {
+          "metric": "§3.2 저장 방식",
+          "value": "96.3 vs 96.0%",
+          "context": "annotation 기반 저장 vs selector 기반 학습, RoboTwin-MeM; timestamp label 의존."
+        }
+      ],
+      "evidence_note": "공식 v1 §3–4 및 Tables 1–7, Figures 1·2 실제 이미지 확인. 본문이 별도 supplement를 참조하지만 공식 HTML에는 독립 부록이 없고 저자 LaTeX ZIP 접근 실패. 세부 구현 검증 전 승인 보류. https://arxiv.org/html/2612.06133v1",
+      "comparison": "AWARE는 제어 시점에 생성할 언어 추론의 양을 조절하고 S²Mem은 과거 관측의 접근·해독·행동 사용을 학습한다. 기억의 유무 자체보다 현재 영상으로는 구분할 수 없는 장면에서 평가하는 것이 중요하다.",
+      "reading_guide": [
+        "공식 v1 §3–4 및 Tables 1–7, Figures 1·2 실제 이미지 확인. 본문이 별도 supplement를 참조하지만 공식 HTML에는 독립 부록이 없고 저자 LaTeX ZIP 접근 실패. 세부 구현 검증 전 승인 보류. https://arxiv.org/html/2612.06133v1",
+        "논문 본문에는 보충자료의 visual feature 추출·융합 및 데이터 세부를 참조하지만 접근한 v1 HTML과 프로젝트 페이지에서 해당 보충자료 원문을 얻지 못했다. 원문의 Table 2 caption에 EventVLA VA+KEM overall 66.7로 기재된 반면 Figure 1과 프로젝트 요약은 67.8을 보여 비교군의 variant를 확인해야 한다. 학습은 sparse interaction timestamp에 의존하며 실제 영상 이력 교환은 expert prefix 이후 제어로 제한되어 전체 자율 기억 형성의 증거와 구분해야 한다. bank 용량 및 긴 episode에서 오래된 중요 프레임을 잊는 문제도 남는다. 현재 승인 보류.",
+        "bank retention recall, identity probe, matched visual-history target switch, success, p95 latency, memory peak."
+      ],
+      "replication": {
+        "hypothesis": "동일 memory budget에서 퇴출 시점 선택과 과거 복원, LoRA가 각각 history-dependent decision에 기여한다.",
+        "setup": "RoboTwin-MeM 8과제×50 evaluation seeds 및 RMBench 9과제, 3 training seeds. 같은 50 demonstrations/task 조건을 고정하며 supplement를 먼저 확보한다.",
+        "baselines": "Recent only, oracle bank, learned bank, FIFO, fixed sampling; FT/LoRA × MPE/NFK/no query × DCT on/off.",
+        "metrics": "bank retention recall, identity probe, matched visual-history target switch, success, p95 latency, memory peak.",
+        "risks": "시간 순서 누수와 episode overlap을 방지하고 expert prefix 이후 평가와 전체 자율 rollout을 따로 보고한다."
+      },
+      "related": [
+        "2612.05733",
+        "2612.05971"
+      ]
+    }
+  },
+  "figure_catalog": {
+    "heading": "S²Mem: From Sparse Cues to Decision-Relevant Memory in Vision-Language-Action Models — 공식 원문 Figure",
+    "intro": "저자 제공 원본 HTML 이미지 및 캡션 대조. 한국어 설명은 편집 해설이며 원본 링크를 표시한다.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — MEM·RPA·MPE 구조와 attention mask",
+        "verified_caption": "MEM·RPA·MPE 구조와 attention mask",
+        "context": "최근/장기 기억, VLM LoRA와 action expert, 가려진 과거 이벤트의 DINOv2 감독을 순서대로 확인한다.",
+        "steps": [
+          "최근/장기 기억, VLM LoRA와 action expert, 가려진 과거 이벤트의 DINOv2 감독을 순서대로 확인한다.",
+          "원문 https://arxiv.org/html/2612.06133v1"
+        ]
+      },
+      {
+        "number": 1,
+        "display_number": 1,
+        "placement": "idea",
+        "reading_title": "Figure 1 — 동일한 현재 영상에서 과거 노출 순서가 다른 예시",
+        "verified_caption": "동일한 현재 영상에서 과거 노출 순서가 다른 예시",
+        "context": "카드·자동차·마우스의 관측 순서에 따라 첫 대상이 달라진다. 요약 scorecard는 본문 표와 비교한다.",
+        "steps": [
+          "카드·자동차·마우스의 관측 순서에 따라 첫 대상이 달라진다. 요약 scorecard는 본문 표와 비교한다.",
+          "원문 https://arxiv.org/html/2612.06133v1"
+        ]
+      }
+    ]
+  },
+  "figure_extract_status": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.06133v1/fig1_robotwin_ppt.png",
+      "source": "https://arxiv.org/html/2612.06133v1/fig1_robotwin_ppt.png",
+      "paper_source": "https://arxiv.org/html/2612.06133v1",
+      "caption": "동일한 현재 영상에서 과거 노출 순서가 다른 예시",
+      "review": "2026-12-07: official HTML author image opened and visually checked; figure number and caption matched; original attributed and linked"
+    },
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.06133v1/fig2_visual_motion.png",
+      "source": "https://arxiv.org/html/2612.06133v1/fig2_visual_motion.png",
+      "paper_source": "https://arxiv.org/html/2612.06133v1",
+      "caption": "MEM·RPA·MPE 구조와 attention mask",
+      "review": "2026-12-07: official HTML author image opened and visually checked; figure number and caption matched; original attributed and linked"
+    }
+  }
+}

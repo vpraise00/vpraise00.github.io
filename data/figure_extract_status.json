@@ -2087,5 +2087,41 @@
       "caption": "세 VLA의 episode-random 및 task-disjoint AUROC 시간 곡선",
       "review": "2026-12-06: official HTML author image opened and visually checked; figure number and caption matched; original attributed and linked"
     }
+  },
+  "2612.02077": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.02077v1/method_present.png",
+      "source": "https://arxiv.org/html/2612.02077v1/method_present.png",
+      "paper_source": "https://arxiv.org/html/2612.02077v1",
+      "caption": "전체 깊이 WAM과 경계 층 sparse routing의 비교",
+      "review": "2026-12-07: official HTML author image opened and visually checked; figure number and caption matched; original attributed and linked"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.02077v1/real_robot_exp.png",
+      "source": "https://arxiv.org/html/2612.02077v1/real_robot_exp.png",
+      "paper_source": "https://arxiv.org/html/2612.02077v1",
+      "caption": "Franka 실물 세 과제의 대표 실행",
+      "review": "2026-12-07: official HTML author image opened and visually checked; figure number and caption matched; original attributed and linked"
+    }
+  },
+  "2612.01678": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.01678v2/benchmark_v13.png",
+      "source": "https://arxiv.org/html/2612.01678v2/benchmark_v13.png",
+      "paper_source": "https://arxiv.org/html/2612.01678v2",
+      "caption": "121개 과제의 여섯 능력 범주와 대표 장면",
+      "review": "2026-12-07: official HTML author image opened and visually checked; figure number and caption matched; original attributed and linked"
+    },
+    "5": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.01678v2/task76_sonic_scalebfm_comparison.png",
+      "source": "https://arxiv.org/html/2612.01678v2/task76_sonic_scalebfm_comparison.png",
+      "paper_source": "https://arxiv.org/html/2612.01678v2",
+      "caption": "장애물 넘기에서 SONIC과 ScaleBFM의 계획 및 실행",
+      "review": "2026-12-07: official HTML author image opened and visually checked; figure number and caption matched; original attributed and linked"
+    }
   }
 }

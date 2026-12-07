@@ -6298,6 +6298,92 @@
       "origin": "editorial_verified_2026-12-06",
       "reading_minutes": 21,
       "summary_ko": "WAIT는 VLA 내부 attention·value·hidden state·gradient attribution 및 행동의 관계를 시간적으로 모델링하여 정책을 바꾸지 않고 실패 가능성을 조기에 예측한다."
+    },
+    {
+      "id": "2612.02077",
+      "slug": "2612.02077",
+      "title": "LeanWAM: Lean Imagination for Efficient World Action Model Training",
+      "authors": [
+        "Ruonan Yu",
+        "Junyi Hu",
+        "Zigeng Chen",
+        "Zhenxiong Tan",
+        "Heshuai Li",
+        "Weihao Yu",
+        "Songhua Liu",
+        "Xinchao Wang"
+      ],
+      "published": "2026-12-01",
+      "updated": "2026-12-01",
+      "abstract": "LeanWAM은 미래 영상 토큰만 일부 Transformer 층을 건너뛰게 하여 미래 예측의 학습 목표는 유지하면서 WAM의 학습 비용을 낮춘다.",
+      "arxiv_categories": [
+        "cs.CV"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.02077",
+      "pdf_url": "https://arxiv.org/pdf/2612.02077v1",
+      "primary_category": "wam",
+      "categories": [
+        "wam"
+      ],
+      "tags": [
+        "World-Action Model",
+        "Sparse Depth Routing",
+        "Flow Matching",
+        "Training Efficiency"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-07",
+      "reading_minutes": 20,
+      "summary_ko": "LeanWAM은 미래 영상 토큰만 일부 Transformer 층을 건너뛰게 하여 미래 예측의 학습 목표는 유지하면서 WAM의 학습 비용을 낮춘다.",
+      "code_url": "https://github.com/Lexie-YU/LeanWAM"
+    },
+    {
+      "id": "2612.01678",
+      "slug": "2612.01678",
+      "title": "LocoMan: A Large-Scale Dataset and Benchmark for Whole-Body Humanoid Loco-Manipulation",
+      "authors": [
+        "Tengjie Zhu",
+        "Guanzhu Ren",
+        "Tianshuo Yang",
+        "Fulong Liu",
+        "Yuyao Zhu",
+        "Jiancong Ma",
+        "Jiacheng Yang",
+        "Guanyu Cai",
+        "Quanbao Lin",
+        "Zhongshan Liu",
+        "Ru Ying",
+        "Ping Luo",
+        "Xiaokang Yang",
+        "Liang Xu",
+        "Yichao Yan",
+        "Yao Mu"
+      ],
+      "published": "2026-12-01",
+      "updated": "2026-12-02",
+      "abstract": "LocoMan은 전신 원격조작 시연과 121개 평가 과제를 통해 휴머노이드의 이동·조작 협응 및 고수준 정책과 저수준 추적기 사이의 병목을 측정한다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.01678",
+      "pdf_url": "https://arxiv.org/pdf/2612.01678v2",
+      "primary_category": "robotics",
+      "categories": [
+        "robotics"
+      ],
+      "tags": [
+        "Humanoid",
+        "Whole-body Control",
+        "Benchmark",
+        "Sim-to-real"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-07",
+      "reading_minutes": 20,
+      "summary_ko": "LocoMan은 전신 원격조작 시연과 121개 평가 과제를 통해 휴머노이드의 이동·조작 협응 및 고수준 정책과 저수준 추적기 사이의 병목을 측정한다.",
+      "project_url": "https://zhutengjie.github.io/LocoMan_page/"
     }
   ]
 }

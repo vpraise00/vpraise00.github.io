@@ -14660,5 +14660,323 @@
         "2612.05733"
       ]
     }
+  },
+  "2612.02077": {
+    "summary_ko": "LeanWAM은 미래 영상 토큰만 일부 Transformer 층을 건너뛰게 하여 미래 예측의 학습 목표는 유지하면서 WAM의 학습 비용을 낮춘다.",
+    "reading_minutes": 20,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-07",
+    "editorial_published_at": "2026-12-07",
+    "source_scope_ko": "공식 v1 §3–4 및 Appendix A(구조·데이터·학습·평가·분석), D Table 5, Tables 1–4, Figures 1·3 원본 이미지를 대조했다. 독립 재현 아님. https://arxiv.org/html/2612.02077v1",
+    "review": {
+      "one_line": "LeanWAM은 미래 영상 토큰만 일부 Transformer 층을 건너뛰게 하여 미래 예측의 학습 목표는 유지하면서 WAM의 학습 비용을 낮춘다.",
+      "problem": "WAM의 영상 생성 백본은 현재 관측과 미래 프레임을 같은 깊이로 처리한다. 미래 토큰이 시퀀스의 다수를 차지하므로 모든 층에서 QKV, attention, FFN을 계산하면 학습 비용이 커진다. 영상 압축이나 작은 백본으로 비용을 줄이는 방법은 표현 또는 감독의 해상도를 바꾼다. LeanWAM의 질문은 감독 자체를 그대로 두고 미래 토큰만 통과하는 층을 줄일 수 있는가이다.",
+      "idea": "빨간 블록을 파란 블록 위로 쌓는 장면을 생각하자. 현재 위치와 물체 관계는 관측 표현에서 여러 층을 거치며 정교해진다. 미래 프레임 토큰을 초기에 두 번 갱신한 다음 잠시 보존하고 마지막에 최신 관측 표현과 결합하면, 모든 중간 층에서 같은 배경과 기하를 반복 처리할 필요가 줄어든다. 이는 프레임 삭제가 아니라 미래 토큰 계산 경로의 단축이다.",
+      "method": "1. 입력과 영상 잠재공간 — 한 학습 샘플은 33 제어 step, 0,4,…,32 위치의 영상 9프레임이다. Wan2.2 VAE가 현재 1개와 미래 2개 latent frame으로 변환한다. LIBERO는 외부·손목 영상 224×448, 행동 7D·상태 8D; RoboTwin은 384×320, 행동·상태 14D. 언어는 최대 128 token.\n\n2. 두 가지 연속 생성 목표 — 영상과 32-step 행동을 독립적인 Gaussian noise 및 시간 σ로 보간한다. xσ=(1−σ)x+σε, 목표 속도 ε−x. 현재 관측 latent에는 noise를 넣지 않는다. 두 flow matching loss의 가중치는 같다.\n\n3. 공유 깊이와 비대칭 경로 — Wan2.2-TI2V-5B 30층, width 3072와 action expert 30층 width 1024·FFN 4096을 사용한다. 관측은 자신만 읽고 미래는 관측 및 미래를 읽는다. 영상 토큰은 행동을 읽지 않는다.\n\n4. 경계 층에서만 미래 토큰 처리 — K=5의 기본 인덱스는 0,1,27,28,29. 나머지 25층에서는 미래 token을 attention의 query/key/value 및 FFN 계산에서 제거하고 hidden state를 그대로 전달한다. 현재·행동 token은 30층 전부 통과한다.\n\n5. 학습과 세 종류 WAM 연결 — Representation-only는 행동이 현재만 읽는다. Joint는 미래가 참여하는 층에서만 미래를 읽는다. IDM은 별도로 주어진 conditioning video를 30층으로 처리하며 학습 중 미래 latent에 확률 0.5로 noise를 준다. 영상 생성 branch만 sparse routing이다. LIBERO 10 epoch/21,700 step, RoboTwin 5 epoch/29,355 step.\n\n6. 실행과 재계획 — Representation-only는 미래 생성 없이 full-depth 기준과 같은 추론이다. Joint는 영상·행동을 함께 denoise하고 IDM은 영상 생성 뒤 행동을 복원한다. 미래를 사용하는 경우 학습과 동일 routing을 유지한다. 시뮬레이션 10 denoise steps, LIBERO 10 행동·RoboTwin 24 행동 실행 후 재관측.",
+      "findings": "Table 1 RoboTwin — 91.8→93.3%. Fast-WAM 평균, Clean 91.88→93.38, Random 91.78→93.20. 50과제×100회×2 조건.\n\nTable 1 Joint / IDM — 90.6→92.2 / 91.3→92.0%. 각 full-depth 대비 동일 구조와 데이터; 일반 영상 사전학습은 사용한다.\n\nTable 2 LIBERO — 97.6→97.8 / 98.5→98.5 / 98.0→98.7%. Fast, Joint, IDM 순. 40과제×50회. Fast Spatial 98.2→97.6으로 일부 하락.\n\nTable 3 실물 — 56/75→57/75. Franka Research 3, 각 과제 시연 200개·평가 25회, 동일 배치 및 30K steps.\n\nTable 3 세부 — 25→25 / 18→16 / 13→16. 바구니 담기, 블록 쌓기, 브래킷 뒤집기 순. 총 한 회 차이이므로 우월성 단정 불가.\n\nFig.4 학습 효율 — 2.01–2.04× FLOPs / 1.83–1.90× step 속도. Fast/Joint 범위. peak memory 감소 배수 1.68–1.73; 단일 H200, VAE 사전 계산.\n\nFig.4 IDM — 1.36–1.37× FLOPs / 1.29–1.33× step 속도. IDM peak memory 감소 배수 1.26–1.27. batch 16.\n\nTable 4 경계 층 — IDM Early 69.1 / Mid 88.9 / Late 91.6 / Boundary 92.0%. K=5 고정, RoboTwin 평균. Fast Early 81.9 vs Boundary 93.3.\n\nAppendix D Table 5 — 53/56%. Fast-LeanWAM hanging mug Clean/Random; 높은 전체 평균에도 개별 과제 실패가 남는다.",
+      "limitations": "동일 학습 step 대비 절약을 측정했으므로 동일 wall-clock 예산으로 더 오래 학습한 기준 모델과의 비교는 별도 필요하다. 논문은 Wan 계열 백본 중심이며 다른 영상 tokenizer나 매우 긴 horizon에서도 K=5가 최적이라는 증거는 없다. real-world는 3과제·각 25회, 차이가 1회뿐이고 블록 쌓기는 오히려 감소했다. 미래 영상이 물리적으로 더 정확해졌는지 또는 단지 regularization이 되었는지 제어 결과만으로 분리할 수 없다.",
+      "questions": [
+        "동일 데이터와 백본에서 경계 층 배치가 미래 토큰의 중간 업데이트를 줄여도 행동 정확도를 보존한다.",
+        "LIBERO 40과제와 RoboTwin 50과제, 3 seed 이상, 동일 초기 weight 및 최종 checkpoint 기준. VAE 사전 계산 조건과 end-to-end 조건 별도 계측.",
+        "Full depth, early/mid/late/boundary, K=4/5/6/8, 무작위 층 선택, 동일 step와 동일 GPU-hour 비교. 각 WAM paradigm 별도.",
+        "성공률·과제별 paired CI, video latent MSE, 접촉 시점 오차, FLOPs, p50/p95 step 시간 및 peak memory.",
+        "GPU 메모리 측정 시 batch·precision·checkpointing을 고정하고 실제 로봇은 제한 속도 및 정지 조건에서 별도 평가."
+      ]
+    },
+    "deep_dive": {
+      "lead": "WAM의 영상 생성 백본은 현재 관측과 미래 프레임을 같은 깊이로 처리한다. 미래 토큰이 시퀀스의 다수를 차지하므로 모든 층에서 QKV, attention, FFN을 계산하면 학습 비용이 커진다. 영상 압축이나 작은 백본으로 비용을 줄이는 방법은 표현 또는 감독의 해상도를 바꾼다. LeanWAM의 질문은 감독 자체를 그대로 두고 미래 토큰만 통과하는 층을 줄일 수 있는가이다.\n\n빨간 블록을 파란 블록 위로 쌓는 장면을 생각하자. 현재 위치와 물체 관계는 관측 표현에서 여러 층을 거치며 정교해진다. 미래 프레임 토큰을 초기에 두 번 갱신한 다음 잠시 보존하고 마지막에 최신 관측 표현과 결합하면, 모든 중간 층에서 같은 배경과 기하를 반복 처리할 필요가 줄어든다. 이는 프레임 삭제가 아니라 미래 토큰 계산 경로의 단축이다.",
+      "pipeline": [
+        {
+          "title": "입력과 영상 잠재공간",
+          "detail": "한 학습 샘플은 33 제어 step, 0,4,…,32 위치의 영상 9프레임이다. Wan2.2 VAE가 현재 1개와 미래 2개 latent frame으로 변환한다. LIBERO는 외부·손목 영상 224×448, 행동 7D·상태 8D; RoboTwin은 384×320, 행동·상태 14D. 언어는 최대 128 token.",
+          "io": "관측/언어/상태 → latent"
+        },
+        {
+          "title": "두 가지 연속 생성 목표",
+          "detail": "영상과 32-step 행동을 독립적인 Gaussian noise 및 시간 σ로 보간한다. xσ=(1−σ)x+σε, 목표 속도 ε−x. 현재 관측 latent에는 noise를 넣지 않는다. 두 flow matching loss의 가중치는 같다.",
+          "io": "미래 latent 및 action noise → velocity"
+        },
+        {
+          "title": "공유 깊이와 비대칭 경로",
+          "detail": "Wan2.2-TI2V-5B 30층, width 3072와 action expert 30층 width 1024·FFN 4096을 사용한다. 관측은 자신만 읽고 미래는 관측 및 미래를 읽는다. 영상 토큰은 행동을 읽지 않는다.",
+          "io": "30개 block, modality-specific expert"
+        },
+        {
+          "title": "경계 층에서만 미래 토큰 처리",
+          "detail": "K=5의 기본 인덱스는 0,1,27,28,29. 나머지 25층에서는 미래 token을 attention의 query/key/value 및 FFN 계산에서 제거하고 hidden state를 그대로 전달한다. 현재·행동 token은 30층 전부 통과한다.",
+          "io": "미래 5층 / 현재·행동 30층"
+        },
+        {
+          "title": "학습과 세 종류 WAM 연결",
+          "detail": "Representation-only는 행동이 현재만 읽는다. Joint는 미래가 참여하는 층에서만 미래를 읽는다. IDM은 별도로 주어진 conditioning video를 30층으로 처리하며 학습 중 미래 latent에 확률 0.5로 noise를 준다. 영상 생성 branch만 sparse routing이다. LIBERO 10 epoch/21,700 step, RoboTwin 5 epoch/29,355 step.",
+          "io": "동일 loss, data, optimizer, steps"
+        },
+        {
+          "title": "실행과 재계획",
+          "detail": "Representation-only는 미래 생성 없이 full-depth 기준과 같은 추론이다. Joint는 영상·행동을 함께 denoise하고 IDM은 영상 생성 뒤 행동을 복원한다. 미래를 사용하는 경우 학습과 동일 routing을 유지한다. 시뮬레이션 10 denoise steps, LIBERO 10 행동·RoboTwin 24 행동 실행 후 재관측.",
+          "io": "action chunk → execute prefix → replan"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "정적 routing",
+          "body": "층 선택은 학습된 token router가 아니라 고정 경계 인덱스다. 모델 parameter를 추가하지 않는다.",
+          "watch": "Fig.1, Eq.3–5"
+        },
+        {
+          "title": "정보의 비대칭",
+          "body": "관측은 미래를 읽지 않기 때문에 미래 토큰을 제거해도 관측의 업데이트 규칙은 동일하다. 다만 공동 학습에서 파라미터의 최종 값은 달라질 수 있다.",
+          "watch": "§3.2"
+        },
+        {
+          "title": "경계의 의미",
+          "body": "초기 층은 입력 변환, 마지막 층은 정교한 관측과의 결합을 수행할 수 있다. 이는 가능한 해석이며 인과적 역할이 모든 백본에서 입증된 것은 아니다.",
+          "watch": "Fig.2, Table 4"
+        },
+        {
+          "title": "IDM의 비용",
+          "body": "생성 video를 다시 full-depth로 인코딩해 행동을 구하므로 절약 가능한 연산의 비중이 낮다.",
+          "watch": "§3.4"
+        },
+        {
+          "title": "학습 비용 측정",
+          "body": "Figure 4는 VAE latent를 사전 계산한 H200 한 장에서 동일 paradigm 내 batch를 고정한다. representation-only/Joint 32, IDM 16. 전체 데이터 처리나 GPU 간 통신은 포함하지 않는다.",
+          "watch": "Fig.4"
+        },
+        {
+          "title": "추론의 구분",
+          "body": "Representation-only의 속도 이득은 학습 단계에 한정된다. 5/30은 미래 토큰이 거치는 층 비율이지 전체 모델 FLOPs 비율이 아니다.",
+          "watch": "Appendix A"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 1 RoboTwin",
+          "value": "91.8→93.3%",
+          "context": "Fast-WAM 평균, Clean 91.88→93.38, Random 91.78→93.20. 50과제×100회×2 조건."
+        },
+        {
+          "metric": "Table 1 Joint / IDM",
+          "value": "90.6→92.2 / 91.3→92.0%",
+          "context": "각 full-depth 대비 동일 구조와 데이터; 일반 영상 사전학습은 사용한다."
+        },
+        {
+          "metric": "Table 2 LIBERO",
+          "value": "97.6→97.8 / 98.5→98.5 / 98.0→98.7%",
+          "context": "Fast, Joint, IDM 순. 40과제×50회. Fast Spatial 98.2→97.6으로 일부 하락."
+        },
+        {
+          "metric": "Table 3 실물",
+          "value": "56/75→57/75",
+          "context": "Franka Research 3, 각 과제 시연 200개·평가 25회, 동일 배치 및 30K steps."
+        },
+        {
+          "metric": "Table 3 세부",
+          "value": "25→25 / 18→16 / 13→16",
+          "context": "바구니 담기, 블록 쌓기, 브래킷 뒤집기 순. 총 한 회 차이이므로 우월성 단정 불가."
+        },
+        {
+          "metric": "Fig.4 학습 효율",
+          "value": "2.01–2.04× FLOPs / 1.83–1.90× step 속도",
+          "context": "Fast/Joint 범위. peak memory 감소 배수 1.68–1.73; 단일 H200, VAE 사전 계산."
+        },
+        {
+          "metric": "Fig.4 IDM",
+          "value": "1.36–1.37× FLOPs / 1.29–1.33× step 속도",
+          "context": "IDM peak memory 감소 배수 1.26–1.27. batch 16."
+        },
+        {
+          "metric": "Table 4 경계 층",
+          "value": "IDM Early 69.1 / Mid 88.9 / Late 91.6 / Boundary 92.0%",
+          "context": "K=5 고정, RoboTwin 평균. Fast Early 81.9 vs Boundary 93.3."
+        },
+        {
+          "metric": "Appendix D Table 5",
+          "value": "53/56%",
+          "context": "Fast-LeanWAM hanging mug Clean/Random; 높은 전체 평균에도 개별 과제 실패가 남는다."
+        }
+      ],
+      "evidence_note": "공식 v1 §3–4 및 Appendix A(구조·데이터·학습·평가·분석), D Table 5, Tables 1–4, Figures 1·3 원본 이미지를 대조했다. 독립 재현 아님. https://arxiv.org/html/2612.02077v1",
+      "comparison": "Next-WAM과 ReWAM은 추론에서 미래를 생략하는 구조를 연구한다. LeanWAM은 그보다 학습 중 미래 감독의 계산 경로를 줄이며 IDM·Joint에도 같은 원리를 적용한다. 표현의 차원 압축과 깊이 압축은 별개다.",
+      "reading_guide": [
+        "공식 v1 §3–4 및 Appendix A(구조·데이터·학습·평가·분석), D Table 5, Tables 1–4, Figures 1·3 원본 이미지를 대조했다. 독립 재현 아님. https://arxiv.org/html/2612.02077v1",
+        "동일 학습 step 대비 절약을 측정했으므로 동일 wall-clock 예산으로 더 오래 학습한 기준 모델과의 비교는 별도 필요하다. 논문은 Wan 계열 백본 중심이며 다른 영상 tokenizer나 매우 긴 horizon에서도 K=5가 최적이라는 증거는 없다. real-world는 3과제·각 25회, 차이가 1회뿐이고 블록 쌓기는 오히려 감소했다. 미래 영상이 물리적으로 더 정확해졌는지 또는 단지 regularization이 되었는지 제어 결과만으로 분리할 수 없다.",
+        "성공률·과제별 paired CI, video latent MSE, 접촉 시점 오차, FLOPs, p50/p95 step 시간 및 peak memory."
+      ],
+      "replication": {
+        "hypothesis": "동일 데이터와 백본에서 경계 층 배치가 미래 토큰의 중간 업데이트를 줄여도 행동 정확도를 보존한다.",
+        "setup": "LIBERO 40과제와 RoboTwin 50과제, 3 seed 이상, 동일 초기 weight 및 최종 checkpoint 기준. VAE 사전 계산 조건과 end-to-end 조건 별도 계측.",
+        "baselines": "Full depth, early/mid/late/boundary, K=4/5/6/8, 무작위 층 선택, 동일 step와 동일 GPU-hour 비교. 각 WAM paradigm 별도.",
+        "metrics": "성공률·과제별 paired CI, video latent MSE, 접촉 시점 오차, FLOPs, p50/p95 step 시간 및 peak memory.",
+        "risks": "GPU 메모리 측정 시 batch·precision·checkpointing을 고정하고 실제 로봇은 제한 속도 및 정지 조건에서 별도 평가."
+      },
+      "related": [
+        "2612.05971",
+        "2609.38163",
+        "2506.09985"
+      ]
+    }
+  },
+  "2612.01678": {
+    "summary_ko": "LocoMan은 전신 원격조작 시연과 121개 평가 과제를 통해 휴머노이드의 이동·조작 협응 및 고수준 정책과 저수준 추적기 사이의 병목을 측정한다.",
+    "reading_minutes": 20,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-07",
+    "editorial_published_at": "2026-12-07",
+    "source_scope_ko": "공식 v2 §3–5, Appendix C.1–C.4, Tables 1–6·8, Figures 2·5 실제 원본 이미지 대조. CC BY 4.0. 원저자 보고치. https://arxiv.org/html/2612.01678v2",
+    "review": {
+      "one_line": "LocoMan은 전신 원격조작 시연과 121개 평가 과제를 통해 휴머노이드의 이동·조작 협응 및 고수준 정책과 저수준 추적기 사이의 병목을 측정한다.",
+      "problem": "테이블 위에서 손만 움직이는 정책이 뛰어나도 발로 페달을 밟으면서 손으로 물건을 넣는 작업은 실패할 수 있다. 걷기와 팔 조작을 분리하거나 적은 수의 이동 조작 과제만 평가하면 균형과 접촉, 자세 변화 및 연속 목표 수행을 함께 측정하기 어렵다. 이 논문의 기여는 새로운 단일 VLA가 아니라 공통 데이터·제어 인터페이스와 정량 평가 체계다.",
+      "idea": "바닥에 떨어진 물병을 주워 일어서서 선반에 놓으려면 무릎과 몸통을 굽히고 손을 맞추고 물병을 잡은 상태에서 균형을 회복해야 한다. 상위 정책이 적절한 발 궤적을 계획하더라도 하위 추적기가 장애물 높이만큼 발을 들지 못하면 실패한다. LocoMan은 이런 계획 오류와 실행 오류를 구분할 실험 환경을 제공한다.",
+      "method": "1. 과제 설계 — 하체 22, 상체 23, 자세 적응 25, 전신 협응 15, 양팔 23, 장기 실행 13과제. 총 121과제와 301개 물체. 물리 접촉과 목표 위치를 평가할 수 있도록 과제별 성공 조건을 정의한다.\n\n2. 시뮬레이션 및 하드웨어 — 개조 Unitree G1 body 29 DoF, 양손 각각 7 DoF, ZED 2i. MuJoCo 2000Hz 물리 계산, 상태 400Hz 저장. 물체 충돌 mesh는 CoACD를 적용하고 실물 대응 물체 6개는 Rodin으로 복원·물리 파라미터 조정한다.\n\n3. 몰입형 원격조작 — 광학 motion capture로 인간 자세를 얻고 SONIC encoder가 64D motion token으로 변환한다. PICO VR에서 머리 움직임에 동기화된 입체 가상 장면을 보며 조작한다. reference motion·proprioception·motion token은 50Hz 기록한다.\n\n4. 영상 증강 및 저장 — 14,510 trajectory·42.37시간 동작, 50Hz 영상 760만 프레임 이상. Isaac Sim에서 궤적을 재실행하고 384개 3DGS 배경, 조명·카메라·재질 및 이미지 증강을 적용해 약 200시간 영상으로 확장한다.\n\n5. 상위 정책 학습 — 6개 공식 checkpoint를 동일 데이터에 각 32 A100·48시간 fine-tune한다. 입력은 왼쪽 머리 카메라·지시·46D 상태(29 body+14 fingers+3 gravity), 출력은 40×66D(64 motion+2 hand close)이다. ScaleBFM 비교는 40×47D로 골반·양 발목·양 손목 자세 5×9D와 손 명령을 예측한다.\n\n6. 실행과 평가 — SONIC은 50Hz body control, 상위 정책은 모델에 따라 5/10Hz 호출. 동일 과제별 20개 사전 생성 random configuration에서 평가한다. 10–58초 deadline, 일정 시간 낮은 골반 또는 기울기 발생 시 종료한다. 장기 과제는 완료 subgoal 비율을 기록한다.",
+      "findings": "Table 1 규모 — 121 / 14,510 / 42.37 h. SIMPLE 60/6,000/20.40h; HumanoidArena 7/1,400/7.71h. 수집 조건 차이 존재.\n\nTable 2 동작 다양성 — ITD 2.042 / IAD 1.449. GRAIL 1.755/1.504. 동일 sampling 및 cluster 기준; IAD는 GRAIL이 더 높다.\n\nTable 3 전체 점수 — WB-WAM 62.95 / GR00T 48.88 / π0.5 48.02%. SONIC 고정, 121과제×20 configuration. MotionWAM 37.20, OpenWAM 30.85, Ψ0 27.28.\n\nTable 3 장기 진행률 — 42.04 / 28.03 / 19.28%. WB-WAM / GR00T / π0.5. 13개 과제의 평균 subgoal 완료 비율이지 완수율이 아니다.\n\nTable 3 하체 — GR00T 87.50 vs WB-WAM 85.68%. WB-WAM은 overall에서 우세하지만 하체는 GR00T가 더 높다.\n\nTable 4 ScaleBFM — WB-WAM 21.32 / GR00T 17.35%. SONIC 기준 각각 62.95/48.88. 별도 출력 표현 학습이 포함된 비교.\n\nTable 5 추적 오차 — 1.753 vs 6.895 mm / 0.395 vs 3.030°. SONIC vs ScaleBFM, 0.1초 window의 5-point 위치오차 및 관절각 RMSE. Figure 5 장애물 통과 80% vs 0%.\n\n§5.4 실물 — 4과제×10회/정책. GR00T·π0.5·WB-WAM을 별도 실물 평가; 그림의 절대 성공률은 수치로 전사하지 않았다.\n\nTable 6 미학습 — GR00T 40.00/5.00, WB-WAM 40.00/1.25%. 물체/조합 일반화 각각 네 과제; overall 22.50/20.63. π0.5 8.75/3.75, MotionWAM 10/0.",
+      "limitations": "개조 단일 embodiment와 단순화된 손 제어이므로 독립 손가락 dexterity 전반을 대표하지 않는다. 시각 배경 증강은 물리 동역학 다양화를 대체하지 않는다. 사전학습의 데이터 양·종류가 모델마다 달라 WB-WAM의 성능을 인간 동작 사전학습 하나의 원인으로 확정할 수 없다. 모델별 상위 호출 주파수 5Hz 또는 10Hz도 다르다. 성공이 처음 충족된 순간 latch되는 방식은 물체의 안정적인 유지까지 보장하지 않는다. 실물은 네 과제와 제한된 물체; 조합 일반화는 모든 정책이 5% 이하로 낮다. 독립 3DGS 제거 factorial ablation은 검토한 본문에서 보고되지 않는다.",
+      "questions": [
+        "상위 모델이 잘못 계획한 경우와 저수준 추적이 계획을 실현하지 못한 경우를 분리하면 전신 실패의 원인을 찾을 수 있다.",
+        "동일 121과제 random seeds와 20 configurations, 동일 G1 geometry. 5/10Hz 정책 호출을 통제하고 시뮬레이션에서 oracle trajectory를 먼저 실행한다.",
+        "SONIC/ScaleBFM 각각 human reference oracle, 학습된 high-level, 공통 pose adapter; 3DGS on/off × 물리 randomization on/off, 동일 GPU-hour 비교.",
+        "full success와 subgoal progress 별도, tracking 5-PPE/MPJPE/RPE/JAE, 넘어짐·접촉 실패, 시간 및 paired CI.",
+        "접촉 force와 물체 안정화 구간을 추가 기록하고 실물 이전에 안전 harness·충돌 제한·비상정지 절차를 검증한다."
+      ]
+    },
+    "deep_dive": {
+      "lead": "테이블 위에서 손만 움직이는 정책이 뛰어나도 발로 페달을 밟으면서 손으로 물건을 넣는 작업은 실패할 수 있다. 걷기와 팔 조작을 분리하거나 적은 수의 이동 조작 과제만 평가하면 균형과 접촉, 자세 변화 및 연속 목표 수행을 함께 측정하기 어렵다. 이 논문의 기여는 새로운 단일 VLA가 아니라 공통 데이터·제어 인터페이스와 정량 평가 체계다.\n\n바닥에 떨어진 물병을 주워 일어서서 선반에 놓으려면 무릎과 몸통을 굽히고 손을 맞추고 물병을 잡은 상태에서 균형을 회복해야 한다. 상위 정책이 적절한 발 궤적을 계획하더라도 하위 추적기가 장애물 높이만큼 발을 들지 못하면 실패한다. LocoMan은 이런 계획 오류와 실행 오류를 구분할 실험 환경을 제공한다.",
+      "pipeline": [
+        {
+          "title": "과제 설계",
+          "detail": "하체 22, 상체 23, 자세 적응 25, 전신 협응 15, 양팔 23, 장기 실행 13과제. 총 121과제와 301개 물체. 물리 접촉과 목표 위치를 평가할 수 있도록 과제별 성공 조건을 정의한다.",
+          "io": "task → object/goal/metric"
+        },
+        {
+          "title": "시뮬레이션 및 하드웨어",
+          "detail": "개조 Unitree G1 body 29 DoF, 양손 각각 7 DoF, ZED 2i. MuJoCo 2000Hz 물리 계산, 상태 400Hz 저장. 물체 충돌 mesh는 CoACD를 적용하고 실물 대응 물체 6개는 Rodin으로 복원·물리 파라미터 조정한다.",
+          "io": "robot/object asset → simulated dynamics"
+        },
+        {
+          "title": "몰입형 원격조작",
+          "detail": "광학 motion capture로 인간 자세를 얻고 SONIC encoder가 64D motion token으로 변환한다. PICO VR에서 머리 움직임에 동기화된 입체 가상 장면을 보며 조작한다. reference motion·proprioception·motion token은 50Hz 기록한다.",
+          "io": "human reference → SONIC target → robot"
+        },
+        {
+          "title": "영상 증강 및 저장",
+          "detail": "14,510 trajectory·42.37시간 동작, 50Hz 영상 760만 프레임 이상. Isaac Sim에서 궤적을 재실행하고 384개 3DGS 배경, 조명·카메라·재질 및 이미지 증강을 적용해 약 200시간 영상으로 확장한다.",
+          "io": "trajectory replay → augmented egocentric image"
+        },
+        {
+          "title": "상위 정책 학습",
+          "detail": "6개 공식 checkpoint를 동일 데이터에 각 32 A100·48시간 fine-tune한다. 입력은 왼쪽 머리 카메라·지시·46D 상태(29 body+14 fingers+3 gravity), 출력은 40×66D(64 motion+2 hand close)이다. ScaleBFM 비교는 40×47D로 골반·양 발목·양 손목 자세 5×9D와 손 명령을 예측한다.",
+          "io": "I,L,s → motion chunk or pose chunk"
+        },
+        {
+          "title": "실행과 평가",
+          "detail": "SONIC은 50Hz body control, 상위 정책은 모델에 따라 5/10Hz 호출. 동일 과제별 20개 사전 생성 random configuration에서 평가한다. 10–58초 deadline, 일정 시간 낮은 골반 또는 기울기 발생 시 종료한다. 장기 과제는 완료 subgoal 비율을 기록한다.",
+          "io": "upper policy → tracker → physical state → score"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "데이터 규모와 시간 단위",
+          "body": "42.37시간은 실제로 수집한 시뮬레이션 동작이고 200시간은 시각 증강 이후 영상이다. 서로 다른 독립 행동 시연 시간이 아니다.",
+          "watch": "§4"
+        },
+        {
+          "title": "전신 동작 토큰",
+          "body": "64D SONIC은 저수준 actuator 명령이 아니라 controller 조건이며 손 닫기 2D는 별도 직접 제어한다.",
+          "watch": "Eq.1"
+        },
+        {
+          "title": "제어기 호환성",
+          "body": "ScaleBFM은 골반 기준 5개 pose를 읽으므로 같은 상위 모델 계열을 써도 output interface와 감독이 달라진다. 단순 controller 교체만의 효과라고 단정할 수 없다.",
+          "watch": "Eq.2"
+        },
+        {
+          "title": "시각과 물리 분리",
+          "body": "3DGS는 주로 시각 다양화에 쓰이며 충돌 및 접촉 판정은 MuJoCo 물리 엔진과 자산에서 나온다.",
+          "watch": "§4.2, Appendix B"
+        },
+        {
+          "title": "평가 집계",
+          "body": "108개 과제는 binary 성공, 마지막 13개는 2–5개 하위 목표 진행률. 각 과제에 동일 가중치이므로 overall은 순수 성공률이 아니다.",
+          "watch": "Appendix C.2 Eq.3"
+        },
+        {
+          "title": "일반화 유형",
+          "body": "물체/목표 조합 변경과 기존 기술의 새 순서 결합을 분리한다. 동일 과제의 배경 변화를 새 과제 일반화로 간주하지 않는다.",
+          "watch": "Appendix C.4"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 1 규모",
+          "value": "121 / 14,510 / 42.37 h",
+          "context": "SIMPLE 60/6,000/20.40h; HumanoidArena 7/1,400/7.71h. 수집 조건 차이 존재."
+        },
+        {
+          "metric": "Table 2 동작 다양성",
+          "value": "ITD 2.042 / IAD 1.449",
+          "context": "GRAIL 1.755/1.504. 동일 sampling 및 cluster 기준; IAD는 GRAIL이 더 높다."
+        },
+        {
+          "metric": "Table 3 전체 점수",
+          "value": "WB-WAM 62.95 / GR00T 48.88 / π0.5 48.02%",
+          "context": "SONIC 고정, 121과제×20 configuration. MotionWAM 37.20, OpenWAM 30.85, Ψ0 27.28."
+        },
+        {
+          "metric": "Table 3 장기 진행률",
+          "value": "42.04 / 28.03 / 19.28%",
+          "context": "WB-WAM / GR00T / π0.5. 13개 과제의 평균 subgoal 완료 비율이지 완수율이 아니다."
+        },
+        {
+          "metric": "Table 3 하체",
+          "value": "GR00T 87.50 vs WB-WAM 85.68%",
+          "context": "WB-WAM은 overall에서 우세하지만 하체는 GR00T가 더 높다."
+        },
+        {
+          "metric": "Table 4 ScaleBFM",
+          "value": "WB-WAM 21.32 / GR00T 17.35%",
+          "context": "SONIC 기준 각각 62.95/48.88. 별도 출력 표현 학습이 포함된 비교."
+        },
+        {
+          "metric": "Table 5 추적 오차",
+          "value": "1.753 vs 6.895 mm / 0.395 vs 3.030°",
+          "context": "SONIC vs ScaleBFM, 0.1초 window의 5-point 위치오차 및 관절각 RMSE. Figure 5 장애물 통과 80% vs 0%."
+        },
+        {
+          "metric": "§5.4 실물",
+          "value": "4과제×10회/정책",
+          "context": "GR00T·π0.5·WB-WAM을 별도 실물 평가; 그림의 절대 성공률은 수치로 전사하지 않았다."
+        },
+        {
+          "metric": "Table 6 미학습",
+          "value": "GR00T 40.00/5.00, WB-WAM 40.00/1.25%",
+          "context": "물체/조합 일반화 각각 네 과제; overall 22.50/20.63. π0.5 8.75/3.75, MotionWAM 10/0."
+        }
+      ],
+      "evidence_note": "공식 v2 §3–5, Appendix C.1–C.4, Tables 1–6·8, Figures 2·5 실제 원본 이미지 대조. CC BY 4.0. 원저자 보고치. https://arxiv.org/html/2612.01678v2",
+      "comparison": "LIBERO는 테이블 조작의 지식 전이를, LocoMan은 이동·자세·팔 제어의 결합 및 계층형 controller 호환성을 중심으로 본다. UMI처럼 데이터 수집 인터페이스의 역할이 크지만 LocoMan은 시뮬레이션 전신 인간 reference와 로봇 상태를 함께 기록한다.",
+      "reading_guide": [
+        "공식 v2 §3–5, Appendix C.1–C.4, Tables 1–6·8, Figures 2·5 실제 원본 이미지 대조. CC BY 4.0. 원저자 보고치. https://arxiv.org/html/2612.01678v2",
+        "개조 단일 embodiment와 단순화된 손 제어이므로 독립 손가락 dexterity 전반을 대표하지 않는다. 시각 배경 증강은 물리 동역학 다양화를 대체하지 않는다. 사전학습의 데이터 양·종류가 모델마다 달라 WB-WAM의 성능을 인간 동작 사전학습 하나의 원인으로 확정할 수 없다. 모델별 상위 호출 주파수 5Hz 또는 10Hz도 다르다. 성공이 처음 충족된 순간 latch되는 방식은 물체의 안정적인 유지까지 보장하지 않는다. 실물은 네 과제와 제한된 물체; 조합 일반화는 모든 정책이 5% 이하로 낮다. 독립 3DGS 제거 factorial ablation은 검토한 본문에서 보고되지 않는다.",
+        "full success와 subgoal progress 별도, tracking 5-PPE/MPJPE/RPE/JAE, 넘어짐·접촉 실패, 시간 및 paired CI."
+      ],
+      "replication": {
+        "hypothesis": "상위 모델이 잘못 계획한 경우와 저수준 추적이 계획을 실현하지 못한 경우를 분리하면 전신 실패의 원인을 찾을 수 있다.",
+        "setup": "동일 121과제 random seeds와 20 configurations, 동일 G1 geometry. 5/10Hz 정책 호출을 통제하고 시뮬레이션에서 oracle trajectory를 먼저 실행한다.",
+        "baselines": "SONIC/ScaleBFM 각각 human reference oracle, 학습된 high-level, 공통 pose adapter; 3DGS on/off × 물리 randomization on/off, 동일 GPU-hour 비교.",
+        "metrics": "full success와 subgoal progress 별도, tracking 5-PPE/MPJPE/RPE/JAE, 넘어짐·접촉 실패, 시간 및 paired CI.",
+        "risks": "접촉 force와 물체 안정화 구간을 추가 기록하고 실물 이전에 안전 harness·충돌 제한·비상정지 절차를 검증한다."
+      },
+      "related": [
+        "2306.03310",
+        "2503.14734",
+        "2402.10329"
+      ]
+    }
   }
 }
