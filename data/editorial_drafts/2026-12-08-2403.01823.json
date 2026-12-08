@@ -1,0 +1,249 @@
+{
+  "paper": {
+    "id": "2403.01823",
+    "slug": "2403.01823",
+    "title": "RT-H: Action Hierarchies Using Language",
+    "authors": [
+      "Suneel Belkhale",
+      "Tianli Ding",
+      "Ted Xiao",
+      "Pierre Sermanet",
+      "Quan Vuong",
+      "Jonathan Tompson",
+      "Yevgen Chebotar",
+      "Debidatta Dwibedi",
+      "Dorsa Sadigh"
+    ],
+    "published": "2024-03-04",
+    "updated": "2024-03-04",
+    "abstract": "RT-H는 로봇 시연에서 미세 동작 언어를 자동 추출해 과제 지시와 정밀 행동 사이에 학습 가능한 계층을 만들고, 사람의 언어 교정을 통해 정책을 개선한다.",
+    "arxiv_categories": [
+      "cs.RO"
+    ],
+    "source_url": "https://arxiv.org/abs/2403.01823",
+    "pdf_url": "https://arxiv.org/pdf/2403.01823v1",
+    "primary_category": "vla",
+    "categories": [
+      "vla"
+    ],
+    "tags": [
+      "VLA",
+      "Language Motion",
+      "Hierarchical Policy",
+      "Interactive Imitation Learning"
+    ],
+    "featured": true,
+    "curated": true,
+    "origin": "editorial_verified_2026-12-08",
+    "reading_minutes": 18,
+    "summary_ko": "RT-H는 로봇 시연에서 미세 동작 언어를 자동 추출해 과제 지시와 정밀 행동 사이에 학습 가능한 계층을 만들고, 사람의 언어 교정을 통해 정책을 개선한다."
+  },
+  "editorial_content": {
+    "summary_ko": "RT-H는 로봇 시연에서 미세 동작 언어를 자동 추출해 과제 지시와 정밀 행동 사이에 학습 가능한 계층을 만들고, 사람의 언어 교정을 통해 정책을 개선한다.",
+    "reading_minutes": 18,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-08",
+    "editorial_published_at": "2026-12-08",
+    "source_scope_ko": "공식 v1 §III–V 및 Appendix A–D, Tables I–II, 실제 Figure 2·3 이미지 대조. 원저자 보고치이며 독립 재현 아님. https://arxiv.org/html/2403.01823v1",
+    "abstract": "RT-H는 로봇 시연에서 미세 동작 언어를 자동 추출해 과제 지시와 정밀 행동 사이에 학습 가능한 계층을 만들고, 사람의 언어 교정을 통해 정책을 개선한다.",
+    "review": {
+      "one_line": "RT-H는 로봇 시연에서 미세 동작 언어를 자동 추출해 과제 지시와 정밀 행동 사이에 학습 가능한 계층을 만들고, 사람의 언어 교정을 통해 정책을 개선한다.",
+      "problem": "RT-2는 과제와 영상에서 행동을 직접 예측하므로 의미적으로 다른 작업의 공통 동작을 발견하기 어렵다. 병 뚜껑을 닫는 과제와 컵을 옮기는 과제는 명칭은 다르지만 접근, 잡기, 이동을 공유한다. 기존 고수준 LLM 계획은 고정된 primitive를 조합하거나 별도 저수준 모델을 요구하며, 원격조작 기반 교정은 사람에게 정밀 행동을 요구한다. RT-H의 질문은 이 사이를 언어로 표현해 데이터 공유와 오류 교정을 동시에 개선할 수 있는가이다.",
+      "idea": "뚜껑을 닫는 과정에서 그리퍼를 너무 일찍 닫는 로봇에게 팔을 더 앞으로 이동하라고 알려주면 현재 관측과 목표를 조건으로 모델이 실제 이동량과 회전을 결정한다. 이 언어 동작은 고정된 속도 벡터가 아니라 문맥에 따라 바뀌는 학습된 중간 표현이다. Figure 2 왼쪽은 두 질의, 오른쪽은 사람이 중간 동작을 교체하고 재학습하는 과정을 보여 준다.",
+      "method": "자동 언어 라벨 — §III-C: 위치·회전 6축, 베이스 이동 2축, 그리퍼 1축으로 총 9개 성분의 동작을 분석한다. 작은 움직임은 threshold로 제거하고 남은 축의 방향을 크기순으로 문장에 조합한다. 2,500개 이상 동작 표현이 가능하다. 사람이 카메라를 보고 방향을 수작업 분류하는 오류를 피한다.\n\n공유 VLM — Appendix A: PaLI-X 55B encoder-decoder, 22B ViT는 로봇 공동학습에서 동결된다. RT-2와 동일 계열 사전학습을 이용한다. 위치·회전·그리퍼 등 정밀 행동의 각 성분은 256개 bin으로 양자화된다.\n\n두 학습 질의 — 동작 질의 πh(z|o,g)와 행동 질의 πl(a|o,g,z)를 같은 VLM으로 학습한다. 후자는 동작 문장을 encoder prompt에 추가한다. Appendix A: 웹 50%, 동작 질의 25%, 행동 질의 25%, batch 1024, LR 0.001. 정답 z는 자동 라벨에서 얻는다.\n\n비동기 실행 — §IV: 두 질의를 순차 실행하면 큰 모델에서 지연이 증가한다. 상위 질의가 한 step 미래 동작을 예측하도록 학습하고, 현재 행동에는 이전 step 예측 z를 사용한다. 다음 z와 현재 행동을 같은 batch에서 질의한다. 고정 주기 방식도 제안하지만 실험은 비동기 방식이다.\n\n언어 교정 — §IV-A: 사용자가 교정 모드를 선택하고 동작 문장을 행동 질의에 넣는다. VLM이 관측과 과제 문맥에 맞는 정밀 행동을 생성한다. 교정 종료 후 자동으로 동작을 예측한다. 사람이 교정한 성공과 자율 성공은 구분한다.\n\n교정 재학습 — 성공 에피소드의 교정 동작과 관측을 기록하고 교정 데이터에는 동작 질의만 추가한다. 원래 데이터의 두 질의와 웹 데이터를 함께 학습한다. Appendix B: 웹 50%, 원본 동작 23%, 원본 행동 23%, 교정 동작 4%; 교정 샘플 약 50배 upweight. 동일 가중치를 공유하므로 행동 질의가 물리적으로 동결되는 것은 아니다.",
+      "findings": "Figure 3 실물 평균 — 25 / 23 / 35 / 41 / 40%. RT-2, OneHot, Cluster, Joint, RT-H 순. 그림의 표시값. D+K 100K 시연, 8과제×10회, validation action MSE checkpoint 선택.\n\nFigure 3 뚜껑 열기 — Cluster 50%, RT-H 0%. 평균 우위가 개별 정밀 과제 우위를 보장하지 않는다.\n\nTable I Kitchen MSE — 30.2 / 28.22 / 24.9 / 17.9. RT-2, Joint, RT-H, RT-H(GT) 순. Kitchen 70K 학습 및 Kitchen validation. GT는 정답 z.\n\nTable I Diverse MSE — 27.7 / 25.44 / 23.6 / 17.8. D+K 학습, Diverse validation. 위와 같은 순서. 최소 checkpoint MSE이며 성공률이 아니다.\n\n§V-C RT-H 교정 — 40→63%. 8개 과제별 성공 교정 에피소드 30개로 동작 질의를 재학습.\n\n§V-C RT-2-IWR — 25→13%. 동일 에피소드 수의 VR 교정, 한 라운드. 기본 정책도 달라 교정 방식만의 독립 비교가 아니다.\n\n§V-C 행동까지 학습 — 기본 대비 9% 개선(저자 표기). RT-H-InterveneAction. 언어 교정만 학습하는 변형보다 낮고 뚜껑 잡은 뒤 작은 행동을 반복하는 문제가 관찰되었다.\n\nTable II 미학습 물체 — 55→65%. RT-2→RT-H; Kitchen 학습, 50 scenarios, pick 60→70, move 50→60.\n\nAppendix D Fig.9 — 그릇 잡기 20→50%. RT-2 대비 RT-H/Joint의 단계 성공률. 이후 회전 실패로 최종 성공률과 다름.",
+      "limitations": "55B VLM의 네트워크·하드웨어 지연은 소형 VLA와 다르다. 비동기 질의는 동작 전환 시 오차가 생길 수 있다. 과제당 10회 평가이므로 작은 차이를 일반화할 수 없다. Figure 8의 미학습 작업은 사람의 교정이 포함된 정성적 예시이지 완전 자율 zero-shot 통계가 아니다. OneHot·Cluster 비교는 표현 구조 및 라벨 분포가 함께 달라진다. 실제 좌표계와 그리퍼 구성이 바뀐 로봇으로 자동 전이하는지는 검증하지 않았다. 교정 성공 에피소드만 학습에 사용하여 실패 데이터의 편향이 남는다.",
+      "questions": [
+        "라벨 threshold가 전이에 미치는 영향은?",
+        "비동기 질의 지연의 효과는?",
+        "동일 사람 작업 시간에서 교정 효율은?",
+        "언어 표현과 사전학습 어휘의 이득을 어떻게 분리할까?"
+      ]
+    },
+    "deep_dive": {
+      "lead": "RT-2는 과제와 영상에서 행동을 직접 예측하므로 의미적으로 다른 작업의 공통 동작을 발견하기 어렵다. 병 뚜껑을 닫는 과제와 컵을 옮기는 과제는 명칭은 다르지만 접근, 잡기, 이동을 공유한다. 기존 고수준 LLM 계획은 고정된 primitive를 조합하거나 별도 저수준 모델을 요구하며, 원격조작 기반 교정은 사람에게 정밀 행동을 요구한다. RT-H의 질문은 이 사이를 언어로 표현해 데이터 공유와 오류 교정을 동시에 개선할 수 있는가이다.\n\n뚜껑을 닫는 과정에서 그리퍼를 너무 일찍 닫는 로봇에게 팔을 더 앞으로 이동하라고 알려주면 현재 관측과 목표를 조건으로 모델이 실제 이동량과 회전을 결정한다. 이 언어 동작은 고정된 속도 벡터가 아니라 문맥에 따라 바뀌는 학습된 중간 표현이다. Figure 2 왼쪽은 두 질의, 오른쪽은 사람이 중간 동작을 교체하고 재학습하는 과정을 보여 준다.",
+      "pipeline": [
+        {
+          "title": "자동 언어 라벨",
+          "detail": "§III-C: 위치·회전 6축, 베이스 이동 2축, 그리퍼 1축으로 총 9개 성분의 동작을 분석한다. 작은 움직임은 threshold로 제거하고 남은 축의 방향을 크기순으로 문장에 조합한다. 2,500개 이상 동작 표현이 가능하다. 사람이 카메라를 보고 방향을 수작업 분류하는 오류를 피한다.",
+          "io": "proprioception → z"
+        },
+        {
+          "title": "공유 VLM",
+          "detail": "Appendix A: PaLI-X 55B encoder-decoder, 22B ViT는 로봇 공동학습에서 동결된다. RT-2와 동일 계열 사전학습을 이용한다. 위치·회전·그리퍼 등 정밀 행동의 각 성분은 256개 bin으로 양자화된다.",
+          "io": "image + task → VLM"
+        },
+        {
+          "title": "두 학습 질의",
+          "detail": "동작 질의 πh(z|o,g)와 행동 질의 πl(a|o,g,z)를 같은 VLM으로 학습한다. 후자는 동작 문장을 encoder prompt에 추가한다. Appendix A: 웹 50%, 동작 질의 25%, 행동 질의 25%, batch 1024, LR 0.001. 정답 z는 자동 라벨에서 얻는다.",
+          "io": "P(a,z|o,g)=πh(z|o,g)πl(a|o,g,z)"
+        },
+        {
+          "title": "비동기 실행",
+          "detail": "§IV: 두 질의를 순차 실행하면 큰 모델에서 지연이 증가한다. 상위 질의가 한 step 미래 동작을 예측하도록 학습하고, 현재 행동에는 이전 step 예측 z를 사용한다. 다음 z와 현재 행동을 같은 batch에서 질의한다. 고정 주기 방식도 제안하지만 실험은 비동기 방식이다.",
+          "io": "previous z + image → action; next z in parallel"
+        },
+        {
+          "title": "언어 교정",
+          "detail": "§IV-A: 사용자가 교정 모드를 선택하고 동작 문장을 행동 질의에 넣는다. VLM이 관측과 과제 문맥에 맞는 정밀 행동을 생성한다. 교정 종료 후 자동으로 동작을 예측한다. 사람이 교정한 성공과 자율 성공은 구분한다.",
+          "io": "human z replaces predicted z"
+        },
+        {
+          "title": "교정 재학습",
+          "detail": "성공 에피소드의 교정 동작과 관측을 기록하고 교정 데이터에는 동작 질의만 추가한다. 원래 데이터의 두 질의와 웹 데이터를 함께 학습한다. Appendix B: 웹 50%, 원본 동작 23%, 원본 행동 23%, 교정 동작 4%; 교정 샘플 약 50배 upweight. 동일 가중치를 공유하므로 행동 질의가 물리적으로 동결되는 것은 아니다.",
+          "io": "corrected z + original queries → updated model"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "정답 동작의 정보량",
+          "body": "행동에서 추출한 z는 행동에 대한 부분적 oracle이다. 정답 z를 넣은 오프라인 MSE를 자율 성공률처럼 읽으면 안 된다.",
+          "watch": "Table I"
+        },
+        {
+          "title": "조건 위치",
+          "body": "RT-H-Joint는 decoder에서 z 다음 행동을 생성하고 기본 RT-H는 z를 두 번째 encoder 입력에 넣는다. 계산 스케줄과 표현 위치가 달라진다.",
+          "watch": "Appendix A"
+        },
+        {
+          "title": "군집과 자연어",
+          "body": "Cluster는 정규화 행동을 256개 K-means 중심으로 분류한다. OneHot은 기존 언어 동작에 정수 ID를 부여한다. 사전학습된 언어 조합 관계를 활용할 수 있다는 가설을 시험하지만 라벨 분포가 동일하지는 않다.",
+          "watch": "Fig.3"
+        },
+        {
+          "title": "문맥 의존성",
+          "body": "동일한 전진 지시라도 시리얼 디스펜서와 냅킨 디스펜서에서는 회전 및 높이 조정이 다르다. Appendix D Table III은 동일 라벨에서도 다른 행동 성분의 분산이 존재함을 보여 준다.",
+          "watch": "Fig.4"
+        },
+        {
+          "title": "교정의 분포",
+          "body": "교정된 언어를 조건으로 모델이 생성한 행동을 다시 정답처럼 학습할 경우 불필요하게 작은 행동까지 모방할 수 있다. 상위 동작 질의만 학습하는 변형은 이 문제를 줄인다.",
+          "watch": "§V-C"
+        },
+        {
+          "title": "시간 척도",
+          "body": "언어 동작은 장기 소과제보다 훨씬 짧다. 비동기 예측의 장점은 연산 병렬화지만 동작 전환에서 이전 z가 잘못될 수 있다. 이를 실제 실험에서 독립적으로 계측할 필요가 있다.",
+          "watch": "§IV"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Figure 3 실물 평균",
+          "value": "25 / 23 / 35 / 41 / 40%",
+          "context": "RT-2, OneHot, Cluster, Joint, RT-H 순. 그림의 표시값. D+K 100K 시연, 8과제×10회, validation action MSE checkpoint 선택."
+        },
+        {
+          "metric": "Figure 3 뚜껑 열기",
+          "value": "Cluster 50%, RT-H 0%",
+          "context": "평균 우위가 개별 정밀 과제 우위를 보장하지 않는다."
+        },
+        {
+          "metric": "Table I Kitchen MSE",
+          "value": "30.2 / 28.22 / 24.9 / 17.9",
+          "context": "RT-2, Joint, RT-H, RT-H(GT) 순. Kitchen 70K 학습 및 Kitchen validation. GT는 정답 z."
+        },
+        {
+          "metric": "Table I Diverse MSE",
+          "value": "27.7 / 25.44 / 23.6 / 17.8",
+          "context": "D+K 학습, Diverse validation. 위와 같은 순서. 최소 checkpoint MSE이며 성공률이 아니다."
+        },
+        {
+          "metric": "§V-C RT-H 교정",
+          "value": "40→63%",
+          "context": "8개 과제별 성공 교정 에피소드 30개로 동작 질의를 재학습."
+        },
+        {
+          "metric": "§V-C RT-2-IWR",
+          "value": "25→13%",
+          "context": "동일 에피소드 수의 VR 교정, 한 라운드. 기본 정책도 달라 교정 방식만의 독립 비교가 아니다."
+        },
+        {
+          "metric": "§V-C 행동까지 학습",
+          "value": "기본 대비 9% 개선(저자 표기)",
+          "context": "RT-H-InterveneAction. 언어 교정만 학습하는 변형보다 낮고 뚜껑 잡은 뒤 작은 행동을 반복하는 문제가 관찰되었다."
+        },
+        {
+          "metric": "Table II 미학습 물체",
+          "value": "55→65%",
+          "context": "RT-2→RT-H; Kitchen 학습, 50 scenarios, pick 60→70, move 50→60."
+        },
+        {
+          "metric": "Appendix D Fig.9",
+          "value": "그릇 잡기 20→50%",
+          "context": "RT-2 대비 RT-H/Joint의 단계 성공률. 이후 회전 실패로 최종 성공률과 다름."
+        }
+      ],
+      "evidence_note": "공식 v1 §III–V 및 Appendix A–D, Tables I–II, 실제 Figure 2·3 이미지 대조. 원저자 보고치이며 독립 재현 아님. https://arxiv.org/html/2403.01823v1",
+      "comparison": "RT-2의 평면 정책과 달리 RT-H는 미세 언어 동작을 조건으로 정밀 행동을 생성한다. π0.5의 의미적 소과제와도 시간 척도가 다르다. 영상 미래 예측이나 MPC를 추가한 WAM은 아니다.",
+      "reading_guide": [
+        "§III-C 자동 라벨 축과 threshold",
+        "Figure 2의 사용자 개입 경로",
+        "Table I의 GT와 end-to-end MSE",
+        "Appendix B의 데이터 혼합 및 Figure 3의 분모"
+      ],
+      "replication": {
+        "hypothesis": "동일 백본·데이터·계산 예산에서 조합 가능한 언어 동작이 과제 전이와 교정 효율을 높인다.",
+        "setup": "Kitchen/Diverse와 유사한 8개 조작 과제, 훈련/평가 물체 및 초기 상태 분리, 동일 시연과 3 training seeds, 각 50개 고정 평가 초기 상태. 소형 공개 VLM 사용 시 원본 55B 재현이 아닌 축소 실험으로 구분.",
+        "baselines": "flat action, language z, 정수 z, 256-cluster z, GT z; encoder/decoder conditioning, 동기/비동기, 언어/행동/혼합 교정. 교정 총 인력 시간과 초기 실패 상태를 맞춘다.",
+        "metrics": "완수율·단계별 성공률·MSE·p95 지연·동작 전환 오류·교정 횟수·인력 시간·bootstrap CI.",
+        "risks": "성공 에피소드 선택 편향과 action distribution shift를 분리하고, 자율 성공과 인간 개입 성공을 따로 보고한다. 실물 속도 제한 및 충돌 감시를 사용한다."
+      },
+      "related": [
+        "2307.15818",
+        "2504.16054",
+        "2612.05733"
+      ]
+    }
+  },
+  "figure_catalog": {
+    "heading": "RT-H: Action Hierarchies Using Language — 원문 Figure",
+    "intro": "Belkhale 등, 2024, CC BY 4.0. 원본 링크 및 한국어 편집 캡션.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 두 질의와 교정 학습",
+        "verified_caption": "계층적 동작·행동 질의 및 사용자 개입과 교정 재학습 개요",
+        "context": "왼쪽 관측·과제→동작→행동, 오른쪽 사람의 언어 교정→동작 질의 학습. 하나의 VLM이 공유된다.",
+        "steps": [
+          "왼쪽 관측·과제→동작→행동, 오른쪽 사람의 언어 교정→동작 질의 학습. 하나의 VLM이 공유된다.",
+          "https://arxiv.org/html/2403.01823v1"
+        ]
+      },
+      {
+        "number": 3,
+        "display_number": 3,
+        "placement": "findings",
+        "reading_title": "Figure 3 — Diverse+Kitchen 성능",
+        "verified_caption": "어려운 8개 실물 과제의 RT-2와 RT-H 변형 비교",
+        "context": "평균 표시값 RT-2 25, OneHot 23, Cluster 35, Joint 41, RT-H 40. 개별 정밀 과제에는 0%도 있다.",
+        "steps": [
+          "평균 표시값 RT-2 25, OneHot 23, Cluster 35, Joint 41, RT-H 40. 개별 정밀 과제에는 0%도 있다.",
+          "https://arxiv.org/html/2403.01823v1"
+        ]
+      }
+    ]
+  },
+  "figure_extract_status": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2403.01823v1/figures/method_v3.png",
+      "source": "https://arxiv.org/html/2403.01823v1/figures/method_v3.png",
+      "paper_source": "https://arxiv.org/html/2403.01823v1",
+      "caption": "계층적 동작·행동 질의 및 사용자 개입과 교정 재학습 개요",
+      "review": "2026-12-08: original author image opened and caption matched; CC BY 4.0 attribution"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2403.01823v1/figures/phase4_results_v6_old.png",
+      "source": "https://arxiv.org/html/2403.01823v1/figures/phase4_results_v6_old.png",
+      "paper_source": "https://arxiv.org/html/2403.01823v1",
+      "caption": "어려운 8개 실물 과제의 RT-2와 RT-H 변형 비교",
+      "review": "2026-12-08: original author image opened and caption matched; CC BY 4.0 attribution"
+    }
+  }
+}
