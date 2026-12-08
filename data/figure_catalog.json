@@ -2956,5 +2956,35 @@
         ]
       }
     ]
+  },
+  "2403.01823": {
+    "heading": "RT-H: Action Hierarchies Using Language — 원문 Figure",
+    "intro": "Belkhale 등, 2024, CC BY 4.0. 원본 링크 및 한국어 편집 캡션.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 두 질의와 교정 학습",
+        "verified_caption": "계층적 동작·행동 질의 및 사용자 개입과 교정 재학습 개요",
+        "context": "왼쪽 관측·과제→동작→행동, 오른쪽 사람의 언어 교정→동작 질의 학습. 하나의 VLM이 공유된다.",
+        "steps": [
+          "왼쪽 관측·과제→동작→행동, 오른쪽 사람의 언어 교정→동작 질의 학습. 하나의 VLM이 공유된다.",
+          "https://arxiv.org/html/2403.01823v1"
+        ]
+      },
+      {
+        "number": 3,
+        "display_number": 3,
+        "placement": "findings",
+        "reading_title": "Figure 3 — Diverse+Kitchen 성능",
+        "verified_caption": "어려운 8개 실물 과제의 RT-2와 RT-H 변형 비교",
+        "context": "평균 표시값 RT-2 25, OneHot 23, Cluster 35, Joint 41, RT-H 40. 개별 정밀 과제에는 0%도 있다.",
+        "steps": [
+          "평균 표시값 RT-2 25, OneHot 23, Cluster 35, Joint 41, RT-H 40. 개별 정밀 과제에는 0%도 있다.",
+          "https://arxiv.org/html/2403.01823v1"
+        ]
+      }
+    ]
   }
 }

@@ -2123,5 +2123,23 @@
       "caption": "장애물 넘기에서 SONIC과 ScaleBFM의 계획 및 실행",
       "review": "2026-12-07: official HTML author image opened and visually checked; figure number and caption matched; original attributed and linked"
     }
+  },
+  "2403.01823": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2403.01823v1/figures/method_v3.png",
+      "source": "https://arxiv.org/html/2403.01823v1/figures/method_v3.png",
+      "paper_source": "https://arxiv.org/html/2403.01823v1",
+      "caption": "계층적 동작·행동 질의 및 사용자 개입과 교정 재학습 개요",
+      "review": "2026-12-08: original author image opened and caption matched; CC BY 4.0 attribution"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2403.01823v1/figures/phase4_results_v6_old.png",
+      "source": "https://arxiv.org/html/2403.01823v1/figures/phase4_results_v6_old.png",
+      "paper_source": "https://arxiv.org/html/2403.01823v1",
+      "caption": "어려운 8개 실물 과제의 RT-2와 RT-H 변형 비교",
+      "review": "2026-12-08: original author image opened and caption matched; CC BY 4.0 attribution"
+    }
   }
 }
