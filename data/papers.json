@@ -6423,6 +6423,92 @@
       "origin": "editorial_verified_2026-12-08",
       "reading_minutes": 18,
       "summary_ko": "RT-H는 로봇 시연에서 미세 동작 언어를 자동 추출해 과제 지시와 정밀 행동 사이에 학습 가능한 계층을 만들고, 사람의 언어 교정을 통해 정책을 개선한다."
+    },
+    {
+      "id": "2610.30136",
+      "slug": "2610.30136",
+      "title": "Agentic World Action Models",
+      "authors": [
+        "Zhuoyang Liu",
+        "Dantong Niu",
+        "Botong Zhang",
+        "Boning Shao",
+        "Jing Wang",
+        "Ruijie Zheng",
+        "Yuvan Sharma",
+        "Runyu Lu",
+        "Jiaming Liu",
+        "Renrui Zhang",
+        "Roei Herzig",
+        "Yutong Bai",
+        "Ken Goldberg",
+        "Danfei Xu",
+        "Yuke Zhu",
+        "Guanzhi Wang",
+        "Linxi \"Jim\" Fan",
+        "Trevor Darrell"
+      ],
+      "published": "2026-10-21",
+      "updated": "2026-10-21",
+      "abstract": "AW-0는 재사용 가능한 스킬 프로그램을 미래 영상 및 연속 행동과 함께 복원하여, 의미 계획이 물리 예측과 제어에 개입하게 하는 세계행동모델이다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2610.30136",
+      "pdf_url": "https://arxiv.org/pdf/2610.30136v1",
+      "primary_category": "wam",
+      "categories": [
+        "wam"
+      ],
+      "tags": [
+        "World-Action Model",
+        "Code-as-Policy",
+        "Joint Denoising",
+        "Mixture-of-Transformers"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-08",
+      "reading_minutes": 20,
+      "summary_ko": "AW-0는 재사용 가능한 스킬 프로그램을 미래 영상 및 연속 행동과 함께 복원하여, 의미 계획이 물리 예측과 제어에 개입하게 하는 세계행동모델이다.",
+      "project_url": "https://agentic-wam.github.io/"
+    },
+    {
+      "id": "2404.12377",
+      "slug": "2404.12377",
+      "title": "RoboDreamer: Learning Compositional World Models for Robot Imagination",
+      "authors": [
+        "Siyuan Zhou",
+        "Yilun Du",
+        "Jiaben Chen",
+        "Yandong Li",
+        "Dit-Yan Yeung",
+        "Chuang Gan"
+      ],
+      "published": "2024-04-18",
+      "updated": "2024-04-18",
+      "abstract": "RoboDreamer는 언어의 동작과 공간 관계를 나누어 하나의 미래 영상에 결합하고, 별도 역동역학 정책으로 실제 행동을 복원하는 조합적 세계모델이다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2404.12377",
+      "pdf_url": "https://arxiv.org/pdf/2404.12377v1",
+      "primary_category": "wam",
+      "categories": [
+        "wam"
+      ],
+      "tags": [
+        "World-Action Model",
+        "Compositional Diffusion",
+        "Video Planning",
+        "Inverse Dynamics"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-08",
+      "reading_minutes": 20,
+      "summary_ko": "RoboDreamer는 언어의 동작과 공간 관계를 나누어 하나의 미래 영상에 결합하고, 별도 역동역학 정책으로 실제 행동을 복원하는 조합적 세계모델이다.",
+      "project_url": "https://robovideo.github.io/"
     }
   ]
 }

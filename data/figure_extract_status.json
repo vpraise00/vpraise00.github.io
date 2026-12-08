@@ -2141,5 +2141,41 @@
       "caption": "어려운 8개 실물 과제의 RT-2와 RT-H 변형 비교",
       "review": "2026-12-08: original author image opened and caption matched; CC BY 4.0 attribution"
     }
+  },
+  "2610.30136": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2610.30136v1/method_v6_0926.png",
+      "source": "https://arxiv.org/html/2610.30136v1/method_v6_0926.png",
+      "paper_source": "https://arxiv.org/html/2610.30136v1",
+      "caption": "세 전문가 공동 denoising 및 실행 방식",
+      "review": "2026-12-08: official HTML original author image opened visually and matched to figure number and caption; source attribution and link retained"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2610.30136v1/code_label_pipeline_v3_1003.png",
+      "source": "https://arxiv.org/html/2610.30136v1/code_label_pipeline_v3_1003.png",
+      "paper_source": "https://arxiv.org/html/2610.30136v1",
+      "caption": "자동 스킬 발견 및 프로그램 주석",
+      "review": "2026-12-08: official HTML original author image opened visually and matched to figure number and caption; source attribution and link retained"
+    }
+  },
+  "2404.12377": {
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2404.12377v1/method_new1.png",
+      "source": "https://arxiv.org/html/2404.12377v1/method_new1.png",
+      "paper_source": "https://arxiv.org/html/2404.12377v1",
+      "caption": "문구와 이미지 조건의 조합적 영상 복원",
+      "review": "2026-12-08: official HTML original author image opened visually and matched to figure number and caption; source attribution and link retained"
+    },
+    "6": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2404.12377v1/rlbench_demo1.png",
+      "source": "https://arxiv.org/html/2404.12377v1/rlbench_demo1.png",
+      "paper_source": "https://arxiv.org/html/2404.12377v1",
+      "caption": "RLBench 조작 과정 시각화",
+      "review": "2026-12-08: official HTML original author image opened visually and matched to figure number and caption; source attribution and link retained"
+    }
   }
 }

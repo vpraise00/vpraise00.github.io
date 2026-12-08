@@ -1,0 +1,430 @@
+[
+  {
+    "id": "2610.30136",
+    "title": "Agentic World Action Models",
+    "source_url": "https://arxiv.org/html/2610.30136v1",
+    "editorial_entry": {
+      "summary_ko": "AW-0는 재사용 가능한 스킬 프로그램을 미래 영상 및 연속 행동과 함께 복원하여, 의미 계획이 물리 예측과 제어에 개입하게 하는 세계행동모델이다.",
+      "reading_minutes": 20,
+      "featured": true,
+      "curated": true,
+      "editorial_verified": true,
+      "editorial_status": "source_crosschecked",
+      "reviewed_at": "2026-12-08",
+      "editorial_published_at": "2026-12-08",
+      "source_scope_ko": "공식 arXiv HTML v1 https://arxiv.org/html/2610.30136v1; §2–3, Appendix A 및 L, Tables 1–6, 실제 Figure 2·3 대조. 결과는 원저자 보고치이며 독립 재현하지 않았다.",
+      "abstract": "AW-0는 재사용 가능한 스킬 프로그램을 미래 영상 및 연속 행동과 함께 복원하여, 의미 계획이 물리 예측과 제어에 개입하게 하는 세계행동모델이다.",
+      "review": {
+        "one_line": "AW-0는 재사용 가능한 스킬 프로그램을 미래 영상 및 연속 행동과 함께 복원하여, 의미 계획이 물리 예측과 제어에 개입하게 하는 세계행동모델이다.",
+        "problem": "미래 영상을 잘 예측하는 WAM도 어떤 도구를 어느 순서로 사용해야 하는지 명시적으로 표현하지 못할 수 있다. 반대로 코드 기반 로봇 에이전트는 재사용 가능한 스킬을 호출하지만 학습된 접촉 동역학에 직접 연결되지 않는다. AW-0는 두 접근의 간극을 코드·영상·행동의 공동 생성으로 줄인다. 비교 대상은 단순히 더 큰 정책이 아니라 계획을 저수준 운동과 어떻게 결합하는가이다.",
+        "idea": "예를 들어 지정된 과일만 접시에 옮기려면 대상의 종류, 잡는 손, 목표 위치를 정해야 하고 실제 접근 방향과 그리퍼 타이밍도 맞춰야 한다. Figure 2 상단의 프로그램은 이런 의미적 결정의 중간 표현이며 실제 운동은 행동 전문가가 출력한다. 기본 모드에서는 코드를 실행하지 않는다는 사실이 중요하다. 코드가 실행 가능한 형태라는 것과 실행 중 물리적 안전이 보장된다는 것은 다른 주장이다.",
+        "method": "스킬 라벨 생성 — §2.3, Fig.3: 과제당 한 에피소드를 뽑아 Gemini 3.1 Pro가 선언형 API에 맞춘 프로그램을 작성하고 Claude Code/Opus 4.8이 반복 패턴을 추출한다. YAM 23개, 일인칭 인간 데이터 27개 스킬을 확정한 뒤 접촉 및 운동 근거가 맞으면 코드 캐시를 재사용한다. 약 2,000시간 YAM과 1,000시간 인간 영상을 공동학습한다.\n\n입력과 공통 공간 — Appendix A Table 5: 3개 224×320 관측, 언어, 로봇 상태, 이전 코드 메모리. 각 손은 말단 위치3+회전6+손가락22+그리퍼1로 32차원, 총64차원. 상태는 절대값, 청크의 말단 자세는 첫 프레임 대비 변화, 손가락·그리퍼는 절대 목표값이다. 미사용 축은 0으로 유지한다. RoboTwin은 14D.\n\n세 전문가의 결합 — SDAR-1.7B 코드 백본과 frozen Qwen3-VL ViT, Cosmos-Predict2.5-2B 영상 DiT, 처음부터 학습하는 행동 DiT. 각 28층, 공통 attention 폭 2048. 영상은 Wan2.2 VAE의 48채널 latent, 9프레임(0,4,…,32), 행동 길이32. 전문가 내부 양방향, 전문가 간 C→V→A 블록 인과 마스크를 사용한다.\n\n학습 손실과 잡음 분포 — 영상·행동은 flow matching velocity, 코드는 무작위 마스킹 위치 CE. 영상 잡음은 사전학습 Beta(7,1) 기반 분포와 균등 분포를 0.5씩 섞고 중요도 가중치를 목적별로 구분한다. Table 6의 손실 가중치 영상/코드/행동은 1/0.5/1, importance clip 4, pretraining 48 H100, effective batch 2592, 1 epoch.\n\n공동 복원 추론 — 128개 마스크 토큰 캔버스를 기본 4단계 공동 복원에서 신뢰도 높은 위치부터 확정한다. 영상은 UniPC, 행동은 Euler solver. 이전 프로그램은 학습 가능한 슬롯에 압축하며 episode마다 초기화한다. 기본 모드는 복원된 코드로 행동 예측을 조건화하되 로봇에는 연속 행동 청크만 보낸다.\n\n혼합 제어 — 선택적 hybrid 모드에서 코드의 유효성과 과제 진행 조건을 검사하고 통과하면 primitive API를 실행한다. 실패하면 동일 forward pass에서 예측한 청크를 사용한다. §3.1의 시뮬레이션 hybrid는 별도 CaP 생성 시연을 사용하므로 실행 전략만 바꾼 독립 비교가 아니다. 실물은 동일 후속학습 모델의 수건 과제로 비교한다.",
+        "findings": "Table 1 RoboTwin Clean — 80.8%. AW-0; π0.5 54.9, DreamZero 33.6, EgoScale 26.2, WLA 64.8. 50과제, 과제당 clean 학습 시연50개 및 평가50회.\n\nTable 1 RoboTwin Random — 20.6%. π0.5 27.7, DreamZero 17.6, EgoScale 2.9, WLA 3.6. 배경·조명·테이블·방해물 랜덤화; 기본 AW-0가 π0.5보다 낮다.\n\nTable 1 Hybrid — 63.1 / 29.2%. Clean/Random. 평균46.2%, 기본50.7%; 별도 CaP 시연으로 학습한 조건이므로 실행기만의 효과가 아니다.\n\nTable 2 실물 평균 rubric — 71.1 / 46.0 / 43.6%. AW-0 / DreamZero / π0.5; WLA39.9, EgoScale35.9. 두 플랫폼8과제, 과제당 시연100개, 3학습 seed×16 rollouts. 부분점수 포함.\n\nTable 2 카드 배분 — 58.3 / 37.1 / 13.1%. AW-0 / DreamZero / π0.5. 손가락 정밀 조작의 단계별 rubric이지 전체 완수율이 아니다.\n\nTable 3 ViT vs VAE — 71.1 / 55.6%. 동일 8과제 rubric, 3×16회. 배낭 채우기는64.6 /39.6.\n\nTable 4 Joint vs AR — 71.1 / 54.5%. 7/8 과제에서 공동 복원이 높음. 전구 교체는75.0 vs79.2로 AR 우위.\n\n§3.2 실물 hybrid — 90.6 / 84.4%. 수건 접기/쌓기, 같은 후속학습 모델 및 rubric. YAM만 검증.\n\nFig.6 추론 지연 — 0.23 / 0.55 / 0.19초. 공동 복원 / AR / 코드 제거, RTX5090; 시각 인코딩·영상 디코딩·행동 후처리 포함. 모터 제어주파수와 다름.",
+        "limitations": "정확한 실물 완료율 대신 rubric 점수를 제시한다. 시뮬레이션 Random에서 기본 모델은 20.6%로 매우 낮으며 Clean의 성과를 개방 환경 일반화로 읽을 수 없다. 코드는 자동 주석의 정확성과 스킬 라이브러리 범위에 의존한다. 혼합 방식의 clean 성능 하락은 단순 구문 유효성만으로 실행 방식을 정하는 문제가 있음을 보여 준다. 실물 dexterous-hand hybrid와 온라인 지속학습은 검증되지 않았다. 원문 Appendix L도 이 제한을 명시한다.",
+        "questions": [
+          "동일 영상·행동 백본, 데이터, 연산 예산에서 C→V→A 코드 계획이 의미 일반화와 접촉 제어를 함께 개선한다.",
+          "RoboTwin 50 clean 시연/과제, 50개 평가 초기상태/조건, 3 training seeds. 원래 시연과 CaP 생성 시연을 따로 분리하고 실물 수건·과일·카드 과제는 원본 rubric과 완수율을 모두 기록한다.",
+          "V→A, V→C→A, C→V→A; AR/마스크 복원; 주석/스킬 제거, ViT/VAE; 동일 시연으로 direct/hybrid/신뢰도 기반 hybrid 비교. 코드 정답 및 무작위 프로그램 개입으로 의미 조건 효과를 분리.",
+          "완수율, 부분점수, 대상 선택 정확도, 프로그램 인수 오류율, 접촉 실패율, 초기상태별 paired CI, GPU 시간 및 p95 end-to-end 지연.",
+          "평가의 프로그램 라벨 누수 금지, CaP 데이터 차이 통제, 코드 실행은 검증된 제한 API·작업공간·속도 제한에서 수행한다. 실패 후 자동 실행 재시도를 제한하고 자율 완료와 복구 개입을 별도 보고한다."
+        ]
+      },
+      "deep_dive": {
+        "lead": "미래 영상을 잘 예측하는 WAM도 어떤 도구를 어느 순서로 사용해야 하는지 명시적으로 표현하지 못할 수 있다. 반대로 코드 기반 로봇 에이전트는 재사용 가능한 스킬을 호출하지만 학습된 접촉 동역학에 직접 연결되지 않는다. AW-0는 두 접근의 간극을 코드·영상·행동의 공동 생성으로 줄인다. 비교 대상은 단순히 더 큰 정책이 아니라 계획을 저수준 운동과 어떻게 결합하는가이다.\n\n예를 들어 지정된 과일만 접시에 옮기려면 대상의 종류, 잡는 손, 목표 위치를 정해야 하고 실제 접근 방향과 그리퍼 타이밍도 맞춰야 한다. Figure 2 상단의 프로그램은 이런 의미적 결정의 중간 표현이며 실제 운동은 행동 전문가가 출력한다. 기본 모드에서는 코드를 실행하지 않는다는 사실이 중요하다. 코드가 실행 가능한 형태라는 것과 실행 중 물리적 안전이 보장된다는 것은 다른 주장이다.",
+        "pipeline": [
+          {
+            "title": "스킬 라벨 생성",
+            "detail": "§2.3, Fig.3: 과제당 한 에피소드를 뽑아 Gemini 3.1 Pro가 선언형 API에 맞춘 프로그램을 작성하고 Claude Code/Opus 4.8이 반복 패턴을 추출한다. YAM 23개, 일인칭 인간 데이터 27개 스킬을 확정한 뒤 접촉 및 운동 근거가 맞으면 코드 캐시를 재사용한다. 약 2,000시간 YAM과 1,000시간 인간 영상을 공동학습한다.",
+            "io": "trajectory → aligned program slices"
+          },
+          {
+            "title": "입력과 공통 공간",
+            "detail": "Appendix A Table 5: 3개 224×320 관측, 언어, 로봇 상태, 이전 코드 메모리. 각 손은 말단 위치3+회전6+손가락22+그리퍼1로 32차원, 총64차원. 상태는 절대값, 청크의 말단 자세는 첫 프레임 대비 변화, 손가락·그리퍼는 절대 목표값이다. 미사용 축은 0으로 유지한다. RoboTwin은 14D.",
+            "io": "observations, instruction, state, memory → tokens"
+          },
+          {
+            "title": "세 전문가의 결합",
+            "detail": "SDAR-1.7B 코드 백본과 frozen Qwen3-VL ViT, Cosmos-Predict2.5-2B 영상 DiT, 처음부터 학습하는 행동 DiT. 각 28층, 공통 attention 폭 2048. 영상은 Wan2.2 VAE의 48채널 latent, 9프레임(0,4,…,32), 행동 길이32. 전문가 내부 양방향, 전문가 간 C→V→A 블록 인과 마스크를 사용한다.",
+            "io": "code → video → action attention"
+          },
+          {
+            "title": "학습 손실과 잡음 분포",
+            "detail": "영상·행동은 flow matching velocity, 코드는 무작위 마스킹 위치 CE. 영상 잡음은 사전학습 Beta(7,1) 기반 분포와 균등 분포를 0.5씩 섞고 중요도 가중치를 목적별로 구분한다. Table 6의 손실 가중치 영상/코드/행동은 1/0.5/1, importance clip 4, pretraining 48 H100, effective batch 2592, 1 epoch.",
+            "io": "mixed noise → weighted losses"
+          },
+          {
+            "title": "공동 복원 추론",
+            "detail": "128개 마스크 토큰 캔버스를 기본 4단계 공동 복원에서 신뢰도 높은 위치부터 확정한다. 영상은 UniPC, 행동은 Euler solver. 이전 프로그램은 학습 가능한 슬롯에 압축하며 episode마다 초기화한다. 기본 모드는 복원된 코드로 행동 예측을 조건화하되 로봇에는 연속 행동 청크만 보낸다.",
+            "io": "masked code + noisy video/action → chunk"
+          },
+          {
+            "title": "혼합 제어",
+            "detail": "선택적 hybrid 모드에서 코드의 유효성과 과제 진행 조건을 검사하고 통과하면 primitive API를 실행한다. 실패하면 동일 forward pass에서 예측한 청크를 사용한다. §3.1의 시뮬레이션 hybrid는 별도 CaP 생성 시연을 사용하므로 실행 전략만 바꾼 독립 비교가 아니다. 실물은 동일 후속학습 모델의 수건 과제로 비교한다.",
+            "io": "valid code ? primitive execution : action chunk"
+          }
+        ],
+        "mechanisms": [
+          {
+            "title": "코드의 인과적 위치",
+            "body": "C→V→A는 영상도 프로그램을 읽게 한다. V→C→A는 이미 예측된 영상에 따라 코드를 만들지만 코드가 영상 예측을 수정할 수 없다. 블록 마스크가 정보의 방향을 결정한다.",
+            "watch": "Fig.2, Fig.5"
+          },
+          {
+            "title": "이산·연속 잡음의 공존",
+            "body": "프로그램 토큰을 마스크하는 비율과 영상·행동의 연속 잡음 수준을 각각 샘플링한다. 코드에 연속 Gaussian velocity를 직접 회귀하는 방식이 아니다.",
+            "watch": "Eq.4–6"
+          },
+          {
+            "title": "중요도 가중",
+            "body": "영상 손실은 원래 고잡음 분포를 보존하고 코드·행동은 균등 잡음 참조분포를 따른다. 잡음 혼합만 적용한 모델과 가중까지 적용한 모델을 구분해 재현할 필요가 있다.",
+            "watch": "§2.2"
+          },
+          {
+            "title": "의미 시각 특징",
+            "body": "코드에 픽셀 복원 목적의 VAE 대신 ViT를 사용하면 실물 평균 rubric이 55.6→71.1로 증가한다. 관측의 해상도, 사전학습, 토큰 표현도 함께 달라지는 비교다.",
+            "watch": "Table 3"
+          },
+          {
+            "title": "계획 표현의 해석",
+            "body": "주석 없는 코드보다 완전한 프로그램이 8개 과제에서 높았고, 재사용 스킬 호출을 없앤 경우에도 저하되었다. 이는 주석과 스킬 추상화가 유용하다는 근거이지 모든 코드가 정확하다는 뜻은 아니다.",
+            "watch": "Fig.7"
+          },
+          {
+            "title": "동작 성공과 코드 정답",
+            "body": "부록 L은 올바른 스킬 선택에도 잘못된 인수가 나올 수 있다고 밝힌다. 프로그램 구문 유효성, 대상 인수 정확도, 실행 가능성, 최종 성공을 각각 기록해야 한다.",
+            "watch": "Appendix F,L"
+          }
+        ],
+        "evidence": [
+          {
+            "metric": "Table 1 RoboTwin Clean",
+            "value": "80.8%",
+            "context": "AW-0; π0.5 54.9, DreamZero 33.6, EgoScale 26.2, WLA 64.8. 50과제, 과제당 clean 학습 시연50개 및 평가50회."
+          },
+          {
+            "metric": "Table 1 RoboTwin Random",
+            "value": "20.6%",
+            "context": "π0.5 27.7, DreamZero 17.6, EgoScale 2.9, WLA 3.6. 배경·조명·테이블·방해물 랜덤화; 기본 AW-0가 π0.5보다 낮다."
+          },
+          {
+            "metric": "Table 1 Hybrid",
+            "value": "63.1 / 29.2%",
+            "context": "Clean/Random. 평균46.2%, 기본50.7%; 별도 CaP 시연으로 학습한 조건이므로 실행기만의 효과가 아니다."
+          },
+          {
+            "metric": "Table 2 실물 평균 rubric",
+            "value": "71.1 / 46.0 / 43.6%",
+            "context": "AW-0 / DreamZero / π0.5; WLA39.9, EgoScale35.9. 두 플랫폼8과제, 과제당 시연100개, 3학습 seed×16 rollouts. 부분점수 포함."
+          },
+          {
+            "metric": "Table 2 카드 배분",
+            "value": "58.3 / 37.1 / 13.1%",
+            "context": "AW-0 / DreamZero / π0.5. 손가락 정밀 조작의 단계별 rubric이지 전체 완수율이 아니다."
+          },
+          {
+            "metric": "Table 3 ViT vs VAE",
+            "value": "71.1 / 55.6%",
+            "context": "동일 8과제 rubric, 3×16회. 배낭 채우기는64.6 /39.6."
+          },
+          {
+            "metric": "Table 4 Joint vs AR",
+            "value": "71.1 / 54.5%",
+            "context": "7/8 과제에서 공동 복원이 높음. 전구 교체는75.0 vs79.2로 AR 우위."
+          },
+          {
+            "metric": "§3.2 실물 hybrid",
+            "value": "90.6 / 84.4%",
+            "context": "수건 접기/쌓기, 같은 후속학습 모델 및 rubric. YAM만 검증."
+          },
+          {
+            "metric": "Fig.6 추론 지연",
+            "value": "0.23 / 0.55 / 0.19초",
+            "context": "공동 복원 / AR / 코드 제거, RTX5090; 시각 인코딩·영상 디코딩·행동 후처리 포함. 모터 제어주파수와 다름."
+          }
+        ],
+        "evidence_note": "공식 arXiv HTML v1 https://arxiv.org/html/2610.30136v1; §2–3, Appendix A 및 L, Tables 1–6, 실제 Figure 2·3 대조. 결과는 원저자 보고치이며 독립 재현하지 않았다.",
+        "comparison": "Next-WAM의 언어 이해·영상·행동 전문가와 비교하면 AW-0는 계획 자체를 실행 가능한 프로그램으로 표현하고 이산 마스크 복원으로 연속 생성과 결합한다. RT-H의 짧은 언어 동작과 달리 스킬 호출 및 인수를 표현하며, 기본 제어 모드와 선택적 직접 코드 실행을 구분한다.",
+        "reading_guide": [
+          "세 전문가 공동 denoising 및 실행 방식",
+          "자동 스킬 발견 및 프로그램 주석",
+          "정확한 실물 완료율 대신 rubric 점수를 제시한다. 시뮬레이션 Random에서 기본 모델은 20.6%로 매우 낮으며 Clean의 성과를 개방 환경 일반화로 읽을 수 없다. 코드는 자동 주석의 정확성과 스킬 라이브러리 범위에 의존한다. 혼합 방식의 clean 성능 하락은 단순 구문 유효성만으로 실행 방식을 정하는 문제가 있음을 보여 준다. 실물 dexterous-hand hybrid와 온라인 지속학습은 검증되지 않았다. 원문 Appendix L도 이 제한을 명시한다.",
+          "완수율, 부분점수, 대상 선택 정확도, 프로그램 인수 오류율, 접촉 실패율, 초기상태별 paired CI, GPU 시간 및 p95 end-to-end 지연."
+        ],
+        "replication": {
+          "hypothesis": "동일 영상·행동 백본, 데이터, 연산 예산에서 C→V→A 코드 계획이 의미 일반화와 접촉 제어를 함께 개선한다.",
+          "setup": "RoboTwin 50 clean 시연/과제, 50개 평가 초기상태/조건, 3 training seeds. 원래 시연과 CaP 생성 시연을 따로 분리하고 실물 수건·과일·카드 과제는 원본 rubric과 완수율을 모두 기록한다.",
+          "baselines": "V→A, V→C→A, C→V→A; AR/마스크 복원; 주석/스킬 제거, ViT/VAE; 동일 시연으로 direct/hybrid/신뢰도 기반 hybrid 비교. 코드 정답 및 무작위 프로그램 개입으로 의미 조건 효과를 분리.",
+          "metrics": "완수율, 부분점수, 대상 선택 정확도, 프로그램 인수 오류율, 접촉 실패율, 초기상태별 paired CI, GPU 시간 및 p95 end-to-end 지연.",
+          "risks": "평가의 프로그램 라벨 누수 금지, CaP 데이터 차이 통제, 코드 실행은 검증된 제한 API·작업공간·속도 제한에서 수행한다. 실패 후 자동 실행 재시도를 제한하고 자율 완료와 복구 개입을 별도 보고한다."
+        },
+        "related": [
+          "2612.05971",
+          "2403.01823",
+          "2504.16054"
+        ]
+      }
+    },
+    "figure_catalog": {
+      "heading": "Agentic World Action Models — 공식 원문 Figure",
+      "intro": "원저자 이미지, 원문 링크 및 한국어 편집 설명. 그림은 수정하지 않고 출처를 연결한다.",
+      "figures": [
+        {
+          "number": 2,
+          "display_number": 2,
+          "placement": "method",
+          "reading_title": "Figure 2 — 세 전문가 공동 denoising 및 실행 방식",
+          "verified_caption": "세 전문가 공동 denoising 및 실행 방식",
+          "context": "상단의 ViT/VAE 입력과 C·V·A 전문가를 보고, 하단의 마스크 복원과 연속 velocity 업데이트를 대조한다. 오른쪽 pure/hybrid 분기는 같은 코드 출력을 쓰더라도 실행 경로가 다름을 보여 준다.",
+          "steps": [
+            "상단의 ViT/VAE 입력과 C·V·A 전문가를 보고, 하단의 마스크 복원과 연속 velocity 업데이트를 대조한다. 오른쪽 pure/hybrid 분기는 같은 코드 출력을 쓰더라도 실행 경로가 다름을 보여 준다.",
+            "https://arxiv.org/html/2610.30136v1"
+          ]
+        },
+        {
+          "number": 3,
+          "display_number": 3,
+          "placement": "idea",
+          "reading_title": "Figure 3 — 자동 스킬 발견 및 프로그램 주석",
+          "verified_caption": "자동 스킬 발견 및 프로그램 주석",
+          "context": "상단의 primitive API 및 coding agent가 coordinator를 거쳐 스킬 라이브러리를 만든다. 하단의 동결된 라이브러리와 접촉·운동 매칭 캐시는 데이터 규모를 늘리는 방법이지 실행 중 학습이 아니다.",
+          "steps": [
+            "상단의 primitive API 및 coding agent가 coordinator를 거쳐 스킬 라이브러리를 만든다. 하단의 동결된 라이브러리와 접촉·운동 매칭 캐시는 데이터 규모를 늘리는 방법이지 실행 중 학습이 아니다.",
+            "https://arxiv.org/html/2610.30136v1"
+          ]
+        }
+      ]
+    },
+    "figure_extract_status": {
+      "2": {
+        "method": "arxiv_html_exact_figure",
+        "remote_url": "https://arxiv.org/html/2610.30136v1/method_v6_0926.png",
+        "source": "https://arxiv.org/html/2610.30136v1/method_v6_0926.png",
+        "paper_source": "https://arxiv.org/html/2610.30136v1",
+        "caption": "세 전문가 공동 denoising 및 실행 방식",
+        "review": "2026-12-08: official HTML original author image opened visually and matched to figure number and caption; source attribution and link retained"
+      },
+      "3": {
+        "method": "arxiv_html_exact_figure",
+        "remote_url": "https://arxiv.org/html/2610.30136v1/code_label_pipeline_v3_1003.png",
+        "source": "https://arxiv.org/html/2610.30136v1/code_label_pipeline_v3_1003.png",
+        "paper_source": "https://arxiv.org/html/2610.30136v1",
+        "caption": "자동 스킬 발견 및 프로그램 주석",
+        "review": "2026-12-08: official HTML original author image opened visually and matched to figure number and caption; source attribution and link retained"
+      }
+    }
+  },
+  {
+    "id": "2404.12377",
+    "title": "RoboDreamer: Learning Compositional World Models for Robot Imagination",
+    "source_url": "https://arxiv.org/html/2404.12377v1",
+    "editorial_entry": {
+      "summary_ko": "RoboDreamer는 언어의 동작과 공간 관계를 나누어 하나의 미래 영상에 결합하고, 별도 역동역학 정책으로 실제 행동을 복원하는 조합적 세계모델이다.",
+      "reading_minutes": 20,
+      "featured": true,
+      "curated": true,
+      "editorial_verified": true,
+      "editorial_status": "source_crosschecked",
+      "reviewed_at": "2026-12-08",
+      "editorial_published_at": "2026-12-08",
+      "source_scope_ko": "공식 arXiv HTML v1 https://arxiv.org/html/2404.12377v1; §2–4, Appendix A–B, Tables 1–4, 실제 Figure 3·6 대조. 결과는 원저자 보고치이며 독립 재현하지 않았다.",
+      "abstract": "RoboDreamer는 언어의 동작과 공간 관계를 나누어 하나의 미래 영상에 결합하고, 별도 역동역학 정책으로 실제 행동을 복원하는 조합적 세계모델이다.",
+      "review": {
+        "one_line": "RoboDreamer는 언어의 동작과 공간 관계를 나누어 하나의 미래 영상에 결합하고, 별도 역동역학 정책으로 실제 행동을 복원하는 조합적 세계모델이다.",
+        "problem": "로봇 영상 생성에서는 보기 좋은 영상보다 지정된 물체를 지정된 위치에 놓는 것이 중요하다. 기존 단일 문장 조건 모델은 학습 시 자주 등장한 물체 관계를 재현하는 경향이 있어 새로운 조합의 지시에서 다른 물체나 위치를 선택한다. RoboDreamer는 모든 지시 조합을 시연해야 하는 부담을 줄이려 하지만, 조각의 분포를 학습했다고 해서 서로 충돌하는 조건까지 해결한다는 보장은 없다.",
+        "idea": "물병을 아래 서랍에 넣으라는 지시를 물병을 놓는 동작과 아래 서랍이라는 관계로 나누어 각각 영상에 조건을 건다. Figure 3에서는 오렌지 집기, 아래 서랍, 조리대에 놓기, 목표 이미지가 동일한 noisy video를 복원하는 과정에 함께 작용한다. 각 문구마다 따로 영상을 만들어 이어 붙이는 것이 아니며, 조건을 합친 단일 시간 궤적을 얻는다. 이후 실제 움직임은 별도의 역동역학 모델이 담당한다.",
+        "method": "문장 분해 — §3.1: 사전학습된 constituency parser와 규칙으로 동사구와 전치사구를 추출한다. 물체 조작과 상대 위치를 별도 조건으로 사용한다. 문장 전체를 한 embedding으로 입력하는 baseline과 대비된다.\n\n조건 인코딩 — §4.1: T5-XXL 언어 특징, 사전학습 Stable Diffusion 영상/이미지 조건 모듈, PerceiverSampler 및 U-Net cross-attention을 이용한다. 첫 관측 프레임을 noisy frames와 결합해 배경 일관성을 유지한다.\n\n조합 점수 학습 — Eq.1은 각 조건부 영상 밀도의 1/N 제곱을 곱한 형태. 로그 밀도 gradient의 평균이 noise prediction 평균으로 연결된다. Eq.4는 M개 무작위 부분집합을 뽑아 평균 noise prediction과 실제 Gaussian noise의 제곱오차를 학습한다.\n\n영상 모델 규모 — Appendix A.1: U-Net 4개 ResNetBlock, base channel128, multiplier [1,2,4,8], encoder 마지막과 decoder 첫 block에 temporal attention. 약100 V100, batch256, LR5e-5. 8프레임64×64부터 128,256 해상도로 단계적으로 확대한다.\n\n다중 조건 추론 — Eq.5–6: 이미지·스케치를 언어 조건과 함께 추가할 수 있다. Algorithm 2는 Gaussian noise부터 시작해 unconditional prediction에 각 조건부 차이를 guidance weight로 더하고 반복 복원한다. 문구 수에 따른 가중치 정규화는 pseudocode에 명시되지 않는다.\n\n행동 복원과 폐루프 — §2.2 및 Appendix A.2: ResNet18+MLP 역동역학은 인접 영상 두 프레임과 현재 상태를 입력으로 실제 행동을 출력한다. Adam LR1e-4, 10K steps. 실제 관측으로 주기적으로 새 영상 계획을 만들며 누적 오차를 줄인다. 재계획 간격의 정확한 값은 본문에 없다.",
+        "findings": "Table 1 미학습 지시 — 81.3 / 68.8 / 50.1 / 46.9. RoboDreamer / parser 제거 / HiP / AVDC. RT-1 약70K 시연, 500 과제; 무작위 미학습 지시. 사람의 이진 영상 판정 점수, 단위 % 명시 없음.\n\nTable 1 학습 지시 — 90.1 / 85.5 / 70.3 / 63.1. 위와 같은 순서, 언어 입력만 사용. Appendix A.2: 전체 약128개 샘플, 20개 이상 prompt, 샘플당 평가자 최소3인.\n\nTable 2 Human — 81.3 / 94.7 / 95.8. 텍스트 / 텍스트+스케치 / 텍스트+목표 사진; 각 조건 추가 정보량이 다름.\n\nTable 2 FVD — 487.8 / 454.7 / 444.3. 동일 세 조건. AVDC 517.1; 낮을수록 좋은 영상 분포 지표.\n\nTable 4 IMO — 63.5 / 72.5 / 78.1. 텍스트 / 스케치 / 목표 사진; GroundingDino 검출 box IoU 기반. 검출 threshold·집계 상세는 미기재.\n\nTable 3 RLBench 평균 — 49.3 / 44.2 / 41.0 / 31.6. RoboDreamer / Hiveformer / UniPi / Image-BC. 보고된 6개 과제; 정면 RGB 및 macro-step, 목표 사진 없음. 평가 횟수 명시되지 않음.\n\nTable 3 장기 과제 — 18.5 / 10.5. 블록 쌓기 / 신발 꺼내기 성공률. UniPi7.1 /3.8. 논문의 약15% 요약 대신 개별 표 값 사용.\n\nTable 3 반례 — 51.9 / 22.2. 램프 켜기 / 블록 들어올리기. Hiveformer53.2 /28.2로 더 높다.\n\nTable 3 짧은 과제 — 96.3 / 96.3. 램프 끄기 / 상자 닫기. 6과제 평균은 이 높은 두 값의 영향을 크게 받는다.",
+        "limitations": "텍스트 조건 조합의 성능은 RT-1 내 무작위로 제외한 지시에서 검증되었고 새로운 물리 동역학까지 일반화한다는 근거는 아니다. Appendix A.2의 실제 평가 분모는 영상 샘플 총량만 제공하며 조건별 평가 수와 신뢰구간은 없다. RLBench에서 74개 과제를 소개하지만 Table 3 결과는 6개뿐이다. 정면 카메라만 사용한 방법과 다중 시점 이력 baseline은 정보 조건이 완전히 같지 않다. Conclusion의 제한에 따르면 많은 실물 입력과 움직이는 카메라로 일반화하기 어렵다. 원본 제어 실물 성공률을 보고하지 않았다.",
+        "questions": [
+          "동일 영상 백본·데이터·추론 연산에서 문구별 score 조합이 미학습 물체-관계 조합의 정합도를 향상시킨다.",
+          "RT-1에서 물체와 관계의 각 개별 성분은 학습에 포함시키되 특정 조합은 완전히 제외. 동일 샘플 수·해상도·초기프레임·3 training seeds로 비교. RLBench 6과제 각 50개 고정 초기상태, 동일 정면 RGB와 동일 역동역학 모델.",
+          "전체 문장 조건, parser 조합, 전체 성분만 학습, 부분집합 학습, 무작위 분해, text+sketch/image를 별도 조건으로 비교. 실제 시연 프레임으로 역동역학을 구동하는 oracle, 생성 영상의 재계획 간격별 평가.",
+          "대상 및 공간관계 정답률, blind human 판정과 평가자 일치율, FVD, 검출 IoU, 실제 작업 완수율, 영상 정합 성공 후 실행 실패율, 추론 시간과 95% CI.",
+          "목표 이미지에 정답 정보가 직접 포함되는 조건과 텍스트-only 조건 분리. 같은 episode가 train/test에 섞이지 않게 한다. 영상 모델이 맞더라도 역동역학이 틀릴 수 있으므로 oracle 결과를 함께 보고한다."
+        ]
+      },
+      "deep_dive": {
+        "lead": "로봇 영상 생성에서는 보기 좋은 영상보다 지정된 물체를 지정된 위치에 놓는 것이 중요하다. 기존 단일 문장 조건 모델은 학습 시 자주 등장한 물체 관계를 재현하는 경향이 있어 새로운 조합의 지시에서 다른 물체나 위치를 선택한다. RoboDreamer는 모든 지시 조합을 시연해야 하는 부담을 줄이려 하지만, 조각의 분포를 학습했다고 해서 서로 충돌하는 조건까지 해결한다는 보장은 없다.\n\n물병을 아래 서랍에 넣으라는 지시를 물병을 놓는 동작과 아래 서랍이라는 관계로 나누어 각각 영상에 조건을 건다. Figure 3에서는 오렌지 집기, 아래 서랍, 조리대에 놓기, 목표 이미지가 동일한 noisy video를 복원하는 과정에 함께 작용한다. 각 문구마다 따로 영상을 만들어 이어 붙이는 것이 아니며, 조건을 합친 단일 시간 궤적을 얻는다. 이후 실제 움직임은 별도의 역동역학 모델이 담당한다.",
+        "pipeline": [
+          {
+            "title": "문장 분해",
+            "detail": "§3.1: 사전학습된 constituency parser와 규칙으로 동사구와 전치사구를 추출한다. 물체 조작과 상대 위치를 별도 조건으로 사용한다. 문장 전체를 한 embedding으로 입력하는 baseline과 대비된다.",
+            "io": "instruction → phrases l_i"
+          },
+          {
+            "title": "조건 인코딩",
+            "detail": "§4.1: T5-XXL 언어 특징, 사전학습 Stable Diffusion 영상/이미지 조건 모듈, PerceiverSampler 및 U-Net cross-attention을 이용한다. 첫 관측 프레임을 noisy frames와 결합해 배경 일관성을 유지한다.",
+            "io": "initial image + conditions → diffusion"
+          },
+          {
+            "title": "조합 점수 학습",
+            "detail": "Eq.1은 각 조건부 영상 밀도의 1/N 제곱을 곱한 형태. 로그 밀도 gradient의 평균이 noise prediction 평균으로 연결된다. Eq.4는 M개 무작위 부분집합을 뽑아 평균 noise prediction과 실제 Gaussian noise의 제곱오차를 학습한다.",
+            "io": "noise → mean conditioned predictions → MSE"
+          },
+          {
+            "title": "영상 모델 규모",
+            "detail": "Appendix A.1: U-Net 4개 ResNetBlock, base channel128, multiplier [1,2,4,8], encoder 마지막과 decoder 첫 block에 temporal attention. 약100 V100, batch256, LR5e-5. 8프레임64×64부터 128,256 해상도로 단계적으로 확대한다.",
+            "io": "8×64² → 8×128² → 8×256²"
+          },
+          {
+            "title": "다중 조건 추론",
+            "detail": "Eq.5–6: 이미지·스케치를 언어 조건과 함께 추가할 수 있다. Algorithm 2는 Gaussian noise부터 시작해 unconditional prediction에 각 조건부 차이를 guidance weight로 더하고 반복 복원한다. 문구 수에 따른 가중치 정규화는 pseudocode에 명시되지 않는다.",
+            "io": "Gaussian noise + text/image conditions → video"
+          },
+          {
+            "title": "행동 복원과 폐루프",
+            "detail": "§2.2 및 Appendix A.2: ResNet18+MLP 역동역학은 인접 영상 두 프레임과 현재 상태를 입력으로 실제 행동을 출력한다. Adam LR1e-4, 10K steps. 실제 관측으로 주기적으로 새 영상 계획을 만들며 누적 오차를 줄인다. 재계획 간격의 정확한 값은 본문에 없다.",
+            "io": "imagined frame pair + state → action → replan"
+          }
+        ],
+        "mechanisms": [
+          {
+            "title": "확률분포 조합",
+            "body": "개별 조건 분포의 기하평균을 사용하는 Eq.1은 한 프레임의 단순 평균이나 영상 concatenation이 아니다. 물체 관계가 불가능한 조건들의 교집합이면 올바른 결과를 보장하지 않는다.",
+            "watch": "Eq.1–2"
+          },
+          {
+            "title": "부분집합 학습",
+            "body": "전체 문구 조건만 맞추면 개별 문구가 의미 있게 예측할 필요가 없다. Eq.3–4는 부분집합을 사용한다. Algorithm1에는 부분집합 추출과 norm 제곱이 명시되지 않아 구현 대조가 필요하다.",
+            "watch": "Eq.3–4, Algorithm 1"
+          },
+          {
+            "title": "Guidance의 규모",
+            "body": "Algorithm2는 각 조건과 unconditional 차이를 합한다. 조건 개수가 늘어날 때 동일 guidance를 사용하면 강도가 달라질 수 있어 추론 조건 개수별 대조 실험이 필요하다.",
+            "watch": "Algorithm 2"
+          },
+          {
+            "title": "미래 장면과 행동의 차이",
+            "body": "동일 영상 변화라도 서로 다른 관절 경로가 가능하고 접촉이 픽셀에서 명확하지 않을 수 있다. 역동역학 모델은 영상 생성 모델의 별도 병목이다.",
+            "watch": "§2.2, Appendix A.2"
+          },
+          {
+            "title": "시각 목표 정보량",
+            "body": "목표 사진은 마지막 위치를 직접 보여 주고 스케치는 구조를 제공한다. 텍스트만 쓰는 모델과 평가 정보가 다르므로 더 높은 점수를 순수 모델 구조 효과라고 해석하지 않는다.",
+            "watch": "Table 2,4"
+          },
+          {
+            "title": "영상 지표와 정책 지표",
+            "body": "Human 평가와 FVD는 영상 지시 정렬과 영상 분포를 다루고 RLBench는 실제 시뮬레이터 작업 성공을 측정한다. 서로 대체할 수 없다.",
+            "watch": "Table 1–4"
+          }
+        ],
+        "evidence": [
+          {
+            "metric": "Table 1 미학습 지시",
+            "value": "81.3 / 68.8 / 50.1 / 46.9",
+            "context": "RoboDreamer / parser 제거 / HiP / AVDC. RT-1 약70K 시연, 500 과제; 무작위 미학습 지시. 사람의 이진 영상 판정 점수, 단위 % 명시 없음."
+          },
+          {
+            "metric": "Table 1 학습 지시",
+            "value": "90.1 / 85.5 / 70.3 / 63.1",
+            "context": "위와 같은 순서, 언어 입력만 사용. Appendix A.2: 전체 약128개 샘플, 20개 이상 prompt, 샘플당 평가자 최소3인."
+          },
+          {
+            "metric": "Table 2 Human",
+            "value": "81.3 / 94.7 / 95.8",
+            "context": "텍스트 / 텍스트+스케치 / 텍스트+목표 사진; 각 조건 추가 정보량이 다름."
+          },
+          {
+            "metric": "Table 2 FVD",
+            "value": "487.8 / 454.7 / 444.3",
+            "context": "동일 세 조건. AVDC 517.1; 낮을수록 좋은 영상 분포 지표."
+          },
+          {
+            "metric": "Table 4 IMO",
+            "value": "63.5 / 72.5 / 78.1",
+            "context": "텍스트 / 스케치 / 목표 사진; GroundingDino 검출 box IoU 기반. 검출 threshold·집계 상세는 미기재."
+          },
+          {
+            "metric": "Table 3 RLBench 평균",
+            "value": "49.3 / 44.2 / 41.0 / 31.6",
+            "context": "RoboDreamer / Hiveformer / UniPi / Image-BC. 보고된 6개 과제; 정면 RGB 및 macro-step, 목표 사진 없음. 평가 횟수 명시되지 않음."
+          },
+          {
+            "metric": "Table 3 장기 과제",
+            "value": "18.5 / 10.5",
+            "context": "블록 쌓기 / 신발 꺼내기 성공률. UniPi7.1 /3.8. 논문의 약15% 요약 대신 개별 표 값 사용."
+          },
+          {
+            "metric": "Table 3 반례",
+            "value": "51.9 / 22.2",
+            "context": "램프 켜기 / 블록 들어올리기. Hiveformer53.2 /28.2로 더 높다."
+          },
+          {
+            "metric": "Table 3 짧은 과제",
+            "value": "96.3 / 96.3",
+            "context": "램프 끄기 / 상자 닫기. 6과제 평균은 이 높은 두 값의 영향을 크게 받는다."
+          }
+        ],
+        "evidence_note": "공식 arXiv HTML v1 https://arxiv.org/html/2404.12377v1; §2–4, Appendix A–B, Tables 1–4, 실제 Figure 3·6 대조. 결과는 원저자 보고치이며 독립 재현하지 않았다.",
+        "comparison": "GR-1/GR-2처럼 미래 영상과 행동을 한 정책에서 예측하는 구조가 아니라 영상 생성 후 별도 역동역학을 실행한다. iVideoGPT의 행동 조건부 세계 전이와 달리 목표 지시에 맞는 미래 궤적을 생성하는 계획 방식이며, 조합 조건이 맞는지와 제어 가능한지를 따로 평가해야 한다.",
+        "reading_guide": [
+          "문구와 이미지 조건의 조합적 영상 복원",
+          "RLBench 조작 과정 시각화",
+          "텍스트 조건 조합의 성능은 RT-1 내 무작위로 제외한 지시에서 검증되었고 새로운 물리 동역학까지 일반화한다는 근거는 아니다. Appendix A.2의 실제 평가 분모는 영상 샘플 총량만 제공하며 조건별 평가 수와 신뢰구간은 없다. RLBench에서 74개 과제를 소개하지만 Table 3 결과는 6개뿐이다. 정면 카메라만 사용한 방법과 다중 시점 이력 baseline은 정보 조건이 완전히 같지 않다. Conclusion의 제한에 따르면 많은 실물 입력과 움직이는 카메라로 일반화하기 어렵다. 원본 제어 실물 성공률을 보고하지 않았다.",
+          "대상 및 공간관계 정답률, blind human 판정과 평가자 일치율, FVD, 검출 IoU, 실제 작업 완수율, 영상 정합 성공 후 실행 실패율, 추론 시간과 95% CI."
+        ],
+        "replication": {
+          "hypothesis": "동일 영상 백본·데이터·추론 연산에서 문구별 score 조합이 미학습 물체-관계 조합의 정합도를 향상시킨다.",
+          "setup": "RT-1에서 물체와 관계의 각 개별 성분은 학습에 포함시키되 특정 조합은 완전히 제외. 동일 샘플 수·해상도·초기프레임·3 training seeds로 비교. RLBench 6과제 각 50개 고정 초기상태, 동일 정면 RGB와 동일 역동역학 모델.",
+          "baselines": "전체 문장 조건, parser 조합, 전체 성분만 학습, 부분집합 학습, 무작위 분해, text+sketch/image를 별도 조건으로 비교. 실제 시연 프레임으로 역동역학을 구동하는 oracle, 생성 영상의 재계획 간격별 평가.",
+          "metrics": "대상 및 공간관계 정답률, blind human 판정과 평가자 일치율, FVD, 검출 IoU, 실제 작업 완수율, 영상 정합 성공 후 실행 실패율, 추론 시간과 95% CI.",
+          "risks": "목표 이미지에 정답 정보가 직접 포함되는 조건과 텍스트-only 조건 분리. 같은 episode가 train/test에 섞이지 않게 한다. 영상 모델이 맞더라도 역동역학이 틀릴 수 있으므로 oracle 결과를 함께 보고한다."
+        },
+        "related": [
+          "2405.15223",
+          "2312.13139",
+          "2410.06158"
+        ]
+      }
+    },
+    "figure_catalog": {
+      "heading": "RoboDreamer: Learning Compositional World Models for Robot Imagination — 공식 원문 Figure",
+      "intro": "원저자 이미지, 원문 링크 및 한국어 편집 설명. 그림은 수정하지 않고 출처를 연결한다.",
+      "figures": [
+        {
+          "number": 3,
+          "display_number": 3,
+          "placement": "method",
+          "reading_title": "Figure 3 — 문구와 이미지 조건의 조합적 영상 복원",
+          "verified_caption": "문구와 이미지 조건의 조합적 영상 복원",
+          "context": "왼쪽 구문 분석에서 동작과 위치 관계를 분리하고 오른쪽 동일 noisy video에 각 조건부 noise prediction을 적용한다. 합성 블록 뒤에는 하나의 출력 영상이 나온다.",
+          "steps": [
+            "왼쪽 구문 분석에서 동작과 위치 관계를 분리하고 오른쪽 동일 noisy video에 각 조건부 noise prediction을 적용한다. 합성 블록 뒤에는 하나의 출력 영상이 나온다.",
+            "https://arxiv.org/html/2404.12377v1"
+          ]
+        },
+        {
+          "number": 6,
+          "display_number": 6,
+          "placement": "findings",
+          "reading_title": "Figure 6 — RLBench 조작 과정 시각화",
+          "verified_caption": "RLBench 조작 과정 시각화",
+          "context": "Appendix B.1의 예시 프레임으로, 상자를 열고 내부 물체를 조작하는 순서를 보여 준다. 정성 예시이며 전체 성공 통계는 Table 3의 6과제 결과를 읽어야 한다.",
+          "steps": [
+            "Appendix B.1의 예시 프레임으로, 상자를 열고 내부 물체를 조작하는 순서를 보여 준다. 정성 예시이며 전체 성공 통계는 Table 3의 6과제 결과를 읽어야 한다.",
+            "https://arxiv.org/html/2404.12377v1"
+          ]
+        }
+      ]
+    },
+    "figure_extract_status": {
+      "3": {
+        "method": "arxiv_html_exact_figure",
+        "remote_url": "https://arxiv.org/html/2404.12377v1/method_new1.png",
+        "source": "https://arxiv.org/html/2404.12377v1/method_new1.png",
+        "paper_source": "https://arxiv.org/html/2404.12377v1",
+        "caption": "문구와 이미지 조건의 조합적 영상 복원",
+        "review": "2026-12-08: official HTML original author image opened visually and matched to figure number and caption; source attribution and link retained"
+      },
+      "6": {
+        "method": "arxiv_html_exact_figure",
+        "remote_url": "https://arxiv.org/html/2404.12377v1/rlbench_demo1.png",
+        "source": "https://arxiv.org/html/2404.12377v1/rlbench_demo1.png",
+        "paper_source": "https://arxiv.org/html/2404.12377v1",
+        "caption": "RLBench 조작 과정 시각화",
+        "review": "2026-12-08: official HTML original author image opened visually and matched to figure number and caption; source attribution and link retained"
+      }
+    }
+  }
+]
