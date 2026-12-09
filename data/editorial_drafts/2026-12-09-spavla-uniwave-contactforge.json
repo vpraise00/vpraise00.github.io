@@ -1,0 +1,644 @@
+[
+  {
+    "id": "2612.11628",
+    "title": "SpaVLA: From Explicit 3D Spatial Understanding to Robotic Manipulation",
+    "source_url": "https://arxiv.org/html/2612.11628v1",
+    "editorial_entry": {
+      "summary_ko": "SpaVLA는 3D 기하 특징과 조작 시연에 정렬된 공간 QA를 결합하고, 명시적인 공간 답변을 행동 전문가에 전달해 공간 지시의 실행 가능성을 높인다.",
+      "reading_minutes": 18,
+      "featured": true,
+      "curated": true,
+      "editorial_verified": true,
+      "editorial_status": "source_crosschecked",
+      "reviewed_at": "2026-12-09",
+      "editorial_published_at": "2026-12-09",
+      "source_scope_ko": "공식 arXiv HTML https://arxiv.org/html/2612.11628v1; §3–5, Appendix B–F, Tables 1–4, 19–20; Figure 2·6 원본 및 캡션 대조. CC BY-NC-ND 4.0 원본 이미지 변경 없이 연결. 저자 보고치이며 독립 재현하지 않았다.",
+      "abstract": "SpaVLA는 3D 기하 특징과 조작 시연에 정렬된 공간 QA를 결합하고, 명시적인 공간 답변을 행동 전문가에 전달해 공간 지시의 실행 가능성을 높인다.",
+      "review": {
+        "one_line": "SpaVLA는 3D 기하 특징과 조작 시연에 정렬된 공간 QA를 결합하고, 명시적인 공간 답변을 행동 전문가에 전달해 공간 지시의 실행 가능성을 높인다.",
+        "problem": "같은 빵 조각이 여러 개 놓인 장면에서 ‘왼쪽에서 두 번째 빵을 로봇에 가까운 접시에 놓아라’라고 하면 물체 이름만으로는 정답을 결정할 수 없다. 카메라마다 좌우와 가림이 달라질 수 있기 때문에 이미지상의 픽셀 위치와 로봇 기준 공간 관계를 구분해야 한다. SpatialVLA처럼 기하 특징을 주입하거나 2D 위치 라벨을 예측하는 방법은 공간 정보를 강화하지만 실제 대상 선택에 필요한 3D 거리·순서·방향을 언어로 명시적으로 감독하지 않는다는 것이 이 논문의 출발점이다(§1–2).",
+        "idea": "두 종류의 공간 질문을 분리한다. Spatial Scene QA는 장면에서 물체 사이의 거리·방향·순서를 읽게 하고, Spatial Manipulation QA는 원래 시연의 행동 의도를 유지한 채 모호한 후보 중 정답을 공간 조건으로 유일하게 결정하도록 한다. 답변은 해당 물체/목적지를 명시하는 중간 조건이다. 학습 때는 정답 답변을 보게 하고, 배포 때는 VLM이 자체 생성한다. 따라서 기하학적 이해와 그 이해의 행동 전이를 별도로 검증할 수 있다.",
+        "method": "다중 시점 특징 정렬: Qwen3-VL-4B의 semantic patch와 frozen VGGT-1B의 기하 patch를 대응시킨다. Appendix C.1에서 정사각형 예시는 각각 576², 504² 입력으로 패치 격자를 맞춘다. 카메라 latent로 기하 memory를 조절하고 semantic query의 cross-attention 결과를 residual로 더한다.\n\n중간층 기하 주입: VGGT 11·17·23층을 projector로 language width에 맞추고 기존 visual DeepStack과 합쳐 언어 블록 0·1·2 뒤의 시각 토큰에 주입한다. zero-init 출력층은 초기 표현의 급격한 변형을 줄이는 설계다.\n\n장면 토큰과 행동 전문가: DINOv2-L-reg와 다층 VGGT 특징을 64개 학습 query 및 4개 resampler block으로 압축한다. 36층 width 768 행동 전문가가 noisy action과 scene token을 처리하며 VLM의 레이어별 KV에도 접근한다. VLM은 행동을 읽지 않으며 행동 stream 내부는 양방향이다.\n\n공간 감독 데이터 구축: Bridge·Fractal·DROID 54,000개 시연에서 metric 3D 복원과 시공간 scene graph를 만들고 물체 식별·일관성·공간 관계 검사를 거쳐 565,305 QA를 구성한다. graph 자체는 추론에 필요하지 않다.\n\n점진적인 학습: Stage 1 공간 QA 45k, Stage 2.1 행동 적응 45k, Stage 2.2 LoRA 공동학습 10k, Stage 3 LoRA 병합 후 전체 VLM과 action stream 20k 공동학습. 마지막에는 teacher-forced 답변이 행동 KV에 들어가며 행동 gradient가 VLM까지 전달된다. VGGT와 DINOv2는 계속 동결한다.\n\n폐루프 추론: 답변 조건 모드에서는 첫 관측에서 공간 답변을 생성하고 완성된 언어 문맥을 재인코딩한다. 10회 Euler 적분으로 Gaussian noise에서 16×7 행동을 생성하고 관측을 갱신한다. 직접 지시 모드는 답변을 생략한다. 평가에서는 답변을 episode 내 재사용하므로 움직인 대상에 대한 재추론은 별도 문제다.",
+        "findings": "ManiSpatial-565K — 565,305 QA / 54,000 시연. §4.1: annotation 규모이며 로봇 시연 추가 수와 다름.\n\n공간 이해 — MMSI 48.6%, MindCube 95.1%. Table 1 동일 최종 checkpoint; Qwen3-VL 27.8%, 23.2%.\n\nSimplerEnv-Spatial — 65.6% vs InternVLA-M1 37.3%. Table 2; 20개 미학습 공간 과제, 72회/과제, 3 seeds, 총 1,440회.\n\n공간 QA 제거 — 43.6% vs 전체 65.6%. Table 3(b), 제거군은 직접 행동 모드라 답변 사용 여부도 다름.\n\n기하 제거 — 64.7% vs 전체 65.6%. Table 3(a) 최종 20k 조건; MMSI 44.2→48.6.\n\n답변 전략 — 48.8 / 61.7 / 65.6%. Table 4 같은 20k checkpoint: 원지시만 / 답변을 지시로 / 답변 조건; 동일 생성 답변.\n\n실물 ordinal — 83.3% vs π0.5 44.4%, InstructVLA 55.6%. Figure 6, 18회, 모두 동일 1.2시간 실물 학습 데이터.\n\n실물 접시 이동 — 68.8% vs 두 baseline 0%. Figure 6, 16회; 20cm 초과 이동; 조도 변화는 56.3%.\n\n추론 지연 — 211.0 / 96.8 / 96.2ms. Table 20 A100-80GB, 10 flow steps, batch 1: 첫 답변 / 재사용 / 직접 지시.",
+        "limitations": "실물은 단일 Franka Research 3 환경이고 양팔·이동 로봇 일반화가 없다. 답변 재사용은 장면이 변할 때 초기 오류를 누적할 수 있다. Appendix F는 일반 MMBench에서 backbone 대비 83.5→81.2 하락을 명시한다. 시뮬레이션에서 proprioception을 제공하지 않는다. 데이터 감사도 일부 샘플 검증이며 거리 추정 오차와 가림은 남는다.",
+        "questions": [
+          "기하 특징이 아니라 공간 QA 및 답변 경로가 대상 선택에 독립적으로 기여한다.",
+          "대상 선택 정확도와 grasp/placement 완료율을 분리하고 거리별 오차, 95% CI, 첫/후속 latency 및 GPU-hours를 기록한다.",
+          "원문의 평가 단위와 직접 비교할 수 없는 조건은 무엇인가?"
+        ]
+      },
+      "deep_dive": {
+        "lead": "**독해 목표:** SpaVLA는 3D 기하 특징과 조작 시연에 정렬된 공간 QA를 결합하고, 명시적인 공간 답변을 행동 전문가에 전달해 공간 지시의 실행 가능성을 높인다. 아래 수치는 해당 버전의 원문 보고치이고 재현 실험은 별도의 제안이다. §3–5, Appendix B–F, Tables 1–4, 19–20; Figure 2·6 원본 및 캡션 대조. CC BY-NC-ND 4.0 원본 이미지 변경 없이 연결.",
+        "pipeline": [
+          {
+            "title": "다중 시점 특징 정렬",
+            "detail": "Qwen3-VL-4B의 semantic patch와 frozen VGGT-1B의 기하 patch를 대응시킨다. Appendix C.1에서 정사각형 예시는 각각 576², 504² 입력으로 패치 격자를 맞춘다. 카메라 latent로 기하 memory를 조절하고 semantic query의 cross-attention 결과를 residual로 더한다.",
+            "io": "RGB → semantic + geometry"
+          },
+          {
+            "title": "중간층 기하 주입",
+            "detail": "VGGT 11·17·23층을 projector로 language width에 맞추고 기존 visual DeepStack과 합쳐 언어 블록 0·1·2 뒤의 시각 토큰에 주입한다. zero-init 출력층은 초기 표현의 급격한 변형을 줄이는 설계다.",
+            "io": "Appendix C.1"
+          },
+          {
+            "title": "장면 토큰과 행동 전문가",
+            "detail": "DINOv2-L-reg와 다층 VGGT 특징을 64개 학습 query 및 4개 resampler block으로 압축한다. 36층 width 768 행동 전문가가 noisy action과 scene token을 처리하며 VLM의 레이어별 KV에도 접근한다. VLM은 행동을 읽지 않으며 행동 stream 내부는 양방향이다.",
+            "io": "36층 MoT; H=16, d=7→32 padding"
+          },
+          {
+            "title": "공간 감독 데이터 구축",
+            "detail": "Bridge·Fractal·DROID 54,000개 시연에서 metric 3D 복원과 시공간 scene graph를 만들고 물체 식별·일관성·공간 관계 검사를 거쳐 565,305 QA를 구성한다. graph 자체는 추론에 필요하지 않다.",
+            "io": "§4 / Appendix B"
+          },
+          {
+            "title": "점진적인 학습",
+            "detail": "Stage 1 공간 QA 45k, Stage 2.1 행동 적응 45k, Stage 2.2 LoRA 공동학습 10k, Stage 3 LoRA 병합 후 전체 VLM과 action stream 20k 공동학습. 마지막에는 teacher-forced 답변이 행동 KV에 들어가며 행동 gradient가 VLM까지 전달된다. VGGT와 DINOv2는 계속 동결한다.",
+            "io": "Appendix C Table 19"
+          },
+          {
+            "title": "폐루프 추론",
+            "detail": "답변 조건 모드에서는 첫 관측에서 공간 답변을 생성하고 완성된 언어 문맥을 재인코딩한다. 10회 Euler 적분으로 Gaussian noise에서 16×7 행동을 생성하고 관측을 갱신한다. 직접 지시 모드는 답변을 생략한다. 평가에서는 답변을 episode 내 재사용하므로 움직인 대상에 대한 재추론은 별도 문제다.",
+            "io": "Appendix C.2·D·E"
+          }
+        ],
+        "mechanisms": [
+          {
+            "title": "기하 residual과 DeepStack의 차이",
+            "body": "최종 VGGT 특징의 cross-attention residual은 입력 토큰을 보정하고 중간층의 projector는 여러 깊이에서 공간 정보를 재주입한다. 행동 resampler에도 기하 특징이 들어가므로 한 경로만 제거하는 실험과 전체 geometry 제거는 다르다.",
+            "watch": "§3.1 및 Appendix A.2"
+          },
+          {
+            "title": "언어 답변은 행동의 실제 조건",
+            "body": "행동 query는 VLM의 K,V와 자체 K,V를 함께 읽는다. 공간 답변을 바꾼 채 원래 지시를 고정하는 개입 실험은 단순 설명 생성과 달리 정책의 대상 선택이 답변에 의존하는지를 검사한다. 다만 답변이 틀리면 실행이 정밀해도 목표가 틀릴 수 있다.",
+            "watch": "§3.2, Figure 7"
+          },
+          {
+            "title": "Flow matching의 유효 차원",
+            "body": "16단계 7차원 명령을 32차원에 padding하고 유효 dimension mask만 손실에 넣는다. Appendix C.2 Eq. C.2는 velocity 오차의 절댓값을 평균하는 L1 형태다. co-training에는 같은 시각 특징에 noise/time draw 4개를 사용한다.",
+            "watch": "Eq. C.2"
+          },
+          {
+            "title": "공간 데이터의 질",
+            "body": "251,057 manipulation QA와 314,248 scene QA를 합친 것이다. 인간 감사 1,406 QA에서 93.5% 수용 및 DROID 깊이 방향 관계 97.3% 일치가 보고됐으나 모든 데이터가 정답이라는 뜻은 아니다.",
+            "watch": "§4.1, Appendix B"
+          },
+          {
+            "title": "단계별 학습의 의미",
+            "body": "행동 감독을 곧바로 전체 VLM에 넣으면 공간 이해와 제어가 동시에 변화한다. LoRA를 거친 후 full tuning을 하는 일정은 그 초기 분포 차이를 줄이는 시도다. Table 3(c)의 4k 비교를 최종 20k 성능과 섞지 않는다.",
+            "watch": "Table 3(c,d)"
+          },
+          {
+            "title": "평가의 분포 변화",
+            "body": "실물 Figure 6의 꽃은 외부 카메라를 일부 가리고 좌우 순서는 로봇 기준이다. 접시 이동은 20cm 이상이며 조도 변화는 별도 조건이다. 실물은 직접 지시 실행이므로 답변 모드의 실물 성공률이라고 해석하지 않는다.",
+            "watch": "Appendix E"
+          }
+        ],
+        "evidence": [
+          {
+            "metric": "ManiSpatial-565K",
+            "value": "565,305 QA / 54,000 시연",
+            "context": "§4.1: annotation 규모이며 로봇 시연 추가 수와 다름."
+          },
+          {
+            "metric": "공간 이해",
+            "value": "MMSI 48.6%, MindCube 95.1%",
+            "context": "Table 1 동일 최종 checkpoint; Qwen3-VL 27.8%, 23.2%."
+          },
+          {
+            "metric": "SimplerEnv-Spatial",
+            "value": "65.6% vs InternVLA-M1 37.3%",
+            "context": "Table 2; 20개 미학습 공간 과제, 72회/과제, 3 seeds, 총 1,440회."
+          },
+          {
+            "metric": "공간 QA 제거",
+            "value": "43.6% vs 전체 65.6%",
+            "context": "Table 3(b), 제거군은 직접 행동 모드라 답변 사용 여부도 다름."
+          },
+          {
+            "metric": "기하 제거",
+            "value": "64.7% vs 전체 65.6%",
+            "context": "Table 3(a) 최종 20k 조건; MMSI 44.2→48.6."
+          },
+          {
+            "metric": "답변 전략",
+            "value": "48.8 / 61.7 / 65.6%",
+            "context": "Table 4 같은 20k checkpoint: 원지시만 / 답변을 지시로 / 답변 조건; 동일 생성 답변."
+          },
+          {
+            "metric": "실물 ordinal",
+            "value": "83.3% vs π0.5 44.4%, InstructVLA 55.6%",
+            "context": "Figure 6, 18회, 모두 동일 1.2시간 실물 학습 데이터."
+          },
+          {
+            "metric": "실물 접시 이동",
+            "value": "68.8% vs 두 baseline 0%",
+            "context": "Figure 6, 16회; 20cm 초과 이동; 조도 변화는 56.3%."
+          },
+          {
+            "metric": "추론 지연",
+            "value": "211.0 / 96.8 / 96.2ms",
+            "context": "Table 20 A100-80GB, 10 flow steps, batch 1: 첫 답변 / 재사용 / 직접 지시."
+          }
+        ],
+        "evidence_note": "원문 저자 보고치. 동일 평가 데이터·조건의 결과만 비교하고 부분 점수와 완수 성공률을 구분한다.",
+        "comparison": "SpatialVLA는 공간 특징과 행동 토큰화를 결합하지만 SpaVLA는 조작에 연결된 3D QA와 명시 답변을 추가한다. Table 3(d)에서 직접 공동학습 20k/40k/60k의 공간 성공률 33.2/35.8/35.4%와 점진 일정 65.6%가 대비되지만 총 사전학습 이력 및 계산 비용까지 같지는 않다.",
+        "reading_guide": [
+          "§3.1 및 Appendix A.2: 기하 residual과 DeepStack의 차이",
+          "§3.2, Figure 7: 언어 답변은 행동의 실제 조건",
+          "Eq. C.2: Flow matching의 유효 차원",
+          "§4.1, Appendix B: 공간 데이터의 질",
+          "Table 3(c,d): 단계별 학습의 의미",
+          "Appendix E: 평가의 분포 변화"
+        ],
+        "replication": {
+          "hypothesis": "기하 특징이 아니라 공간 QA 및 답변 경로가 대상 선택에 독립적으로 기여한다.",
+          "setup": "동일 Fractal window, 동일 초기 checkpoint와 계산량을 맞추고 2×2×2 geometry/QA/answer 조건을 학습한다. SimplerEnv-Spatial 동일 72 trials/task에 별도 장면 변화 split을 추가한다.",
+          "baselines": "원지시, 답변 대체, 답변 조건, oracle 답변, 틀린 답변, 답변 재생성; geometry 두 경로를 개별 제거.",
+          "metrics": "대상 선택 정확도와 grasp/placement 완료율을 분리하고 거리별 오차, 95% CI, 첫/후속 latency 및 GPU-hours를 기록한다.",
+          "risks": "답변 교환 시 언어 모호성 및 실제 정답이 유일한지 먼저 검증하고, 실물은 낮은 속도와 충돌 제한을 사용한다."
+        },
+        "related": [
+          "2501.15830",
+          "2504.16054",
+          "2403.01823"
+        ]
+      }
+    },
+    "figure_catalog": {
+      "heading": "SpaVLA: From Explicit 3D Spatial Understanding to Robotic Manipulation — 공식 원문 Figure",
+      "intro": "원저자 이미지의 변경 없는 외부 연결과 한국어 편집 해설.",
+      "figures": [
+        {
+          "number": 2,
+          "display_number": 2,
+          "placement": "method",
+          "reading_title": "Figure 2 — 시각·기하 결합 및 행동 전문가",
+          "verified_caption": "시각·기하 결합 및 행동 전문가",
+          "context": "왼쪽은 언어와 행동의 공통 시각 조건, 오른쪽은 scene resampler와 cross-attention, 가운데는 거리·수직 관계 QA 예시다. 그림의 3D latent는 추론 시 scene graph를 직접 구축한다는 뜻이 아니다.",
+          "steps": [
+            "왼쪽은 언어와 행동의 공통 시각 조건, 오른쪽은 scene resampler와 cross-attention, 가운데는 거리·수직 관계 QA 예시다. 그림의 3D latent는 추론 시 scene graph를 직접 구축한다는 뜻이 아니다.",
+            "https://arxiv.org/html/2612.11628v1"
+          ]
+        },
+        {
+          "number": 6,
+          "display_number": 6,
+          "placement": "findings",
+          "reading_title": "Figure 6 — 실물 장치 및 분포 변화",
+          "verified_caption": "실물 장치 및 분포 변화",
+          "context": "세 카메라와 꽃 가림, 빵 순서 재배열, 접시 이동, 조도 변화가 각각 표시된다. 오른쪽 막대는 각각 18·18·16·16회 시험을 집계한다.",
+          "steps": [
+            "세 카메라와 꽃 가림, 빵 순서 재배열, 접시 이동, 조도 변화가 각각 표시된다. 오른쪽 막대는 각각 18·18·16·16회 시험을 집계한다.",
+            "https://arxiv.org/html/2612.11628v1"
+          ]
+        }
+      ]
+    },
+    "figure_extract_status": {
+      "2": {
+        "method": "arxiv_html_exact_figure",
+        "remote_url": "https://arxiv.org/html/2612.11628v1/SpaVLA_pipeline.png",
+        "source": "https://arxiv.org/html/2612.11628v1/SpaVLA_pipeline.png",
+        "paper_source": "https://arxiv.org/html/2612.11628v1",
+        "caption": "시각·기하 결합 및 행동 전문가",
+        "review": "2026-12-09: official HTML image visually opened and matched to figure number and caption; unmodified external link"
+      },
+      "6": {
+        "method": "arxiv_html_exact_figure",
+        "remote_url": "https://arxiv.org/html/2612.11628v1/real_robot.png",
+        "source": "https://arxiv.org/html/2612.11628v1/real_robot.png",
+        "paper_source": "https://arxiv.org/html/2612.11628v1",
+        "caption": "실물 장치 및 분포 변화",
+        "review": "2026-12-09: official HTML image visually opened and matched to figure number and caption; unmodified external link"
+      }
+    }
+  },
+  {
+    "id": "2612.11656",
+    "title": "UniWAVE: Unifying World as Video for Embodied Intelligence",
+    "source_url": "https://arxiv.org/html/2612.11656v1",
+    "editorial_entry": {
+      "summary_ko": "UniWAVE는 로봇 말단 자세를 카메라와 독립적인 직교 투영 영상으로 표현해 RGB·행동·점군 지도를 하나의 영상 DiT에서 생성한다.",
+      "reading_minutes": 18,
+      "featured": true,
+      "curated": true,
+      "editorial_verified": true,
+      "editorial_status": "source_crosschecked",
+      "reviewed_at": "2026-12-09",
+      "editorial_published_at": "2026-12-09",
+      "source_scope_ko": "공식 arXiv HTML https://arxiv.org/html/2612.11656v1; §3–4, Appendix A.1·C.3·E.2, Tables 1–4·S2·S4·S17–18; Figure 2·3 원본 대조. CC BY 4.0. 저자 보고치이며 독립 재현하지 않았다.",
+      "abstract": "UniWAVE는 로봇 말단 자세를 카메라와 독립적인 직교 투영 영상으로 표현해 RGB·행동·점군 지도를 하나의 영상 DiT에서 생성한다.",
+      "review": {
+        "one_line": "UniWAVE는 로봇 말단 자세를 카메라와 독립적인 직교 투영 영상으로 표현해 RGB·행동·점군 지도를 하나의 영상 DiT에서 생성한다.",
+        "problem": "영상 WAM의 예측 결과가 자연스러워도 로봇 손이 정확히 몇 mm 움직여야 하는지 복원하기 어렵다. 기존 IDM이나 행동 전문가는 영상 모델에서 배운 표현과 수치 행동 사이의 별도 변환을 학습해야 한다. Action Images 방식은 실제 여러 카메라 관측에 맞춘 투영과 일관성을 요구한다. 이 논문은 장면을 촬영하는 카메라와 명령을 그리는 가상 평면을 분리하면 동일 영상 모델의 사전학습을 제어에 더 직접 활용할 수 있다고 본다(§1–2).",
+        "idea": "말단 원점과 두 회전축 끝점을 XY·YZ·ZX 평면에 Gaussian으로 그리면 위치와 방향을 여러 투영에서 읽을 수 있다. 예를 들어 컵을 향해 손목을 회전하면서 이동하는 동작이 색 점들의 이동으로 나타난다. RGB 미래 영상과 이 행동 영상을 같은 latent 표현으로 모델링하되 행동 복원에는 작은 CNN을 사용한다. 전용 generative action expert가 없다는 것이 별도 decoder 자체가 없다는 뜻은 아니다.",
+        "method": "로봇 기준 행동 영상: 말단 p와 회전행렬의 첫 두 축 끝점 p+ℓr1, p+ℓr2를 세 직교평면으로 투영하고 고정 workspace 범위를 픽셀로 변환한다. 세 색 채널에 점을 그리고 파란 배경에 gripper openness를 인코딩한다.\n\n동기화 및 3D 지도: RoboTwin은 FK로 joint command를 말단 자세로 변환한다. 33개 원시 프레임에서 stride 4로 9개 RGB/PM 프레임을 취하고 미래 행동 32개를 배치한다. depth와 K 역행렬로 복원한 camera XYZ를 PM 영상의 RGB 채널에 저장한다.\n\n공유 영상 인코딩: Wan2.2-TI2V-5B의 frozen video VAE를 각 stream에 독립 적용하고 시간에 맞춰 RGB·A·PM latent를 interleave한다. 학습 modality embedding과 3D RoPE를 사용해 동일 시간 좌표를 공유하되 stream은 구분한다.\n\n관측 prefix와 예측 Attention: 초기·최근 메모리는 clean prefix이며 현재 RGB와 state는 서로와 메모리만 본다. 미래 영상·행동·PM은 main sequence 전체와 메모리에 attention한다. RoboDojo는 메모리를 쓰지만 RoboTwin은 사용하지 않는다.\n\n모달리티별 noise 설정: Policy는 미래 RGB·행동·PM 모두 복원, ACWM은 미래 행동 clean, IDM은 미래 RGB clean으로 둔다. Flow loss는 각 모달리티 유효 토큰의 제곱오차 평균을 합하고 선택적으로 decoded action loss(λ=1)를 더한다. 세 모드의 공동 아키텍처가 세 과제를 단일 checkpoint에서 공동 훈련했음을 의미하지는 않는다.\n\n행동 복원 및 실행: 10 Euler steps 후 VAE에서 행동 영상을 복원하고 규칙 기반 또는 CNN decoder로 명령을 구한다. 새 관측으로 반복한다. CNN은 영상에서 수치 자세를 읽는 소형 모듈이고 별도 대형 action DiT가 아니다.",
+        "findings": "RoboDojo — 21.11% SR / 27.29 score. Table 1; 42과제, 3 seeds×50 layouts/task, open SR 1.67%.\n\nRoboDojo PM 제거 — 19.53% / 26.07. Table 1; 전체 성공률/점수이며 두 지표가 동일하지 않음.\n\nRoboTwin clean-only — 91.32 / 35.60 / 63.46%. Table 2(a), Clean/Rand/평균, 2,500 시연; 100 episodes/task/조건.\n\nRoboTwin full — 94.50 / 94.06 / 94.28%. Table 2(b), 27,500 시연; no-PM 95.24/95.22/95.23%.\n\nACWM perturbed — FVD 86.30 vs DreamDojo 131.26. Table 3(b); 영상 품질이지 작업 성공률 아님.\n\nIDM seen — 1.15mm vs Fast-WAM 2.44mm. Table 4(a); OpenWAM 3.24mm, 평균 위치 오차.\n\nIDM perturbed — 4.86mm vs OpenWAM 4.13mm. Table 4(b), 평균 위치 오차; OOD에서 제안법의 우위가 보편적이지 않음.\n\n실물 기본/OOD — 9.90 / 9.34 vs π0.5 8.28 / 6.58. Figure 4, Table S4 최대 10점 부분 진행 rubric; 과제당 각 조건 10회, 4과제.\n\n전체 추론 지연 — 803.31ms vs Fast-WAM joint 839.97ms. Table S18, A800 batch 1, T5 cache, 32 actions/10 steps; 입력 메모리와 행동 공간 차이.",
+        "limitations": "RoboDojo open instruction 1.67%는 평균 개선이 범용 언어 조작을 보장하지 않음을 드러낸다. 실물 점수는 완수 성공률이 아니다. Appendix E.2는 action patch의 공간 중복 및 추가 가속 필요성을 인정한다. 세 모드 공동학습은 E.1의 후속 방향이며, 실험별 데이터·모델을 하나의 멀티태스크 체크포인트로 해석하지 않는다.",
+        "questions": [
+          "카메라 독립적인 행동 표현은 같은 video backbone에서 수치 행동 head보다 OOD 자세 복원을 개선할 수 있다.",
+          "SR과 부분 점수, pose mean/P95, FVD, decoder 포함 end-to-end latency, 실제 실행 chunk당 새 관측 빈도.",
+          "원문의 평가 단위와 직접 비교할 수 없는 조건은 무엇인가?"
+        ]
+      },
+      "deep_dive": {
+        "lead": "**독해 목표:** UniWAVE는 로봇 말단 자세를 카메라와 독립적인 직교 투영 영상으로 표현해 RGB·행동·점군 지도를 하나의 영상 DiT에서 생성한다. 아래 수치는 해당 버전의 원문 보고치이고 재현 실험은 별도의 제안이다. §3–4, Appendix A.1·C.3·E.2, Tables 1–4·S2·S4·S17–18; Figure 2·3 원본 대조. CC BY 4.0.",
+        "pipeline": [
+          {
+            "title": "로봇 기준 행동 영상",
+            "detail": "말단 p와 회전행렬의 첫 두 축 끝점 p+ℓr1, p+ℓr2를 세 직교평면으로 투영하고 고정 workspace 범위를 픽셀로 변환한다. 세 색 채널에 점을 그리고 파란 배경에 gripper openness를 인코딩한다.",
+            "io": "§3.2, Figure 2(a)"
+          },
+          {
+            "title": "동기화 및 3D 지도",
+            "detail": "RoboTwin은 FK로 joint command를 말단 자세로 변환한다. 33개 원시 프레임에서 stride 4로 9개 RGB/PM 프레임을 취하고 미래 행동 32개를 배치한다. depth와 K 역행렬로 복원한 camera XYZ를 PM 영상의 RGB 채널에 저장한다.",
+            "io": "Appendix A.1 / Table S2"
+          },
+          {
+            "title": "공유 영상 인코딩",
+            "detail": "Wan2.2-TI2V-5B의 frozen video VAE를 각 stream에 독립 적용하고 시간에 맞춰 RGB·A·PM latent를 interleave한다. 학습 modality embedding과 3D RoPE를 사용해 동일 시간 좌표를 공유하되 stream은 구분한다.",
+            "io": "§3.4.1"
+          },
+          {
+            "title": "관측 prefix와 예측 Attention",
+            "detail": "초기·최근 메모리는 clean prefix이며 현재 RGB와 state는 서로와 메모리만 본다. 미래 영상·행동·PM은 main sequence 전체와 메모리에 attention한다. RoboDojo는 메모리를 쓰지만 RoboTwin은 사용하지 않는다.",
+            "io": "Figure 2(b), Appendix A"
+          },
+          {
+            "title": "모달리티별 noise 설정",
+            "detail": "Policy는 미래 RGB·행동·PM 모두 복원, ACWM은 미래 행동 clean, IDM은 미래 RGB clean으로 둔다. Flow loss는 각 모달리티 유효 토큰의 제곱오차 평균을 합하고 선택적으로 decoded action loss(λ=1)를 더한다. 세 모드의 공동 아키텍처가 세 과제를 단일 checkpoint에서 공동 훈련했음을 의미하지는 않는다.",
+            "io": "Eq. 1–2, 10–11; Appendix E.1"
+          },
+          {
+            "title": "행동 복원 및 실행",
+            "detail": "10 Euler steps 후 VAE에서 행동 영상을 복원하고 규칙 기반 또는 CNN decoder로 명령을 구한다. 새 관측으로 반복한다. CNN은 영상에서 수치 자세를 읽는 소형 모듈이고 별도 대형 action DiT가 아니다.",
+            "io": "Appendix A.2, C.3"
+          }
+        ],
+        "mechanisms": [
+          {
+            "title": "카메라 독립의 정확한 범위",
+            "body": "행동의 가상 직교 투영은 실제 카메라 외부 파라미터에 의존하지 않는다. 하지만 PM은 깊이와 내부 파라미터로 구성하고 행동 workspace normalization은 embodiment별로 정하므로 모든 calibration 문제가 없어진 것은 아니다.",
+            "watch": "§3.2–3"
+          },
+          {
+            "title": "시간 패킹",
+            "body": "행동 영상에 연속 명령과 좌우 팔의 투영 패치를 함께 배치한다. 현재 state는 첫 행동 프레임 슬롯에 반복하고 episode 끝 padding은 손실에서 제외한다. 영상 모델의 시공간 inductive bias를 활용한다.",
+            "watch": "Figure 2(a), Appendix A.1"
+          },
+          {
+            "title": "관측과 예측의 분리",
+            "body": "미래 예측끼리 full attention하고 clean prefix가 미래 noise를 읽지 않게 구성한다. 이것은 행동이 미래 영상과 함께 복원되는 구조이며 Fast-WAM의 미래 영상 없이 직접 행동 추론하는 변형과 구별된다.",
+            "watch": "§3.4.2"
+          },
+          {
+            "title": "Point map 감독",
+            "body": "PM은 실제 제어 추론에서 깊이 센서 입력을 반드시 요구하는 것이 아니라 현재 포함 모든 PM group을 예측하는 보조 목표다. Clean-only에서는 성능 이득이 있으나 full에서는 오히려 감소한다.",
+            "watch": "Table 2(a,b)"
+          },
+          {
+            "title": "동일 구조의 세 과제",
+            "body": "ACWM의 목표는 주어진 행동 후 미래 영상이고 IDM은 주어진 미래 영상에서 행동을 추정한다. 정책 성공률, 영상 FVD, 역동역학 mm 오차는 서로 다른 평가다.",
+            "watch": "Tables 2–4"
+          },
+          {
+            "title": "시간 비용 분해",
+            "body": "A800 32-action, 10-step 기준 CNN decoder 8.373ms, weighted rule 3.412ms(VAE 제외). 전체 803.31ms이므로 decoder만 최적화해도 전체 지연이 같은 배수로 줄지 않는다.",
+            "watch": "Appendix C.3 Tables S17–18"
+          }
+        ],
+        "evidence": [
+          {
+            "metric": "RoboDojo",
+            "value": "21.11% SR / 27.29 score",
+            "context": "Table 1; 42과제, 3 seeds×50 layouts/task, open SR 1.67%."
+          },
+          {
+            "metric": "RoboDojo PM 제거",
+            "value": "19.53% / 26.07",
+            "context": "Table 1; 전체 성공률/점수이며 두 지표가 동일하지 않음."
+          },
+          {
+            "metric": "RoboTwin clean-only",
+            "value": "91.32 / 35.60 / 63.46%",
+            "context": "Table 2(a), Clean/Rand/평균, 2,500 시연; 100 episodes/task/조건."
+          },
+          {
+            "metric": "RoboTwin full",
+            "value": "94.50 / 94.06 / 94.28%",
+            "context": "Table 2(b), 27,500 시연; no-PM 95.24/95.22/95.23%."
+          },
+          {
+            "metric": "ACWM perturbed",
+            "value": "FVD 86.30 vs DreamDojo 131.26",
+            "context": "Table 3(b); 영상 품질이지 작업 성공률 아님."
+          },
+          {
+            "metric": "IDM seen",
+            "value": "1.15mm vs Fast-WAM 2.44mm",
+            "context": "Table 4(a); OpenWAM 3.24mm, 평균 위치 오차."
+          },
+          {
+            "metric": "IDM perturbed",
+            "value": "4.86mm vs OpenWAM 4.13mm",
+            "context": "Table 4(b), 평균 위치 오차; OOD에서 제안법의 우위가 보편적이지 않음."
+          },
+          {
+            "metric": "실물 기본/OOD",
+            "value": "9.90 / 9.34 vs π0.5 8.28 / 6.58",
+            "context": "Figure 4, Table S4 최대 10점 부분 진행 rubric; 과제당 각 조건 10회, 4과제."
+          },
+          {
+            "metric": "전체 추론 지연",
+            "value": "803.31ms vs Fast-WAM joint 839.97ms",
+            "context": "Table S18, A800 batch 1, T5 cache, 32 actions/10 steps; 입력 메모리와 행동 공간 차이."
+          }
+        ],
+        "evidence_note": "원문 저자 보고치. 동일 평가 데이터·조건의 결과만 비교하고 부분 점수와 완수 성공률을 구분한다.",
+        "comparison": "Fast-WAM과 같은 수치 행동 stream의 별도 전문가 방식 대신 UniWAVE는 같은 video VAE와 DiT에서 행동을 표현한다. 그러나 실제 명령을 복원하는 CNN과 로봇 기구학은 필요하다. Table 2(a)에서 Qwen-RobotManip-Context 평균 77.05%가 UniWAVE 63.46%보다 높고 embodied pretraining이 다르다. Full 결과를 clean-only 결과와 혼동하지 말아야 한다.",
+        "reading_guide": [
+          "§3.2–3: 카메라 독립의 정확한 범위",
+          "Figure 2(a), Appendix A.1: 시간 패킹",
+          "§3.4.2: 관측과 예측의 분리",
+          "Table 2(a,b): Point map 감독",
+          "Tables 2–4: 동일 구조의 세 과제",
+          "Appendix C.3 Tables S17–18: 시간 비용 분해"
+        ],
+        "replication": {
+          "hypothesis": "카메라 독립적인 행동 표현은 같은 video backbone에서 수치 행동 head보다 OOD 자세 복원을 개선할 수 있다.",
+          "setup": "RoboTwin clean-only 2,500과 full 27,500을 분리하고 동일 학습량·RGB backbone·32-step horizon으로 비교한다. camera pose 변화, FK 오차, workspace 범위 초과를 독립적으로 조작한다.",
+          "baselines": "수치 action expert, 다중 실제 카메라 투영, 가상 직교 투영; rule/CNN decoder 및 PM 제거; 10/5 Euler steps.",
+          "metrics": "SR과 부분 점수, pose mean/P95, FVD, decoder 포함 end-to-end latency, 실제 실행 chunk당 새 관측 빈도.",
+          "risks": "영상 PSNR이 높아도 접촉 오차로 실패할 수 있다. PM 변화에 따라 조명 강건성도 함께 측정하고 물리적 제한을 둔다."
+        },
+        "related": [
+          "2612.05971",
+          "2405.15223",
+          "2612.02077"
+        ]
+      }
+    },
+    "figure_catalog": {
+      "heading": "UniWAVE: Unifying World as Video for Embodied Intelligence — 공식 원문 Figure",
+      "intro": "원저자 이미지의 변경 없는 외부 연결과 한국어 편집 해설.",
+      "figures": [
+        {
+          "number": 2,
+          "display_number": 2,
+          "placement": "method",
+          "reading_title": "Figure 2 — 공유 영상 DiT 및 직교 행동 투영",
+          "verified_caption": "공유 영상 DiT 및 직교 행동 투영",
+          "context": "좌측에서 memory·RGB·action·PM을 VAE에 넣고 오른쪽 위에서 양팔·세 평면의 행동 패치를 표시한다. 오른쪽 아래 mask와 noise 할당으로 세 과제의 조건과 예측을 바꾼다.",
+          "steps": [
+            "좌측에서 memory·RGB·action·PM을 VAE에 넣고 오른쪽 위에서 양팔·세 평면의 행동 패치를 표시한다. 오른쪽 아래 mask와 noise 할당으로 세 과제의 조건과 예측을 바꾼다.",
+            "https://arxiv.org/html/2612.11656v1"
+          ]
+        },
+        {
+          "number": 3,
+          "display_number": 3,
+          "placement": "findings",
+          "reading_title": "Figure 3 — 실물 양팔 로봇 평가 환경",
+          "verified_caption": "실물 양팔 로봇 평가 환경",
+          "context": "왼쪽 AgileX Cobot Magic과 카메라 배치, 중앙 기본 환경, 오른쪽 추가 방해 물체와 외형 변화를 보여 준다. 정성 예시이며 통계는 Figure 4와 Table S4를 확인한다.",
+          "steps": [
+            "왼쪽 AgileX Cobot Magic과 카메라 배치, 중앙 기본 환경, 오른쪽 추가 방해 물체와 외형 변화를 보여 준다. 정성 예시이며 통계는 Figure 4와 Table S4를 확인한다.",
+            "https://arxiv.org/html/2612.11656v1"
+          ]
+        }
+      ]
+    },
+    "figure_extract_status": {
+      "2": {
+        "method": "arxiv_html_exact_figure",
+        "remote_url": "https://arxiv.org/html/2612.11656v1/method_overview.png",
+        "source": "https://arxiv.org/html/2612.11656v1/method_overview.png",
+        "paper_source": "https://arxiv.org/html/2612.11656v1",
+        "caption": "공유 영상 DiT 및 직교 행동 투영",
+        "review": "2026-12-09: official HTML image visually opened and matched to figure number and caption; unmodified external link"
+      },
+      "3": {
+        "method": "arxiv_html_exact_figure",
+        "remote_url": "https://arxiv.org/html/2612.11656v1/real_robot_vis.png",
+        "source": "https://arxiv.org/html/2612.11656v1/real_robot_vis.png",
+        "paper_source": "https://arxiv.org/html/2612.11656v1",
+        "caption": "실물 양팔 로봇 평가 환경",
+        "review": "2026-12-09: official HTML image visually opened and matched to figure number and caption; unmodified external link"
+      }
+    }
+  },
+  {
+    "id": "2612.11705",
+    "title": "ContactForge: Amortizing Dexterous Skill Learning via a Shared Contact-Centric World Model",
+    "source_url": "https://arxiv.org/html/2612.11705v1",
+    "editorial_entry": {
+      "summary_ko": "ContactForge는 시연별 정책은 독립적으로 유지하되 손과 물체의 접촉 변화를 예측하는 미분 가능 세계모델을 공유하여 새 조작 기술의 학습 비용을 줄인다.",
+      "reading_minutes": 18,
+      "featured": true,
+      "curated": true,
+      "editorial_verified": true,
+      "editorial_status": "source_crosschecked",
+      "reviewed_at": "2026-12-09",
+      "editorial_published_at": "2026-12-09",
+      "source_scope_ko": "공식 arXiv HTML https://arxiv.org/html/2612.11705v1; §II–IV, Equations 3–10, Tables I–II, Figure 2·3 원본 및 캡션 대조. 공식 HTML에는 독립 Appendix 없음. CC BY 4.0. 저자 보고치이며 독립 재현하지 않았다.",
+      "abstract": "ContactForge는 시연별 정책은 독립적으로 유지하되 손과 물체의 접촉 변화를 예측하는 미분 가능 세계모델을 공유하여 새 조작 기술의 학습 비용을 줄인다.",
+      "review": {
+        "one_line": "ContactForge는 시연별 정책은 독립적으로 유지하되 손과 물체의 접촉 변화를 예측하는 미분 가능 세계모델을 공유하여 새 조작 기술의 학습 비용을 줄인다.",
+        "problem": "다섯 손가락으로 물체를 회전시키려면 손가락이 물체를 지지하는 접촉, 이동하는 접촉, 떨어지는 접촉이 반복된다. 시연마다 PPO 정책을 처음부터 학습하면 이러한 상호작용의 물리 지식을 반복 습득한다. SuperMimic의 미분 가능 모델도 시연별 독립 모델이면 재사용되지 않는다. 이 연구는 시연별 제어 전략과 공유 가능한 접촉 동역학을 분리하는 문제를 다룬다(§I).",
+        "idea": "물체가 손의 동작에 반응하는 이유를 손 표면과 물체의 거리 변화라는 중간 상태로 모델링한다. 예를 들어 펜을 집는 정책과 병을 회전하는 정책은 목표 자세가 다르지만 접촉이 생기고 유지되고 떨어지는 과정은 일부 공유된다. 여러 정책이 모은 시뮬레이터 경험을 한 모델에 제공하고 각 정책은 자기 목표만 최적화한다. 범용 VLA나 영상 생성 모델이 아니라 상태 기반 model-based RL이다.",
+        "method": "시연 리타게팅: DexHOI의 사람 시연을 pick-place 100개, in-hand rotation 60개로 분절하고 IK로 로봇 손의 기준 궤적을 얻는다. 관절·손·물체 자세와 속도 등을 추종 목표로 구성한다.\n\n접촉 거리장 계산: 손 mesh 정점마다 물체 표면까지 최소 유클리드 거리를 계산한다. 이 연속 값은 닿았는지의 이진 값보다 접촉 전후의 기하 변화를 표현할 수 있다. 접촉력 또는 촉각 센서값과 동일하지 않다.\n\n정책별 시뮬레이터 수집: 각 시연에 별도 π_i와 목표 g_i를 두고 시뮬레이터를 돌린다. 정책 관측은 손/물체 상태이고 물리 context(질량, 관성, 마찰)는 세계모델 조건이다. 경험을 정책별 버퍼와 공유 버퍼에 모은다.\n\n접촉 중심 모델 학습: 기록된 행동을 넣고 상태와 접촉 거리장의 미래를 자기회귀적으로 예측한다. multi-step loss는 물리 상태·접촉 L2·보조 head 손실로 구성한다. 다음 step에 예측한 접촉을 다시 입력한다.\n\n미분 가능한 상상 rollout: 정책별 버퍼에서 초기 상태를 뽑아 고정된 shared model로 미래를 전개한다. critic bootstrap과 termination probability로 survival weight를 만들고 기대 추종 보상을 역전파한다. 이때 모델 가중치는 고정되지만 정책에 대한 gradient는 흐른다.\n\n교대 학습 및 새 기술: 새 시뮬레이터 경험 수집→세계모델 학습→각 정책 갱신을 반복한다. 미학습 시연에서는 공유 모델을 초기 100 iterations 동안 동결해 정책만 학습한 후 양쪽을 갱신한다. 배포 가능한 정책을 학습하는 것이므로 매 제어마다 MPC를 수행하는 방식이 아니다.",
+        "findings": "DexHOI 분할 — 80+52 공동 / 20+8 신규. §III–IV, 총 160 reference trajectory.\n\n성공 기준 — 물체 위치 오차 20mm 미만 및 회전 30° 미만. §III; reference tracking 기준이지 일반 조작 과제 완료율 아님.\n\n공동 pick-place — ManipTrans 97.5% / 1.37 GPU-h. Table I; in-hand rotation은 고비용으로 미평가.\n\n공동 pick-place 공유 효과 — 100% / 0.18→0.12 GPU-h. Table I, SuperMimic→공유 모델(no Contact), 같은 80개.\n\n공동 pick-place 접촉 효과 — 100% / 0.06 GPU-h. Table I, ContactForge, no Contact와 성공률 동일.\n\n공동 in-hand — 88.5% / 0.10 GPU-h. Table I; SuperMimic 84.6%/0.43, no Contact 80.8%/0.12.\n\n신규 pick-place — 100% / 0.033 GPU-h. Table II; no Contact 0.035, SuperMimic 0.095; 20개.\n\n신규 in-hand — 100% / 0.034 GPU-h. Table II; no Contact 87.5%/0.064, SuperMimic 87.5%/0.393; 8개.\n\n모델 오차 — 회전에서 접촉 모델의 예측 오차 감소. Figure 4/§IV-A; 물체 자세 예측과 추종 보상 Figure 3은 서로 다른 지표.",
+        "limitations": "시뮬레이터 상태·물체 mesh·물리 context에 의존한다. RGB-only나 실제 로봇에서의 거리장 추정, 센서 오차, sim-to-real, 광범위한 신규 물체 및 손 형태는 평가하지 않았다. 독립 Appendix가 없고 정확한 네트워크 폭·접촉 정점 수 등 미공개 구현은 추정하지 않는다. 초기 공유 모델의 선행 학습 비용은 신규 정책의 marginal TTT와 구분한다.",
+        "questions": [
+          "접촉 변화를 명시적으로 예측하면 반복적으로 접촉이 바뀌는 조작에서 공유 모델의 재사용성이 증가한다.",
+          "trajectory SR, 위치/회전 오차의 분포, 접촉 오차, 전체 선행+후속 GPU-h와 새 기술별 marginal 비용, replay sample 수.",
+          "원문의 평가 단위와 직접 비교할 수 없는 조건은 무엇인가?"
+        ]
+      },
+      "deep_dive": {
+        "lead": "**독해 목표:** ContactForge는 시연별 정책은 독립적으로 유지하되 손과 물체의 접촉 변화를 예측하는 미분 가능 세계모델을 공유하여 새 조작 기술의 학습 비용을 줄인다. 아래 수치는 해당 버전의 원문 보고치이고 재현 실험은 별도의 제안이다. §II–IV, Equations 3–10, Tables I–II, Figure 2·3 원본 및 캡션 대조. 공식 HTML에는 독립 Appendix 없음. CC BY 4.0.",
+        "pipeline": [
+          {
+            "title": "시연 리타게팅",
+            "detail": "DexHOI의 사람 시연을 pick-place 100개, in-hand rotation 60개로 분절하고 IK로 로봇 손의 기준 궤적을 얻는다. 관절·손·물체 자세와 속도 등을 추종 목표로 구성한다.",
+            "io": "§II-A, III"
+          },
+          {
+            "title": "접촉 거리장 계산",
+            "detail": "손 mesh 정점마다 물체 표면까지 최소 유클리드 거리를 계산한다. 이 연속 값은 닿았는지의 이진 값보다 접촉 전후의 기하 변화를 표현할 수 있다. 접촉력 또는 촉각 센서값과 동일하지 않다.",
+            "io": "Eq. 4"
+          },
+          {
+            "title": "정책별 시뮬레이터 수집",
+            "detail": "각 시연에 별도 π_i와 목표 g_i를 두고 시뮬레이터를 돌린다. 정책 관측은 손/물체 상태이고 물리 context(질량, 관성, 마찰)는 세계모델 조건이다. 경험을 정책별 버퍼와 공유 버퍼에 모은다.",
+            "io": "Figure 2, Eq. 2"
+          },
+          {
+            "title": "접촉 중심 모델 학습",
+            "detail": "기록된 행동을 넣고 상태와 접촉 거리장의 미래를 자기회귀적으로 예측한다. multi-step loss는 물리 상태·접촉 L2·보조 head 손실로 구성한다. 다음 step에 예측한 접촉을 다시 입력한다.",
+            "io": "Eq. 5–7"
+          },
+          {
+            "title": "미분 가능한 상상 rollout",
+            "detail": "정책별 버퍼에서 초기 상태를 뽑아 고정된 shared model로 미래를 전개한다. critic bootstrap과 termination probability로 survival weight를 만들고 기대 추종 보상을 역전파한다. 이때 모델 가중치는 고정되지만 정책에 대한 gradient는 흐른다.",
+            "io": "Eq. 8–9"
+          },
+          {
+            "title": "교대 학습 및 새 기술",
+            "detail": "새 시뮬레이터 경험 수집→세계모델 학습→각 정책 갱신을 반복한다. 미학습 시연에서는 공유 모델을 초기 100 iterations 동안 동결해 정책만 학습한 후 양쪽을 갱신한다. 배포 가능한 정책을 학습하는 것이므로 매 제어마다 MPC를 수행하는 방식이 아니다.",
+            "io": "§IV-B"
+          }
+        ],
+        "mechanisms": [
+          {
+            "title": "접촉 매개 분해",
+            "body": "Eq. 3은 다음 물체 상태와 접촉의 공동 분포를 다음 접촉 조건부와 그 접촉에 따른 물체 진화로 분해한다. 실제 f는 다음 물리 상태 및 접촉 상태를 함께 예측한다. 인과 가설과 구현의 공동 출력은 구분한다.",
+            "watch": "§II-A/C"
+          },
+          {
+            "title": "연속 거리의 장단점",
+            "body": "손 기준 정점 index는 물체가 달라도 일관된 의미를 제공한다. 거리는 접근을 연속적으로 표현하지만 마찰력이나 접촉 normal 및 실제 침투량을 직접 복원하는 것은 아니다.",
+            "watch": "§II-B"
+          },
+          {
+            "title": "공유되는 것과 독립적인 것",
+            "body": "세계모델 replay는 합집합이지만 정책·critic·목표·초기 rollout 버퍼는 각각 시연별이다. 따라서 단일 다과제 정책의 zero-shot 추론 결과가 아니다.",
+            "watch": "Figure 2"
+          },
+          {
+            "title": "미분 가능한 종료",
+            "body": "예측 종료 확률의 보수적 survival weight를 누적해 imagined return에 반영한다. critic은 GAE target을 사용하고 세계모델을 동결한 상태에서 정책 gradient를 계산한다.",
+            "watch": "Eq. 9"
+          },
+          {
+            "title": "GPU 시간 정의",
+            "body": "TTT는 독립 학습은 시연별 GPU 시간의 평균, 공동 학습은 총 GPU 시간을 시연 수로 나눈 것이다. 벽시계 latency나 로봇 실시간 실행 속도와 다르다.",
+            "watch": "Eq. 10"
+          },
+          {
+            "title": "학습 중단 조건",
+            "body": "독립 정책은 연속 두 평가에서 성공 기준 달성, 공동은 모든 정책이 두 번 달성할 때 종료하며 1,000 iterations 제한 및 상대 개선 early stopping이 있다. 완료 여부와 평균 시간 모두 봐야 한다.",
+            "watch": "§III"
+          }
+        ],
+        "evidence": [
+          {
+            "metric": "DexHOI 분할",
+            "value": "80+52 공동 / 20+8 신규",
+            "context": "§III–IV, 총 160 reference trajectory."
+          },
+          {
+            "metric": "성공 기준",
+            "value": "물체 위치 오차 20mm 미만 및 회전 30° 미만",
+            "context": "§III; reference tracking 기준이지 일반 조작 과제 완료율 아님."
+          },
+          {
+            "metric": "공동 pick-place",
+            "value": "ManipTrans 97.5% / 1.37 GPU-h",
+            "context": "Table I; in-hand rotation은 고비용으로 미평가."
+          },
+          {
+            "metric": "공동 pick-place 공유 효과",
+            "value": "100% / 0.18→0.12 GPU-h",
+            "context": "Table I, SuperMimic→공유 모델(no Contact), 같은 80개."
+          },
+          {
+            "metric": "공동 pick-place 접촉 효과",
+            "value": "100% / 0.06 GPU-h",
+            "context": "Table I, ContactForge, no Contact와 성공률 동일."
+          },
+          {
+            "metric": "공동 in-hand",
+            "value": "88.5% / 0.10 GPU-h",
+            "context": "Table I; SuperMimic 84.6%/0.43, no Contact 80.8%/0.12."
+          },
+          {
+            "metric": "신규 pick-place",
+            "value": "100% / 0.033 GPU-h",
+            "context": "Table II; no Contact 0.035, SuperMimic 0.095; 20개."
+          },
+          {
+            "metric": "신규 in-hand",
+            "value": "100% / 0.034 GPU-h",
+            "context": "Table II; no Contact 87.5%/0.064, SuperMimic 87.5%/0.393; 8개."
+          },
+          {
+            "metric": "모델 오차",
+            "value": "회전에서 접촉 모델의 예측 오차 감소",
+            "context": "Figure 4/§IV-A; 물체 자세 예측과 추종 보상 Figure 3은 서로 다른 지표."
+          }
+        ],
+        "evidence_note": "원문 저자 보고치. 동일 평가 데이터·조건의 결과만 비교하고 부분 점수와 완수 성공률을 구분한다.",
+        "comparison": "PPO ManipTrans 대비 SuperMimic은 미분 가능 모델의 효과, SuperMimic 대비 no Contact는 공유 동역학, no Contact 대비 전체는 접촉 표현 효과를 대략 분리한다. 단순 pick-place는 이미 성공률이 포화되어 TTT가 주요 차이다. 신규 회전 8개에서 100%는 소표본이며 추가 학습 없이 수행하는 zero-shot이 아니다.",
+        "reading_guide": [
+          "§II-A/C: 접촉 매개 분해",
+          "§II-B: 연속 거리의 장단점",
+          "Figure 2: 공유되는 것과 독립적인 것",
+          "Eq. 9: 미분 가능한 종료",
+          "Eq. 10: GPU 시간 정의",
+          "§III: 학습 중단 조건"
+        ],
+        "replication": {
+          "hypothesis": "접촉 변화를 명시적으로 예측하면 반복적으로 접촉이 바뀌는 조작에서 공유 모델의 재사용성이 증가한다.",
+          "setup": "동일 DexHOI 80/52 공동 학습과 20/8 신규 분할로 시작하되 물체별 완전 holdout을 추가한다. 동일 GPU와 seed, replay budget 및 조기 종료 조건을 유지한다.",
+          "baselines": "독립 PPO, 독립 모델, 공유 상태 모델, 공유 거리장 모델; binary contact, 거리장 예측만/입력만, 물리 context 제거; freeze 기간 0/100 비교.",
+          "metrics": "trajectory SR, 위치/회전 오차의 분포, 접촉 오차, 전체 선행+후속 GPU-h와 새 기술별 marginal 비용, replay sample 수.",
+          "risks": "추종 reward가 모델 오류를 이용하는지 simulator 재평가하고 mesh 거리 오류 및 실제 센서 도입에 따른 실패를 분리한다."
+        },
+        "related": [
+          "2611.30907",
+          "2403.03954",
+          "2402.10329"
+        ]
+      }
+    },
+    "figure_catalog": {
+      "heading": "ContactForge: Amortizing Dexterous Skill Learning via a Shared Contact-Centric World Model — 공식 원문 Figure",
+      "intro": "원저자 이미지의 변경 없는 외부 연결과 한국어 편집 해설.",
+      "figures": [
+        {
+          "number": 2,
+          "display_number": 2,
+          "placement": "method",
+          "reading_title": "Figure 2 — 공유 세계모델과 독립 정책",
+          "verified_caption": "공유 세계모델과 독립 정책",
+          "context": "상단 시뮬레이터 경험 합집합으로 모델을 학습하고 중앙 동결된 세계모델이 접촉과 상태를 예측한다. 오른쪽에서 각각 다른 critic과 정책이 갱신된다. 손 그림의 색은 거리이며 실제 힘이 아니다.",
+          "steps": [
+            "상단 시뮬레이터 경험 합집합으로 모델을 학습하고 중앙 동결된 세계모델이 접촉과 상태를 예측한다. 오른쪽에서 각각 다른 critic과 정책이 갱신된다. 손 그림의 색은 거리이며 실제 힘이 아니다.",
+            "https://arxiv.org/html/2612.11705v1"
+          ]
+        },
+        {
+          "number": 3,
+          "display_number": 3,
+          "placement": "findings",
+          "reading_title": "Figure 3 — 공동 기술 학습 GPU 시간",
+          "verified_caption": "공동 기술 학습 GPU 시간",
+          "context": "(a) 80개 pick-place, (b) 52개 in-hand rotation의 물체 추종 보상과 GPU 시간 곡선이다. 별은 평균 종료 시점이며 y축을 성공률로 읽어서는 안 된다.",
+          "steps": [
+            "(a) 80개 pick-place, (b) 52개 in-hand rotation의 물체 추종 보상과 GPU 시간 곡선이다. 별은 평균 종료 시점이며 y축을 성공률로 읽어서는 안 된다.",
+            "https://arxiv.org/html/2612.11705v1"
+          ]
+        }
+      ]
+    },
+    "figure_extract_status": {
+      "2": {
+        "method": "arxiv_html_exact_figure",
+        "remote_url": "https://arxiv.org/html/2612.11705v1/framework.png",
+        "source": "https://arxiv.org/html/2612.11705v1/framework.png",
+        "paper_source": "https://arxiv.org/html/2612.11705v1",
+        "caption": "공유 세계모델과 독립 정책",
+        "review": "2026-12-09: official HTML image visually opened and matched to figure number and caption; unmodified external link"
+      },
+      "3": {
+        "method": "arxiv_html_exact_figure",
+        "remote_url": "https://arxiv.org/html/2612.11705v1/object_reward.png",
+        "source": "https://arxiv.org/html/2612.11705v1/object_reward.png",
+        "paper_source": "https://arxiv.org/html/2612.11705v1",
+        "caption": "공동 기술 학습 GPU 시간",
+        "review": "2026-12-09: official HTML image visually opened and matched to figure number and caption; unmodified external link"
+      }
+    }
+  }
+]

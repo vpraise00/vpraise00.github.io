@@ -3046,5 +3046,95 @@
         ]
       }
     ]
+  },
+  "2612.11628": {
+    "heading": "SpaVLA: From Explicit 3D Spatial Understanding to Robotic Manipulation — 공식 원문 Figure",
+    "intro": "원저자 이미지의 변경 없는 외부 연결과 한국어 편집 해설.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 시각·기하 결합 및 행동 전문가",
+        "verified_caption": "시각·기하 결합 및 행동 전문가",
+        "context": "왼쪽은 언어와 행동의 공통 시각 조건, 오른쪽은 scene resampler와 cross-attention, 가운데는 거리·수직 관계 QA 예시다. 그림의 3D latent는 추론 시 scene graph를 직접 구축한다는 뜻이 아니다.",
+        "steps": [
+          "왼쪽은 언어와 행동의 공통 시각 조건, 오른쪽은 scene resampler와 cross-attention, 가운데는 거리·수직 관계 QA 예시다. 그림의 3D latent는 추론 시 scene graph를 직접 구축한다는 뜻이 아니다.",
+          "https://arxiv.org/html/2612.11628v1"
+        ]
+      },
+      {
+        "number": 6,
+        "display_number": 6,
+        "placement": "findings",
+        "reading_title": "Figure 6 — 실물 장치 및 분포 변화",
+        "verified_caption": "실물 장치 및 분포 변화",
+        "context": "세 카메라와 꽃 가림, 빵 순서 재배열, 접시 이동, 조도 변화가 각각 표시된다. 오른쪽 막대는 각각 18·18·16·16회 시험을 집계한다.",
+        "steps": [
+          "세 카메라와 꽃 가림, 빵 순서 재배열, 접시 이동, 조도 변화가 각각 표시된다. 오른쪽 막대는 각각 18·18·16·16회 시험을 집계한다.",
+          "https://arxiv.org/html/2612.11628v1"
+        ]
+      }
+    ]
+  },
+  "2612.11656": {
+    "heading": "UniWAVE: Unifying World as Video for Embodied Intelligence — 공식 원문 Figure",
+    "intro": "원저자 이미지의 변경 없는 외부 연결과 한국어 편집 해설.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 공유 영상 DiT 및 직교 행동 투영",
+        "verified_caption": "공유 영상 DiT 및 직교 행동 투영",
+        "context": "좌측에서 memory·RGB·action·PM을 VAE에 넣고 오른쪽 위에서 양팔·세 평면의 행동 패치를 표시한다. 오른쪽 아래 mask와 noise 할당으로 세 과제의 조건과 예측을 바꾼다.",
+        "steps": [
+          "좌측에서 memory·RGB·action·PM을 VAE에 넣고 오른쪽 위에서 양팔·세 평면의 행동 패치를 표시한다. 오른쪽 아래 mask와 noise 할당으로 세 과제의 조건과 예측을 바꾼다.",
+          "https://arxiv.org/html/2612.11656v1"
+        ]
+      },
+      {
+        "number": 3,
+        "display_number": 3,
+        "placement": "findings",
+        "reading_title": "Figure 3 — 실물 양팔 로봇 평가 환경",
+        "verified_caption": "실물 양팔 로봇 평가 환경",
+        "context": "왼쪽 AgileX Cobot Magic과 카메라 배치, 중앙 기본 환경, 오른쪽 추가 방해 물체와 외형 변화를 보여 준다. 정성 예시이며 통계는 Figure 4와 Table S4를 확인한다.",
+        "steps": [
+          "왼쪽 AgileX Cobot Magic과 카메라 배치, 중앙 기본 환경, 오른쪽 추가 방해 물체와 외형 변화를 보여 준다. 정성 예시이며 통계는 Figure 4와 Table S4를 확인한다.",
+          "https://arxiv.org/html/2612.11656v1"
+        ]
+      }
+    ]
+  },
+  "2612.11705": {
+    "heading": "ContactForge: Amortizing Dexterous Skill Learning via a Shared Contact-Centric World Model — 공식 원문 Figure",
+    "intro": "원저자 이미지의 변경 없는 외부 연결과 한국어 편집 해설.",
+    "figures": [
+      {
+        "number": 2,
+        "display_number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 공유 세계모델과 독립 정책",
+        "verified_caption": "공유 세계모델과 독립 정책",
+        "context": "상단 시뮬레이터 경험 합집합으로 모델을 학습하고 중앙 동결된 세계모델이 접촉과 상태를 예측한다. 오른쪽에서 각각 다른 critic과 정책이 갱신된다. 손 그림의 색은 거리이며 실제 힘이 아니다.",
+        "steps": [
+          "상단 시뮬레이터 경험 합집합으로 모델을 학습하고 중앙 동결된 세계모델이 접촉과 상태를 예측한다. 오른쪽에서 각각 다른 critic과 정책이 갱신된다. 손 그림의 색은 거리이며 실제 힘이 아니다.",
+          "https://arxiv.org/html/2612.11705v1"
+        ]
+      },
+      {
+        "number": 3,
+        "display_number": 3,
+        "placement": "findings",
+        "reading_title": "Figure 3 — 공동 기술 학습 GPU 시간",
+        "verified_caption": "공동 기술 학습 GPU 시간",
+        "context": "(a) 80개 pick-place, (b) 52개 in-hand rotation의 물체 추종 보상과 GPU 시간 곡선이다. 별은 평균 종료 시점이며 y축을 성공률로 읽어서는 안 된다.",
+        "steps": [
+          "(a) 80개 pick-place, (b) 52개 in-hand rotation의 물체 추종 보상과 GPU 시간 곡선이다. 별은 평균 종료 시점이며 y축을 성공률로 읽어서는 안 된다.",
+          "https://arxiv.org/html/2612.11705v1"
+        ]
+      }
+    ]
   }
 }

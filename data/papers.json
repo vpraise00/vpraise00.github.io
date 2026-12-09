@@ -6509,6 +6509,127 @@
       "reading_minutes": 20,
       "summary_ko": "RoboDreamer는 언어의 동작과 공간 관계를 나누어 하나의 미래 영상에 결합하고, 별도 역동역학 정책으로 실제 행동을 복원하는 조합적 세계모델이다.",
       "project_url": "https://robovideo.github.io/"
+    },
+    {
+      "id": "2612.11628",
+      "slug": "2612.11628",
+      "title": "SpaVLA: From Explicit 3D Spatial Understanding to Robotic Manipulation",
+      "authors": [
+        "Bin Wang",
+        "Xinyi Chen",
+        "Mengchen Ma",
+        "Pingrui Zhang",
+        "Weipeng Zhong",
+        "Xiaoxu Xu",
+        "Jingli Lin",
+        "Shuai Yang",
+        "Jiafei Cao",
+        "Jingbo Wang",
+        "Kailin Li",
+        "Weinan Zhang"
+      ],
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "abstract": "SpaVLA는 3D 기하 특징과 조작 시연에 정렬된 공간 QA를 결합하고, 명시적인 공간 답변을 행동 전문가에 전달해 공간 지시의 실행 가능성을 높인다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.11628",
+      "pdf_url": "https://arxiv.org/pdf/2612.11628v1",
+      "primary_category": "vla",
+      "categories": [
+        "vla"
+      ],
+      "tags": [
+        "Spatial Reasoning",
+        "VGGT",
+        "Flow Matching",
+        "VLA"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-09",
+      "reading_minutes": 18,
+      "summary_ko": "SpaVLA는 3D 기하 특징과 조작 시연에 정렬된 공간 QA를 결합하고, 명시적인 공간 답변을 행동 전문가에 전달해 공간 지시의 실행 가능성을 높인다.",
+      "project_url": "https://blinleaf.github.io/"
+    },
+    {
+      "id": "2612.11656",
+      "slug": "2612.11656",
+      "title": "UniWAVE: Unifying World as Video for Embodied Intelligence",
+      "authors": [
+        "Yikun Miao",
+        "Hongrui Yin",
+        "Zhiming Liu",
+        "Teng Xi",
+        "Xiaoyi Pang",
+        "Quanxin Shou",
+        "Ziyu Wang",
+        "Bohai Gu",
+        "Haodong Wang",
+        "Guoxin Zhang",
+        "Pengfei Wan",
+        "Song Guo"
+      ],
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "abstract": "UniWAVE는 로봇 말단 자세를 카메라와 독립적인 직교 투영 영상으로 표현해 RGB·행동·점군 지도를 하나의 영상 DiT에서 생성한다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.11656",
+      "pdf_url": "https://arxiv.org/pdf/2612.11656v1",
+      "primary_category": "wam",
+      "categories": [
+        "wam"
+      ],
+      "tags": [
+        "Action Video",
+        "Wan2.2",
+        "Flow Matching",
+        "World Model"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-09",
+      "reading_minutes": 18,
+      "summary_ko": "UniWAVE는 로봇 말단 자세를 카메라와 독립적인 직교 투영 영상으로 표현해 RGB·행동·점군 지도를 하나의 영상 DiT에서 생성한다.",
+      "project_url": "https://joshmiao.github.io/UniWAVE"
+    },
+    {
+      "id": "2612.11705",
+      "slug": "2612.11705",
+      "title": "ContactForge: Amortizing Dexterous Skill Learning via a Shared Contact-Centric World Model",
+      "authors": [
+        "Lifang Liang",
+        "Leiyao Cui",
+        "Lecheng Ruan",
+        "Zihang Zhao"
+      ],
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "abstract": "ContactForge는 시연별 정책은 독립적으로 유지하되 손과 물체의 접촉 변화를 예측하는 미분 가능 세계모델을 공유하여 새 조작 기술의 학습 비용을 줄인다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.11705",
+      "pdf_url": "https://arxiv.org/pdf/2612.11705v1",
+      "primary_category": "robotics",
+      "categories": [
+        "robotics"
+      ],
+      "tags": [
+        "Dexterous Manipulation",
+        "Contact Dynamics",
+        "Differentiable World Model",
+        "Model-based RL"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-09",
+      "reading_minutes": 18,
+      "summary_ko": "ContactForge는 시연별 정책은 독립적으로 유지하되 손과 물체의 접촉 변화를 예측하는 미분 가능 세계모델을 공유하여 새 조작 기술의 학습 비용을 줄인다.",
+      "project_url": "https://contactforge.github.io"
     }
   ]
 }

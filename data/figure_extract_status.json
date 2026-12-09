@@ -2177,5 +2177,59 @@
       "caption": "RLBench 조작 과정 시각화",
       "review": "2026-12-08: official HTML original author image opened visually and matched to figure number and caption; source attribution and link retained"
     }
+  },
+  "2612.11628": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.11628v1/SpaVLA_pipeline.png",
+      "source": "https://arxiv.org/html/2612.11628v1/SpaVLA_pipeline.png",
+      "paper_source": "https://arxiv.org/html/2612.11628v1",
+      "caption": "시각·기하 결합 및 행동 전문가",
+      "review": "2026-12-09: official HTML image visually opened and matched to figure number and caption; unmodified external link"
+    },
+    "6": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.11628v1/real_robot.png",
+      "source": "https://arxiv.org/html/2612.11628v1/real_robot.png",
+      "paper_source": "https://arxiv.org/html/2612.11628v1",
+      "caption": "실물 장치 및 분포 변화",
+      "review": "2026-12-09: official HTML image visually opened and matched to figure number and caption; unmodified external link"
+    }
+  },
+  "2612.11656": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.11656v1/method_overview.png",
+      "source": "https://arxiv.org/html/2612.11656v1/method_overview.png",
+      "paper_source": "https://arxiv.org/html/2612.11656v1",
+      "caption": "공유 영상 DiT 및 직교 행동 투영",
+      "review": "2026-12-09: official HTML image visually opened and matched to figure number and caption; unmodified external link"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.11656v1/real_robot_vis.png",
+      "source": "https://arxiv.org/html/2612.11656v1/real_robot_vis.png",
+      "paper_source": "https://arxiv.org/html/2612.11656v1",
+      "caption": "실물 양팔 로봇 평가 환경",
+      "review": "2026-12-09: official HTML image visually opened and matched to figure number and caption; unmodified external link"
+    }
+  },
+  "2612.11705": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.11705v1/framework.png",
+      "source": "https://arxiv.org/html/2612.11705v1/framework.png",
+      "paper_source": "https://arxiv.org/html/2612.11705v1",
+      "caption": "공유 세계모델과 독립 정책",
+      "review": "2026-12-09: official HTML image visually opened and matched to figure number and caption; unmodified external link"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.11705v1/object_reward.png",
+      "source": "https://arxiv.org/html/2612.11705v1/object_reward.png",
+      "paper_source": "https://arxiv.org/html/2612.11705v1",
+      "caption": "공동 기술 학습 GPU 시간",
+      "review": "2026-12-09: official HTML image visually opened and matched to figure number and caption; unmodified external link"
+    }
   }
 }
