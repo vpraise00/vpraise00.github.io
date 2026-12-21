@@ -3163,5 +3163,32 @@
         ]
       }
     ]
+  },
+  "2612.02556": {
+    "heading": "SageVLA-D0: A Dual-System Framework for High-Frequency Interaction-Aware Dexterous Manipulation",
+    "figures": [
+      {
+        "number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 두 정책 사이의 정보 전달",
+        "verified_caption": "두 정책 사이의 정보 전달",
+        "context": "그림에서 팔과 손 출력이 갈라지는 지점을 먼저 찾자.",
+        "steps": [
+          "시각·언어 문맥은 재사용되지만 손목 측정은 보정할 때마다 새로 들어온다.",
+          "아래쪽의 98차원은 여러 로봇을 위한 공통 형식이다. 한 로봇이 98개 관절을 모두 명령하는 구조로 읽으면 안 된다."
+        ]
+      },
+      {
+        "number": 7,
+        "placement": "findings",
+        "reading_title": "Figure 7 — 실험에 사용한 팔과 두 종류의 손",
+        "verified_caption": "실험에 사용한 팔과 두 종류의 손",
+        "context": "두 구성 모두 Flexiv Rizon 4s 팔을 사용한다.",
+        "steps": [
+          "왼쪽은 BrainCo Revo 2, 오른쪽은 WUJI 1을 장착했다.",
+          "사진은 하드웨어 구성을 설명한다. 손별 성능 우열을 판단하려면 동일 작업에서 손만 바꾼 비교가 필요하다."
+        ]
+      }
+    ]
   }
 }

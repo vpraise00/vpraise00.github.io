@@ -2249,5 +2249,23 @@
       "caption": "Coffee에서 실패 가설을 검증한 순서",
       "review": "2026-12-21 arXiv HTML figure link and caption checked"
     }
+  },
+  "2612.02556": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.02556v2/sagevla_d0_method.png",
+      "source": "https://arxiv.org/html/2612.02556v2/sagevla_d0_method.png",
+      "paper_source": "https://arxiv.org/html/2612.02556v2",
+      "caption": "두 정책 사이의 정보 전달",
+      "review": "2026-12-21 arXiv HTML figure link and caption checked"
+    },
+    "7": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.02556v2/hg_supp_hardware_photos.png",
+      "source": "https://arxiv.org/html/2612.02556v2/hg_supp_hardware_photos.png",
+      "paper_source": "https://arxiv.org/html/2612.02556v2",
+      "caption": "실험에 사용한 팔과 두 종류의 손",
+      "review": "2026-12-21 arXiv HTML figure link and caption checked"
+    }
   }
 }
