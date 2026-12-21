@@ -3190,5 +3190,32 @@
         ]
       }
     ]
+  },
+  "2612.12818": {
+    "heading": "RoboAct-WorldVLA: Reinforcing Action Generation with a Latent Action-Understanding World Model",
+    "figures": [
+      {
+        "number": 1,
+        "placement": "method",
+        "reading_title": "Figure 1 — 후보를 만들고 골라 실행하는 경로",
+        "verified_caption": "후보를 만들고 골라 실행하는 경로",
+        "context": "실선은 실행 시 계산이고 점선은 환경과 상호작용하며 받는 학습 신호다.",
+        "steps": [
+          "생성기에서 갈라진 K개의 후보가 각각 세계모델과 평가기를 거치는 순서를 따라가자.",
+          "평가에 사용한 길이 H와 실제 실행 상한 M을 구분하면 다음 관측이 필요한 시점을 알 수 있다."
+        ]
+      },
+      {
+        "number": 2,
+        "placement": "findings",
+        "reading_title": "Figure 2 — 열 단계 뒤의 특징을 현재 복사와 비교하기",
+        "verified_caption": "열 단계 뒤의 특징을 현재 복사와 비교하기",
+        "context": "왼쪽은 실제 미래·예측·현재 복사 궤적을 주성분 공간으로 투영한 그림이다.",
+        "steps": [
+          "오른쪽에서 실제 미래와의 코사인 유사도를 함께 본다. 투영 그림의 거리만으로 원래 특징 공간의 오차를 판단하기 어렵다.",
+          "이 진단은 특징 변화의 예측력을 다룬다. 실제 행동 선택의 이득은 표 4에서 별도로 확인한다."
+        ]
+      }
+    ]
   }
 }

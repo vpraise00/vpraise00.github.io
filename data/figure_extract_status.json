@@ -2267,5 +2267,23 @@
       "caption": "실험에 사용한 팔과 두 종류의 손",
       "review": "2026-12-21 arXiv HTML figure link and caption checked"
     }
+  },
+  "2612.12818": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.12818v1/overview.png",
+      "source": "https://arxiv.org/html/2612.12818v1/overview.png",
+      "paper_source": "https://arxiv.org/html/2612.12818v1",
+      "caption": "후보를 만들고 골라 실행하는 경로",
+      "review": "2026-12-21 arXiv HTML figure link and caption checked"
+    },
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.12818v1/figures/fig_wm_latent_trajectory_tracking.png",
+      "source": "https://arxiv.org/html/2612.12818v1/figures/fig_wm_latent_trajectory_tracking.png",
+      "paper_source": "https://arxiv.org/html/2612.12818v1",
+      "caption": "열 단계 뒤의 특징을 현재 복사와 비교하기",
+      "review": "2026-12-21 arXiv HTML figure link and caption checked"
+    }
   }
 }
