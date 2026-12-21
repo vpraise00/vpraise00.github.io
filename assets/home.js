@@ -32,7 +32,7 @@
  }
  function getFiltered(){
   const q=search.toLocaleLowerCase().trim();
-  let filtered=papers.filter(p=>(channel==='all'||R.categoriesFor(p,config).includes(channel)) && (view==='all'||(view==='saved'?R.isSaved(p.id):isNote(p))) && (!q||[p.title,p.summary_ko,p.abstract,(p.tags||[]).join(' '),(p.authors||[]).join(' ')].join(' ').toLocaleLowerCase().includes(q)));
+  let filtered=papers.filter(p=>(channel==='all'||R.categoriesFor(p,config).includes(channel)) && (view==='all'||(view==='saved'?R.isSaved(p.id):isNote(p))) && (!q||[p.id,p.title,p.summary_ko,p.abstract,(p.tags||[]).join(' '),(p.authors||[]).join(' ')].join(' ').toLocaleLowerCase().includes(q)));
   filtered=[...filtered].sort((a,b)=>sort==='title'?a.title.localeCompare(b.title):sort==='featured'?(Number(b.featured)-Number(a.featured))||editorialDate(b).localeCompare(editorialDate(a)):editorialDate(b).localeCompare(editorialDate(a)));
   return filtered;
  }
@@ -118,12 +118,18 @@
   document.addEventListener('radar:changed',()=>{counters();sideChannels();});
  }
  async function init(){
-  try{const result=await R.load();data=result.data;config=result.config;
+  try{
    const approvalResponse=await fetch('data/editorial_approvals.json', {cache:'no-store'});
-   const contentResponse=await fetch('data/editorial_content.json', {cache:'no-store'});
-   if(!approvalResponse.ok || !contentResponse.ok) throw new Error('공개 해설 검증 목록을 확인할 수 없습니다.');
-   const approvals=await approvalResponse.json(); const edits=await contentResponse.json();
-   const approvedIds=new Set(approvals.approved_ids||[]);
+   if(!approvalResponse.ok) throw new Error('공개 해설 검증 목록을 확인할 수 없습니다.');
+   const approvals=await approvalResponse.json();
+   const ids=approvals.approved_ids||[];
+   const approvedIds=new Set(ids);
+   // Each article may be published separately on the same day.
+   const revision='?edition='+encodeURIComponent([approvals.updated_at,ids.length,ids[ids.length-1]].join('-'));
+   const [result,contentResponse]=await Promise.all([R.load(revision),fetch('data/editorial_content.json'+revision,{cache:'no-store'})]);
+   if(!contentResponse.ok) throw new Error('공개 해설을 불러올 수 없습니다.');
+   data=result.data; config=result.config;
+   const edits=await contentResponse.json();
    papers=(data.papers||[]).filter(p=>approvedIds.has(p.id) && edits[p.id]?.editorial_verified===true).map(p=>({...p,...edits[p.id]}));
    $('#today-date').innerHTML=`<span>LAST EDITORIAL</span><strong>${e(R.showDate(approvals.updated_at||(data.last_checked||'').slice(0,10)))}</strong>`;
    $('#sync-status').textContent='공개: 원문 대조를 통과한 해설만';

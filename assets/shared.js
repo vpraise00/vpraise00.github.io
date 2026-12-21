@@ -61,8 +61,8 @@
   }
   let toastTimer;
   function toast(msg) { const el = document.querySelector('#toast'); if (!el) return; el.textContent=msg; el.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.add('hidden'),2800); }
-  async function load() {
-    const [papersResponse, configResponse] = await Promise.all([fetch('data/papers.json'),fetch('config/topics.json')]);
+  async function load(revision = "") {
+    const [papersResponse, configResponse] = await Promise.all([fetch('data/papers.json' + revision, {cache:'no-store'}),fetch('config/topics.json')]);
     if (!papersResponse.ok || !configResponse.ok) throw new Error('연구 데이터 로드 실패');
     const [data, config] = await Promise.all([papersResponse.json(),configResponse.json()]);
     return { data, config };
