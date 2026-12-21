@@ -2231,5 +2231,23 @@
       "caption": "공동 기술 학습 GPU 시간",
       "review": "2026-12-09: official HTML image visually opened and matched to figure number and caption; unmodified external link"
     }
+  },
+  "2612.06252": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.06252v2/fig_learnability_v6.png",
+      "source": "https://arxiv.org/html/2612.06252v2/fig_learnability_v6.png",
+      "paper_source": "https://arxiv.org/html/2612.06252v2",
+      "caption": "같은 과제에서 교사와 학생의 성능 격차",
+      "review": "2026-12-21 arXiv HTML figure link and caption checked"
+    },
+    "5": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.06252v2/fig3_casestudy_v9.png",
+      "source": "https://arxiv.org/html/2612.06252v2/fig3_casestudy_v9.png",
+      "paper_source": "https://arxiv.org/html/2612.06252v2",
+      "caption": "Coffee에서 실패 가설을 검증한 순서",
+      "review": "2026-12-21 arXiv HTML figure link and caption checked"
+    }
   }
 }

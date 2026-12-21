@@ -3136,5 +3136,32 @@
         ]
       }
     ]
+  },
+  "2612.06252": {
+    "heading": "Agentic Data Curation: Coding Agents Can Train Policies to Privileged-Code Success Rates",
+    "figures": [
+      {
+        "number": 2,
+        "placement": "idea",
+        "reading_title": "Figure 2 — 같은 과제에서 교사와 학생의 성능 격차",
+        "verified_caption": "같은 과제에서 교사와 학생의 성능 격차",
+        "context": "네 과제에서 각기 다른 코드가 만든 시연을 비교한다.",
+        "steps": [
+          "파란 막대의 교사들은 모두 97% 이상 성공한다.",
+          "각 코드로 시연을 1,000개씩 생성했다. 주황색 학생 막대의 차이가 남는지 같은 과제 안에서 비교하자."
+        ]
+      },
+      {
+        "number": 5,
+        "placement": "findings",
+        "reading_title": "Figure 5 — Coffee에서 실패 가설을 검증한 순서",
+        "verified_caption": "Coffee에서 실패 가설을 검증한 순서",
+        "context": "각 열에서 관찰한 실패가 어떤 코드 수정과 평가로 이어졌는지 읽는다.",
+        "steps": [
+          "20개 행동 뒤에 다시 계획하던 방식을 2개로 줄이면 손이 어긋난 뒤 더 빨리 관측을 갱신한다.",
+          "그림의 점검 행은 개발 장면 100개다. 최종 98.5%는 별도 평가 장면 200개의 결과다."
+        ]
+      }
+    ]
   }
 }

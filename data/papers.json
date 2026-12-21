@@ -6630,6 +6630,44 @@
       "reading_minutes": 18,
       "summary_ko": "ContactForge는 시연별 정책은 독립적으로 유지하되 손과 물체의 접촉 변화를 예측하는 미분 가능 세계모델을 공유하여 새 조작 기술의 학습 비용을 줄인다.",
       "project_url": "https://contactforge.github.io"
+    },
+    {
+      "id": "2612.06252",
+      "slug": "2612.06252",
+      "title": "Agentic Data Curation: Coding Agents Can Train Policies to Privileged-Code Success Rates",
+      "authors": [
+        "Xinyue Zhu",
+        "Shuangyu Xie",
+        "Kaiyuan Chen",
+        "Uksang Yoo",
+        "Yuke Zhu",
+        "Linxi “Jim” Fan",
+        "Spencer Huang",
+        "Ken Goldberg"
+      ],
+      "published": "2026-12-03",
+      "updated": "2026-12-07",
+      "abstract": "시연 프로그램이 커피 캡슐을 잘 집어도 이를 보고 배운 로봇은 실패할 수 있다. 이 연구는 학생 정책이 실패한 순간을 찾아 시연 코드와 학습 설정을 함께 고친다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.06252",
+      "pdf_url": "https://arxiv.org/pdf/2612.06252v2",
+      "primary_category": "robotics",
+      "categories": [
+        "robotics"
+      ],
+      "tags": [
+        "Imitation Learning",
+        "Data Curation",
+        "ACT",
+        "Sim-to-Real"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-21",
+      "reading_minutes": 9,
+      "summary_ko": "시연 프로그램이 커피 캡슐을 잘 집어도 이를 보고 배운 로봇은 실패할 수 있다. 이 연구는 학생 정책이 실패한 순간을 찾아 시연 코드와 학습 설정을 함께 고친다."
     }
   ]
 }
