@@ -2,6 +2,44 @@
   "last_checked": "2026-11-05T02:00:06Z",
   "papers": [
     {
+      "id": "2612.40741",
+      "slug": "2612.40741",
+      "title": "R³M-WAM: Rethinking End-to-End Memory Supervision for History-Dependent Robotic Manipulation",
+      "authors": [
+        "Yiqi Deng",
+        "Jiafeng Xu",
+        "Haoming Xu",
+        "Xiaowen Chang",
+        "Xiurui Guo",
+        "Yaqing Xu",
+        "Hao Dong"
+      ],
+      "published": "2026-12-24",
+      "updated": "2026-12-24",
+      "abstract": "행동 생성기의 denoising 손실만으로 기억이 제대로 학습되는지 묻고, 과거 상태로부터 잠재 행동과 미래 특징을 직접 예측하게 만드는 LaWAM 기억 적응법이다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.40741",
+      "pdf_url": "https://arxiv.org/pdf/2612.40741v1",
+      "primary_category": "wam",
+      "categories": [
+        "wam",
+        "vla"
+      ],
+      "tags": [
+        "Memory",
+        "LaWAM",
+        "Flow Matching",
+        "RMBench"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-26",
+      "reading_minutes": 19,
+      "summary_ko": "행동 생성기의 denoising 손실만으로 기억이 제대로 학습되는지 묻고, 과거 상태로부터 잠재 행동과 미래 특징을 직접 예측하게 만드는 LaWAM 기억 적응법이다."
+    },
+    {
       "id": "2403.03954",
       "slug": "2403.03954",
       "title": "3D Diffusion Policy: Generalizable Visuomotor Policy Learning via Simple 3D Representations",

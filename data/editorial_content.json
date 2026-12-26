@@ -16323,5 +16323,129 @@
         "2405.15223"
       ]
     }
+  },
+  "2612.40741": {
+    "summary_ko": "행동 생성기의 denoising 손실만으로 기억이 제대로 학습되는지 묻고, 과거 상태로부터 잠재 행동과 미래 특징을 직접 예측하게 만드는 LaWAM 기억 적응법이다.",
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-26",
+    "editorial_published_at": "2026-12-26",
+    "source_scope_ko": "공식 arXiv v1 HTML §3–4, Appendix A–C, Tables 1–8과 PDF Figure 2, HTML Figure 2·3 원본 이미지 및 캡션 대조. 외부 원문 이미지 변경 없이 연결. 저자 보고치이며 독립 재현 아님.",
+    "review": {
+      "one_line": "행동 생성기의 denoising 손실만으로 기억이 제대로 학습되는지 묻고, 과거 상태로부터 잠재 행동과 미래 특징을 직접 예측하게 만드는 LaWAM 기억 적응법이다.",
+      "problem": "현재 관측이 같더라도 다음 행동이 달라지는 조작 문제는 POMDP 관점에서 다뤄야 한다. 블록을 왼쪽 매트에서 중앙으로 옮겼는지 오른쪽에서 옮겼는지에 따라 되돌려놓을 장소가 달라진다. 중앙에 놓인 블록만 보아서는 정답을 알 수 없다. 기억 모듈을 추가해도 학습 손실이 그 기억을 이용하도록 압박하지 않으면 정책은 두 행동의 혼합 분포를 학습하거나 잘못된 방향을 선택할 수 있다. 특히 낮은 noise 수준에서는 학습 입력인 noisy action 자체에 정답 방향의 단서가 남을 수 있다는 것이 저자의 가설이다. 이는 실험으로 직접 증명된 인과 메커니즘은 아니다.",
+      "idea": "핵심은 memory capacity보다 supervision이다. SSM/GRU를 단순히 더 크게 만드는 대신 과거를 읽어 다음 상태 변화를 예측하도록 별도의 학습 경로를 만든다. 예를 들어 티슈 두 장을 뽑은 뒤 세 번째를 뽑아야 하는지 멈춰야 하는지 판단할 때, 현재 정지 영상에 더해 진행 이력이 다음 전이의 조건이 된다. 미래 특징 예측은 RGB 영상을 새로 생성하는 것과 달리 DINOv3 표현 공간에서 이루어진다. 이 설계는 기존 LaWAM에 이미 있는 latent-action interface를 재사용한다.",
+      "method": "01. 관측의 시간 구조를 보존한다\n주 카메라는 현재 포함 8프레임(단일 과제) 또는 5프레임(공동 학습)을 stride 4로 샘플링한다. Qwen3-VL 비전 블록 3·7·11·15·19·23(0부터 세는 인덱스)에서 같은 공간 위치의 value에 인과적 시간 attention을 적용한 뒤 공간 처리를 한다. 보조 카메라는 현재 프레임만 읽고 언어 모델에는 주 카메라의 현재 위치에 대응하는 시간 강화 토큰만 보낸다. 토큰 수가 같다고 연산량도 같은 것은 아니다.\n\n02. 이전 기억을 현재 질의에 주입한다\nLaWAM의 Qwen3-VL 언어층 앞 16개를 유지한다. 주 영상 및 지시 prefix의 마지막 층 유효 토큰을 학습 가능한 attention pooling query로 읽어 2048차원 벡터를 얻는다. GRU 또는 Mamba2는 이것과 이전 상태로 다음 상태를 계산한다. 현재 의사결정에는 새 상태가 아니라 이전 상태를 2048→2048→8×2048 MLP로 변환한 residual을 8개 native latent-action query에 더한다. 출력층만 0으로 초기화해 처음에는 기존 정책을 유지한다.\n\n03. 예측 감독을 생성한다\n동결 DINOv3 특징의 현재와 청크 마지막 관측(H−1 오프셋)을 동결 posterior teacher에 넣어 32차원 잠재 행동 목표를 얻는다. 현재 관측과 기억으로 예측한 latent를 기존 LaWM decoder에 전달하여 미래 특징을 예측한다. 두 목표는 MSE로 감독하고 각각 가중치 0.1을 사용한다. 이 예측 경로의 입력에는 정답 미래 행동에 잡음을 섞은 값이 없다. 미래 특징을 실제로 관측하는 경로도 없다.\n\n04. 행동 손실과 기억의 gradient를 구분한다\n기존 flow matching은 정답 행동 A와 Gaussian ε의 선형 혼합을 입력으로 받아 A−ε 방향을 학습한다. 행동 expert는 backbone hidden state, 현재 DINOv3, 예측 미래 특징을 조건으로 읽는다. 미래 특징 조건을 거쳐 행동 손실이 decoder로 역전파하지 않도록 detach한다. 공동 Mamba2 recipe의 reader/core/writer에는 두 예측 손실만 역전파하며 나머지 학습 가능 파라미터에는 전체 목적을 사용한다.\n\n05. 에피소드 단위 학습과 폐루프 실행\nphase s에서 시작해 H 간격으로 anchor를 생성하고 청크 내부 연속 행동을 보존한다. 기본 recipe에서 끝부분의 불완전한 미래 목표는 마스킹한다. prefix 계산과 reader를 시간축에서 병렬화하고 작은 recurrent core만 순차로 전개한다. BPTT 77청크를 넘으면 상태값을 유지하되 gradient를 절단한다. 추론에서는 episode 시작에 기억을 초기화하고 각 청크마다 한 번 갱신한다. 10회 denoising 동안 조건은 고정하며 청크 전체 실행 후 다음 관측을 읽는다.",
+      "findings": "RMBench 전체 9과제 (Table 2) — GRU 66.6%, 공동 Mamba2 61.1%, DiM-WAM 69.8%, OpenWAM 27.4%. 각 과제 공개 시연 50개, 저자 평가 100 rollout/과제, 9과제 동일 가중치. GRU는 9개 체크포인트, 공동 모델은 1개. DiM-WAM은 문헌 보고치로 동일 통제실험은 아니다.\n\n누적 이력 M(n) 4과제 (Table 2) — 67.3 / 58.0 / 56.3% (GRU / Mamba2 / DiM-WAM). 초기 관측 의존 M(1) 5과제에서는 각각 66.0 / 63.6 / 80.6%. 전체 평균 우위로 확대 해석하지 않는다.\n\nPut Back Block gradient ablation (Table 4) — 전체 100%, 행동만 27%, 예측만 100%, 미래 특징 gradient 제외 64%. 기억 파라미터에 전달하는 gradient만 바꾼다. 나머지 파라미터는 항상 전체 손실. 10k 업데이트 및 끝 목표 clamp라는 별도 통제 protocol.\n\nPress Button 구성 ablation (Table 5) — 둘 다 없음 0%, 영상 이력만 0%, recurrence만 20%, 둘 다 56%. 같은 초기화, horizon, sampling, loss 및 평가 조건에서 비교. 단일 과제 결과.\n\n실물 AGIBot G2 (Table 6) — 55/56 (98.2%) vs 33/56 (58.9%). 티슈를 지정된 수만큼 뽑고 휴지 자세로 돌아와야 성공. 같은 143개 시연, 초기화, 20k 업데이트지만 sampling 단위가 달라 데이터 노출·계산량은 동일하지 않다.\n\n추론 지연 (Table 8) — 107.60 vs 87.58 ms. RTX 5090, 각 500회 호출, 3회 warmup, 10 denoising steps. 카메라·통신·동작 실행 제외. 추가 20.02ms; end-to-end 제어 주기와 다름.\n\n길이 기반 배치 묶기 (§4.2) — 26.0→46.6 chunks/s. 8 A100, 72 episode-phase/update, warmup 4회 이후 12회 업데이트(26,658청크). 메모리 정확도가 아니라 학습 throughput.",
+      "limitations": "Table 4는 gradient 경로의 효용을 보인 것이지 낮은 noise에서 정답 방향이 누출된다는 가설을 직접 검증한 것은 아니다. Table 2에서 DiM-WAM의 전체 평균이 더 높고 초기 관측 기억 과제에 약점이 남는다. 단일 학습 seed 2026과 특정 LaWAM 기반 설정으로 다양한 backbone에 대한 일반성을 보장할 수 없다. 공동 모델과 단일 과제 모델은 학습 방식 및 core가 달라 둘의 차이를 Mamba2의 효과로 귀속하면 안 된다. 실제 시험은 하나의 티슈 작업이며 양 정책의 sampling 단위도 다르다. 75.52M 추가 파라미터 및 역사 프레임 인코딩 비용은 존재한다. 긴 에피소드에서 누적 기억이 포화하거나 작은 단서가 사라지는 경우를 별도로 검증해야 한다.",
+      "questions": [
+        "같은 현재 장면에서 기억만 교환하면 정답 행동이 바뀌는가?",
+        "noise 구간별로 기억과 행동 입력의 기여를 직접 측정할 수 있는가?",
+        "데이터 노출량·GPU 시간까지 일치시키면 실물 성공률 차이가 유지되는가?"
+      ]
+    },
+    "deep_dive": {
+      "lead": "같은 관측에서 다른 행동이 필요한 문제에서 기억 자체보다 기억에 들어가는 감독을 어떻게 설계해야 하는가?",
+      "pipeline": [
+        {
+          "title": "01. 관측의 시간 구조를 보존한다",
+          "detail": "주 카메라는 현재 포함 8프레임(단일 과제) 또는 5프레임(공동 학습)을 stride 4로 샘플링한다. Qwen3-VL 비전 블록 3·7·11·15·19·23(0부터 세는 인덱스)에서 같은 공간 위치의 value에 인과적 시간 attention을 적용한 뒤 공간 처리를 한다. 보조 카메라는 현재 프레임만 읽고 언어 모델에는 주 카메라의 현재 위치에 대응하는 시간 강화 토큰만 보낸다. 토큰 수가 같다고 연산량도 같은 것은 아니다.",
+          "io": "§3.1, Appendix A.3"
+        },
+        {
+          "title": "02. 이전 기억을 현재 질의에 주입한다",
+          "detail": "LaWAM의 Qwen3-VL 언어층 앞 16개를 유지한다. 주 영상 및 지시 prefix의 마지막 층 유효 토큰을 학습 가능한 attention pooling query로 읽어 2048차원 벡터를 얻는다. GRU 또는 Mamba2는 이것과 이전 상태로 다음 상태를 계산한다. 현재 의사결정에는 새 상태가 아니라 이전 상태를 2048→2048→8×2048 MLP로 변환한 residual을 8개 native latent-action query에 더한다. 출력층만 0으로 초기화해 처음에는 기존 정책을 유지한다.",
+          "io": "Figure 2, Eq. 1, Appendix A.1–A.2/B"
+        },
+        {
+          "title": "03. 예측 감독을 생성한다",
+          "detail": "동결 DINOv3 특징의 현재와 청크 마지막 관측(H−1 오프셋)을 동결 posterior teacher에 넣어 32차원 잠재 행동 목표를 얻는다. 현재 관측과 기억으로 예측한 latent를 기존 LaWM decoder에 전달하여 미래 특징을 예측한다. 두 목표는 MSE로 감독하고 각각 가중치 0.1을 사용한다. 이 예측 경로의 입력에는 정답 미래 행동에 잡음을 섞은 값이 없다. 미래 특징을 실제로 관측하는 경로도 없다.",
+          "io": "Eq. 2–3, Appendix A.1/A.4"
+        },
+        {
+          "title": "04. 행동 손실과 기억의 gradient를 구분한다",
+          "detail": "기존 flow matching은 정답 행동 A와 Gaussian ε의 선형 혼합을 입력으로 받아 A−ε 방향을 학습한다. 행동 expert는 backbone hidden state, 현재 DINOv3, 예측 미래 특징을 조건으로 읽는다. 미래 특징 조건을 거쳐 행동 손실이 decoder로 역전파하지 않도록 detach한다. 공동 Mamba2 recipe의 reader/core/writer에는 두 예측 손실만 역전파하며 나머지 학습 가능 파라미터에는 전체 목적을 사용한다.",
+          "io": "§3.2, Eq. A1, Appendix C.1–C.2"
+        },
+        {
+          "title": "05. 에피소드 단위 학습과 폐루프 실행",
+          "detail": "phase s에서 시작해 H 간격으로 anchor를 생성하고 청크 내부 연속 행동을 보존한다. 기본 recipe에서 끝부분의 불완전한 미래 목표는 마스킹한다. prefix 계산과 reader를 시간축에서 병렬화하고 작은 recurrent core만 순차로 전개한다. BPTT 77청크를 넘으면 상태값을 유지하되 gradient를 절단한다. 추론에서는 episode 시작에 기억을 초기화하고 각 청크마다 한 번 갱신한다. 10회 denoising 동안 조건은 고정하며 청크 전체 실행 후 다음 관측을 읽는다.",
+          "io": "§3.3–3.5, Appendix A.4–A.5/C.1"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "현재/이전 상태의 구분",
+          "body": "Figure 2에서 현재 관측은 backbone을 통해 지금의 행동에 직접 기여하고, 현재 reader 출력은 다음 의사결정의 기억을 만든다. 이전 상태를 query residual로 쓰므로 현재 기억이 suffix를 통해 다시 prefix를 바꾸지 않는다.",
+          "watch": "Figure 2, Eq. 1"
+        },
+        {
+          "title": "두 gradient stop의 의미",
+          "body": "미래 특징의 정답은 동결 teacher로 만든다. 또 action loss가 예측 미래 특징 조건을 통해 역전파하는 길을 막는다. 이와 별도로 공동 recipe에서 기억 모듈의 gradient source를 제한한다. 서로 다른 세 가지 설정을 혼동하면 재현 결과가 달라진다.",
+          "watch": "Appendix A.1/C.2"
+        },
+        {
+          "title": "통제된 ablation을 읽는 법",
+          "body": "10k tail-clamped Table 4와 20k tail-masked 주 실험을 섞지 않는다. 행동만 27%는 기억의 학습 손실만 변경한 행이며 행동 expert가 학습되지 않았다는 의미가 아니다.",
+          "watch": "Table 4"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "RMBench 전체 9과제 (Table 2)",
+          "value": "GRU 66.6%, 공동 Mamba2 61.1%, DiM-WAM 69.8%, OpenWAM 27.4%",
+          "context": "각 과제 공개 시연 50개, 저자 평가 100 rollout/과제, 9과제 동일 가중치. GRU는 9개 체크포인트, 공동 모델은 1개. DiM-WAM은 문헌 보고치로 동일 통제실험은 아니다."
+        },
+        {
+          "metric": "누적 이력 M(n) 4과제 (Table 2)",
+          "value": "67.3 / 58.0 / 56.3% (GRU / Mamba2 / DiM-WAM)",
+          "context": "초기 관측 의존 M(1) 5과제에서는 각각 66.0 / 63.6 / 80.6%. 전체 평균 우위로 확대 해석하지 않는다."
+        },
+        {
+          "metric": "Put Back Block gradient ablation (Table 4)",
+          "value": "전체 100%, 행동만 27%, 예측만 100%, 미래 특징 gradient 제외 64%",
+          "context": "기억 파라미터에 전달하는 gradient만 바꾼다. 나머지 파라미터는 항상 전체 손실. 10k 업데이트 및 끝 목표 clamp라는 별도 통제 protocol."
+        },
+        {
+          "metric": "Press Button 구성 ablation (Table 5)",
+          "value": "둘 다 없음 0%, 영상 이력만 0%, recurrence만 20%, 둘 다 56%",
+          "context": "같은 초기화, horizon, sampling, loss 및 평가 조건에서 비교. 단일 과제 결과."
+        },
+        {
+          "metric": "실물 AGIBot G2 (Table 6)",
+          "value": "55/56 (98.2%) vs 33/56 (58.9%)",
+          "context": "티슈를 지정된 수만큼 뽑고 휴지 자세로 돌아와야 성공. 같은 143개 시연, 초기화, 20k 업데이트지만 sampling 단위가 달라 데이터 노출·계산량은 동일하지 않다."
+        },
+        {
+          "metric": "추론 지연 (Table 8)",
+          "value": "107.60 vs 87.58 ms",
+          "context": "RTX 5090, 각 500회 호출, 3회 warmup, 10 denoising steps. 카메라·통신·동작 실행 제외. 추가 20.02ms; end-to-end 제어 주기와 다름."
+        },
+        {
+          "metric": "길이 기반 배치 묶기 (§4.2)",
+          "value": "26.0→46.6 chunks/s",
+          "context": "8 A100, 72 episode-phase/update, warmup 4회 이후 12회 업데이트(26,658청크). 메모리 정확도가 아니라 학습 throughput."
+        }
+      ],
+      "evidence_note": "모든 성능은 저자 보고치로, 서로 다른 평가 protocol의 숫자를 직접적인 통제 비교로 읽지 않는다.",
+      "comparison": "전체 평균과 누적 이력 평균은 서로 다른 질문에 답한다. Table 2에서 M(n)은 4개 과제, M(1)은 5개 과제다. Table 4는 gradient 효과, Table 5는 구조 효과에 해당한다. 두 비교를 결합해 특정 모듈의 독립 기여를 추정하면 안 된다.",
+      "reading_guide": [
+        "Figure 2: 이전 상태와 다음 상태, query residual 방향 확인",
+        "Appendix A.4: H−1 목표와 H 다음 anchor 구분",
+        "Table 4 및 C.2: gradient routing 및 tail 조건",
+        "Figure 3, Table 6, Appendix C.5: 실제 로봇 평가의 성공 정의와 sampling 차이"
+      ],
+      "replication": {
+        "hypothesis": "정답 행동의 noisy input이 낮은 noise 구간에서 기억 사용을 우회한다면 memory 교환에 대한 행동 민감도가 낮아지고, 예측 감독을 더한 모델에서는 이 민감도가 회복될 것이다.",
+        "setup": "Put Back Block과 Press Button에서 같은 현재 관측·지시·로봇 상태를 만들고 이전 이력만 다른 paired episode를 구성한다. 원본 LaWAM 초기화, 동일 50개 시연, 최소 3 학습 seed, 100개 이상 공통 평가 seed를 사용하고 학습 업데이트뿐 아니라 처리 청크 수와 GPU 시간을 맞춘 실험도 수행한다.",
+        "baselines": "행동 gradient only / latent only / future-feature only / 둘 다 / 전체 감독; recurrence와 visual history 독립 토글. 동일 noise 구간별 memory swap과 reset을 평가하고 올바른 기억 대 무작위 기억을 비교한다.",
+        "metrics": "올바른 분기 선택률, full task success, noisy action noise 구간별 기억 교환 민감도, latent/feature MSE, 95% 신뢰구간, chunk latency와 실제 폐루프 제어 지연.",
+        "risks": "기억 교환으로 물리적으로 불가능한 상태가 생기지 않도록 쌍을 구성하고, 미래 GT는 평가 또는 감독 목표에만 사용한다. 실제 로봇에서는 잘못된 반복 동작을 안전하게 제한한다."
+      },
+      "related": [
+        "2606.15768",
+        "2610.07922"
+      ]
+    }
   }
 }

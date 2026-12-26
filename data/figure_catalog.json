@@ -3217,5 +3217,35 @@
         ]
       }
     ]
+  },
+  "2612.40741": {
+    "heading": "R³M-WAM 원논문 그림",
+    "intro": "공식 HTML에서 Figure 2와 3 원본을 직접 열어 본문 캡션 및 Figure 2 PDF와 대조했다.",
+    "figures": [
+      {
+        "number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 기억을 기존 latent-action query에 더하는 경로",
+        "context": "주 카메라 및 지시 prefix에서 reader가 다음 기억을 만들고, 이전 기억이 writer를 통해 현재 query에 들어간다. 그림은 입력 예시와 구조를 보여 주며 측정 성능은 아니다.",
+        "verified_caption": "이전 상태로부터 native query residual을 만들고, 현재 prefix를 읽어 다음 상태를 갱신한다.",
+        "steps": [
+          "주 카메라와 보조 카메라의 서로 다른 시간 처리 경로를 읽는다.",
+          "이전 상태에서 writer를 거쳐 현재 query로 가는 화살표와 reader에서 다음 상태로 가는 화살표를 분리한다.",
+          "latent-action 및 미래 특징 예측이 행동 expert의 조건으로 이어지는 위치를 확인한다."
+        ]
+      },
+      {
+        "number": 3,
+        "placement": "findings",
+        "reading_title": "Figure 3 — AGIBot G2 티슈 추출 실험",
+        "context": "실험은 정해진 장수의 티슈를 추출하고 휴지 자세로 돌아오는 것이 성공 조건이다. 사진은 플랫폼 및 과제의 예시이며 성공률 자체는 Table 6에서 확인해야 한다.",
+        "verified_caption": "AGIBot G2의 티슈 추출 과제와 머리·손목 카메라 관측.",
+        "steps": [
+          "사진 속 양팔과 티슈 상자를 확인한다.",
+          "Table 6의 56회 평가와 Appendix C.5의 30Hz, 32-action chunk를 함께 읽는다.",
+          "빈 집기 또는 잘못된 장수에서 종료하면 실패로 기록한다."
+        ]
+      }
+    ]
   }
 }

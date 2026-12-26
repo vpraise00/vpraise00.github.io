@@ -2285,5 +2285,24 @@
       "caption": "열 단계 뒤의 특징을 현재 복사와 비교하기",
       "review": "2026-12-21 arXiv HTML figure link and caption checked"
     }
+  },
+  "2612.40741": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.40741v1/08_lawam_memory_balanced.png",
+      "source": "https://arxiv.org/html/2612.40741v1/08_lawam_memory_balanced.png",
+      "paper_source": "https://arxiv.org/html/2612.40741v1",
+      "caption": "Memory-adapted policy: previous-state query residual and next-state update.",
+      "review": "2026-12-26 official HTML image opened; PDF p.4 matched",
+      "page": 4
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.40741v1/fig/g2_tissue_extraction.jpg",
+      "source": "https://arxiv.org/html/2612.40741v1/fig/g2_tissue_extraction.jpg",
+      "paper_source": "https://arxiv.org/html/2612.40741v1",
+      "caption": "Real-world tissue extraction on AGIBot G2.",
+      "review": "2026-12-26 official HTML image opened; caption matched"
+    }
   }
 }
