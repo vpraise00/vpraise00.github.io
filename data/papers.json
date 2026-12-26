@@ -6778,6 +6778,47 @@
       "origin": "editorial_verified_2026-12-21",
       "reading_minutes": 9,
       "summary_ko": "컵을 옮기는 동작이 자연스러워도 내려놓는 위치는 틀릴 수 있다. RoboAct-WorldVLA는 여러 행동을 실행하기 전에 각각이 만들 변화와 예측의 불확실성을 추정해 한 가지를 고른다."
+    },
+    {
+      "id": "2612.41454",
+      "slug": "2612.41454",
+      "title": "WAM Beats VLA on Most Tasks in a Controlled Comparison",
+      "authors": [
+        "Ying Wu",
+        "Boxuan Dong",
+        "Heshuai Li",
+        "Xuanchen Liu",
+        "Yuanhao Guo",
+        "Junyi Hu",
+        "Weijia Wu",
+        "Zhenxiong Tan",
+        "Weihao Yu"
+      ],
+      "published": "2026-12-24",
+      "updated": "2026-12-24",
+      "abstract": "동일한 로봇 시연과 638M 행동 전문가를 사용한 Qwen 기반 VLA와 Wan 기반 WAM 비교. 미래 영상의 학습 감독이 실제 추론에서 미래 영상 생성 없이도 강건성을 높일 수 있음을 보이지만, 배경 변화·정밀 삽입·기존 로봇 사전학습 정책에서는 순위가 달라진다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.41454",
+      "pdf_url": "https://arxiv.org/pdf/2612.41454",
+      "primary_category": "wam",
+      "categories": [
+        "wam",
+        "vla"
+      ],
+      "tags": [
+        "World Action Model",
+        "VLA",
+        "Video Supervision",
+        "Controlled Comparison",
+        "Flow Matching"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "arxiv",
+      "reading_minutes": 14,
+      "summary_ko": "동일한 로봇 시연과 638M 행동 전문가를 사용한 Qwen 기반 VLA와 Wan 기반 WAM 비교. 미래 영상의 학습 감독이 실제 추론에서 미래 영상 생성 없이도 강건성을 높일 수 있음을 보이지만, 배경 변화·정밀 삽입·기존 로봇 사전학습 정책에서는 순위가 달라진다."
     }
   ]
 }

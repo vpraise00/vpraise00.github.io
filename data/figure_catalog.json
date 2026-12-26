@@ -3247,5 +3247,36 @@
         ]
       }
     ]
+  },
+  "2612.41454": {
+    "heading": "원논문 Figure 4: 실물 평가 장면의 변화",
+    "intro": "공식 HTML의 Figure 4 표준 행 및 visually similar 행에서 받침대 뒤집기 열의 원본 사진을 각각 연결한다. 전체 4×4 패널이 아니라 두 개의 원본 개별 패널이다. 저자 원본 벡터 구조도는 직접 이미지 추출을 검증하지 못해 삽입하지 않았다.",
+    "figures": [
+      {
+        "number": 4,
+        "placement": "findings",
+        "reading_title": "Figure 4 — 표준 행, stand flipping 열",
+        "context": "흰색 받침대를 뒤집는 표준 초기 배치. Table 6의 25회 표준 시험과 연결한다. 사진 한 장은 성공률의 증거가 아니라 초기 조건의 예시이다.",
+        "verified_caption": "Figure 4의 첫 번째 행·첫 번째 열: Franka 받침대 뒤집기의 표준 초기 장면.",
+        "steps": [
+          "표준 장면의 목표 물체를 식별한다.",
+          "뒤집기라는 최종 상태가 pickup과 다름을 확인한다.",
+          "Table 6에서 25회 전체 결과를 확인한다."
+        ]
+      },
+      {
+        "number": 104,
+        "display_number": 4,
+        "placement": "findings",
+        "reading_title": "Figure 4 — visually similar 행, stand flipping 열",
+        "context": "동일 작업에 유사 외관 물체가 들어간 초기 배치 예시. 저자는 Figure 4의 방해물 행을 실패 시험에서 선택했으므로 이 패널을 전체 평가의 대표 무작위 표본으로 취급하지 않는다.",
+        "verified_caption": "Figure 4의 세 번째 행·첫 번째 열: 외관 유사 방해물이 들어간 받침대 뒤집기 장면.",
+        "steps": [
+          "명령과 목표는 그대로 유지한다.",
+          "방해물이 대상 선택을 어렵게 하는 조건을 살핀다.",
+          "Table 7 및 S12에서 pickup과 full 성공을 구별한다."
+        ]
+      }
+    ]
   }
 }

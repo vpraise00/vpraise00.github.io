@@ -2304,5 +2304,23 @@
       "caption": "Real-world tissue extraction on AGIBot G2.",
       "review": "2026-12-26 official HTML image opened; caption matched"
     }
+  },
+  "2612.41454": {
+    "4": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.41454v1/figures/franka/stand-standard.png",
+      "source": "https://arxiv.org/html/2612.41454v1/figures/franka/stand-standard.png",
+      "paper_source": "https://arxiv.org/html/2612.41454v1",
+      "caption": "Figure 4, standard row, stand flipping column (original individual panel)",
+      "review": "공식 HTML Figure 4 셀 및 이미지 직접 확인 2026-12-26"
+    },
+    "104": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.41454v1/figures/franka/stand-similar.jpg",
+      "source": "https://arxiv.org/html/2612.41454v1/figures/franka/stand-similar.jpg",
+      "paper_source": "https://arxiv.org/html/2612.41454v1",
+      "caption": "Figure 4, visually similar row, stand flipping column (original individual panel)",
+      "review": "공식 HTML Figure 4 셀 및 이미지 직접 확인 2026-12-26; internal key 104, displayed as Figure 4"
+    }
   }
 }
