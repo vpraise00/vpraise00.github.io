@@ -2322,5 +2322,31 @@
       "caption": "Figure 4, visually similar row, stand flipping column (original individual panel)",
       "review": "공식 HTML Figure 4 셀 및 이미지 직접 확인 2026-12-26; internal key 104, displayed as Figure 4"
     }
+  },
+  "2612.40558": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.40558v1/training.png",
+      "source": "https://arxiv.org/html/2612.40558v1/training.png",
+      "paper_source": "https://arxiv.org/html/2612.40558v1",
+      "caption": "Figure 2: SuTaR training and inference overview.",
+      "review": "공식 HTML 캡션과 training.png 직접 확인 2026-12-26"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.40558v1/adapter.png",
+      "source": "https://arxiv.org/html/2612.40558v1/adapter.png",
+      "paper_source": "https://arxiv.org/html/2612.40558v1",
+      "caption": "Figure 3: Tactile residual interface at one injection site.",
+      "review": "공식 HTML 캡션과 adapter.png 직접 확인 2026-12-26"
+    },
+    "5": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.40558v1/real_tasks.png",
+      "source": "https://arxiv.org/html/2612.40558v1/real_tasks.png",
+      "paper_source": "https://arxiv.org/html/2612.40558v1",
+      "caption": "Figure 5: Representative real-robot contact behaviors.",
+      "review": "공식 HTML 캡션과 real_tasks.png 직접 확인 2026-12-26"
+    }
   }
 }

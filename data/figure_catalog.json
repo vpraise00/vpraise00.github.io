@@ -3278,5 +3278,47 @@
         ]
       }
     ]
+  },
+  "2612.40558": {
+    "heading": "원논문 Figure 2·3·5: 학습과 촉각 보정의 실제 구조",
+    "intro": "공식 arXiv HTML v1의 저자 원본 이미지 세 장을 확인했으며 각 figure를 해당 구조·평가 설명에 배치한다.",
+    "figures": [
+      {
+        "number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — native 및 modified forward의 감독 루프",
+        "context": "왼쪽은 VLM과 action expert의 실행 경로, 오른쪽은 학습 전용 surrogate와 수정 forward이다. 후보 velocity 차이는 surrogate에, 채택된 전체 residual은 어댑터에 전달된다.",
+        "verified_caption": "SuTaR overview: native forward, modified forward, surrogate loss, residual target loss; 오른쪽 영역은 training only.",
+        "steps": [
+          "왼쪽과 오른쪽의 역할을 구분한다.",
+          "두 forward의 동일 입력 조건을 확인한다.",
+          "배포에서 오른쪽 탐색 경로가 사라짐을 확인한다."
+        ]
+      },
+      {
+        "number": 3,
+        "placement": "method",
+        "reading_title": "Figure 3 — 한 주입 위치의 촉각 residual",
+        "context": "H의 query가 T의 key/value에 attention을 수행한다. tactile token pooling으로 scalar gate를 만들며 최종 결과는 hidden에 더해진다.",
+        "verified_caption": "Tactile residual interface: encoded sensor tokens, gated cross-attention and residual addition.",
+        "steps": [
+          "Pooling과 개별 토큰 cross-attention이 다른 경로임을 확인한다.",
+          "gate가 attention output을 곱하는 위치를 본다.",
+          "H와 H'의 차이가 action 자체가 아닌 hidden residual임을 구분한다."
+        ]
+      },
+      {
+        "number": 5,
+        "placement": "findings",
+        "reading_title": "Figure 5 — 실제 접촉 보정과 실패 사례",
+        "context": "병 세우기, peg 삽입, 케이블 연결의 초기 상태·유효 보정·촉각 없는 실패·촉각 있는 실패를 보여 준다. 열은 하나의 연속 trajectory가 아니라 서로 다른 사건 예시이고 inset은 동기화 촉각 관측이다.",
+        "verified_caption": "Representative real-robot contact behaviors, showing effective adjustment and failures with or without tactile inputs.",
+        "steps": [
+          "병의 release timing, 삽입의 교정 후 전진, 양팔 connector 재정렬을 비교한다.",
+          "촉각 입력이 있어도 실패하는 예를 확인한다.",
+          "Table 2의 전체 trial 성공률과 CF를 사례 사진과 구별한다."
+        ]
+      }
+    ]
   }
 }

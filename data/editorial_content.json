@@ -16564,5 +16564,124 @@
         "2612.40741"
       ]
     }
+  },
+  "2612.40558": {
+    "summary_ko": "접촉 센서를 VLA에 추가하는 것만으로는 올바른 힘·자세 보정이 학습되지 않는다. SuTaR는 행동 전문가 중간층의 촉각 residual 후보를 대리 모델로 탐색하고 실제 정책의 flow 오차 개선을 검증해 어댑터를 감독한다. 배포 시에는 탐색과 대리 모델이 필요 없다.",
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-26",
+    "editorial_published_at": "2026-12-26",
+    "source_scope_ko": "공식 arXiv v1 HTML §3–4, Eq. 1–12, Algorithm 1, Appendix A–D 및 Table 1–4 대조. Figure 2, 3, 5의 원본 이미지와 캡션을 각각 직접 확인. 수치는 논문 저자의 보고값이며 독립 재현 결과가 아니다.",
+    "review": {
+      "one_line": "접촉 센서를 VLA에 추가하는 것만으로는 올바른 힘·자세 보정이 학습되지 않는다. SuTaR는 행동 전문가 중간층의 촉각 residual 후보를 대리 모델로 탐색하고 실제 정책의 flow 오차 개선을 검증해 어댑터를 감독한다. 배포 시에는 탐색과 대리 모델이 필요 없다.",
+      "problem": "삽입·조립에서 카메라상 위치가 맞아 보여도 실제 핀이 구멍 가장자리에 걸릴 수 있다. 기존 촉각 VLA는 촉각을 입력에 추가하거나 중간 특징을 조절하지만, 최종 행동 오차를 역전파하는 것만으로 어느 층에 어떤 보정을 넣어야 하는지 직접 감독하지 않는다. SuTaR는 제한된 촉각 시연으로 기존 VLA를 후학습하는 상황에서 그 보정의 학습 신호를 개선한다.",
+      "idea": "예를 들어 구멍에 닿은 핀을 아래로 계속 밀어야 할지, 살짝 옆으로 움직이고 다시 밀어야 할지 판단해야 한다. 학습 중 같은 관측과 같은 noisy action을 고정하고 중간층 보정만 바꾸어 어느 방향의 변화가 시연의 velocity에 가까워지는지 비교한다. 값싼 surrogate는 후보를 고르고 원래 정책은 후보의 효과를 검증한다. 유효한 보정을 어댑터에 증류하므로 실행 중에는 원래 VLA처럼 행동을 직접 생성한다. 이는 실제 접촉 힘을 제어하는 별도 안전 제어기와는 다르다.",
+      "method": "GR00T N1.7-3B 또는 SmolVLA에 동결 T3 촉각 인코더와 네 개의 gated cross-attention 어댑터를 붙인다. 첫 forward에서 native hidden, residual, velocity를 캐시하고 저차원 residual 좌표를 surrogate에서 최적화한다. 두 번째 forward로 joint 후보의 실제 velocity 오차를 계산하여 20% 이상 감소할 때 완전한 후보 residual을 감독 목표로 채택한다. surrogate는 성공 여부와 무관하게 모든 유효 후보의 실제 velocity 변화로 갱신한다. 정책은 원래 flow loss에 0.1배 residual loss를 더하며 배포 시 surrogate와 탐색을 제거한다.",
+      "findings": "Table 1: UniVTAC 6과제 평균 GR00T 47.3→TRA-G 60.2→SuTaR-G 72.0%, SmolVLA 27.2→TRA-S 40.0→SuTaR-S 69.0%. 동일 촉각 구조인 TRA 대비 개선은 각각 11.8, 29.0%p이다. Table 2: 실제 세 과제 평균 GR00T 26.7%, TRA-G 49.3%, SuTaR-G 62.7%; 접촉 관련 실패는 44→20→9회. Table 3: 무작위 탐색과 residual-only context는 실물 평균 52.0%, 38.7%로 낮다.",
+      "limitations": "검증하는 대상은 고정된 flow time의 시연 velocity MSE이지 실제 성공이나 힘 안전성이 아니다. 낮은 오차가 장기 성공을 보장하지 않으며 Figure 5의 실패처럼 교정 시점과 재삽입이 여전히 불안정하다. 실물은 과제당 40시연·25회 평가이며 peg/connector 초기 배치는 고정되어 OOD 일반화 증거가 제한적이다. 양팔 케이블 성공은 36%에 그친다. 추가 학습 비용(두 forward 및 surrogate 최적화)은 존재하고, 논문의 배포 구조 동일성은 실측 지연 동일성을 증명하지 않는다.",
+      "questions": [
+        "surrogate가 찾아낸 residual의 채택률은 접촉 단계와 flow time에 따라 어떻게 달라지는가?",
+        "같은 추가 학습 계산량을 TRA에 할당해도 이득이 유지되는가?",
+        "velocity 오차 대신 접촉 이력이나 task progress를 함께 쓰면 실패가 줄어드는가?"
+      ]
+    },
+    "deep_dive": {
+      "lead": "핵심은 촉각 표현의 유무보다 촉각이 행동 예측을 어떻게 변경하는지에 직접적인 학습 신호를 제공하는 것이다. Figure 2의 왼쪽은 학습·추론에 남는 경로이고 오른쪽은 학습에만 사용되는 탐색과 검증 경로다.",
+      "pipeline": [
+        {
+          "title": "1. 촉각 토큰과 residual 주입",
+          "detail": "각 촉각 이미지의 T3 encoder CLS 토큰 하나를 사용한다. 네 개의 action expert 층에서 hidden state가 query, 개별 촉각 토큰이 key/value인 cross-attention을 적용한다. 토큰 평균을 linear+sigmoid에 넣어 scalar gate를 만들고 gated attention 출력 R을 H에 더한다. Figure 3에서 pooling은 gate에만 적용되며 attention에는 센서별 토큰이 유지된다. SmolVLA 주입 인덱스 5,7,9,11; GR00T 10,14,18,22(0부터 시작).",
+          "io": "RGB/명령/상태 + tactile T → H'=H+g(T)CA(H,T)"
+        },
+        {
+          "title": "2. Native forward와 탐색 좌표",
+          "detail": "시연 A와 Gaussian E를 이용해 X_t=(1−t)A+tE, 목표 U=E−A를 구성한다. native forward에서 V(0), 각 층 H_l(0), R_l(0)을 얻고 detach하여 context를 캐시한다. 고정 랜덤 P_l의 원소는 N(0,1/r), r=32이며 δR_l=s_l Q_l P_l^T로 저차원 탐색한다. s_l은 native residual의 유효 RMS이며 0.001 하한을 둔다. 각 층 decoded RMS를 ρ=0.1 이내로 제한한다.",
+          "io": "고정 관측/noise/time → native error 및 cached context"
+        },
+        {
+          "title": "3. Surrogate 반응 모델과 joint search",
+          "detail": "context는 정규화 hidden, 스케일 정규화 residual, native velocity와 flow time을 담는다. 깊이 순서로 네 response block을 연결해 이전 층 수정의 영향을 다음 층에 전달한다. 각 층 coordinate embedding을 더하고 FiLM과 Transformer를 적용한다. 동일 네트워크의 후보 출력과 zero 출력 차이를 사용해 ΔV(0)=0을 강제한다. 정책과 surrogate 파라미터는 고정하고 Q만 Adam으로 12회(0.05) 최적화한다. warm-up 5,000 policy step, 최소 64 surrogate update, 탐색 후에도 배치의 20%는 random proposal이다.",
+          "io": "q → ΔV_hat(q) → masked velocity MSE 최소 후보"
+        },
+        {
+          "title": "4. 실제 정책으로 후보 검증",
+          "detail": "같은 관측·X_t·t를 유지하고 선택된 후보의 네 층 residual increment를 동시에 주입한다. 앞쪽 수정으로 뒤쪽 hidden도 달라지므로 각 후보 hidden에서 실제 adapter 출력과 increment를 합친 전체 residual을 저장한다. D(q)≤0.8D(0), D(0)>0일 때만 채택한다. Eq. 9의 20%는 학습 velocity MSE 감소 조건이지 성공률 향상 보장이 아니다. 정책 forward는 native 및 modified 두 번이며 12번 탐색 모두 실제 정책을 실행하지 않는다.",
+          "io": "실제 V(q), 후보 H(q), R(q) → accept/reject"
+        },
+        {
+          "title": "5. 서로 다른 gradient 경로와 배포",
+          "detail": "surrogate는 모든 유효 후보(거절 포함)의 V(q)−V(0)를 학습한다. adapter는 채택된 후보의 detached H(q), T를 입력으로 외부 increment 없이 전체 R(q)를 맞춘다. 이 손실은 native H에서 보정만 맞추는 것과 다르다. 정책 목적 L_fm+0.1 L_rt, 별도 surrogate optimizer AdamW 3e−4. 실행에서는 T3와 네 어댑터만 남고 원래 backbone flow parameterization을 유지한다. 실제 로봇 50-action chunk 중 앞 30개를 30Hz로 실행한 뒤 재관측한다.",
+          "io": "검증된 residual 학습 → surrogate 제거 → tactile-conditioned VLA"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "촉각 정보량과 보정 방향은 다른 문제",
+          "body": "Appendix A.1에서 조건부 평균의 최적 MSE 차이는 촉각을 추가할 때의 조건부 평균 velocity 변화 제곱으로 표현된다. 이는 이상적 예측기의 비교이지 현재 네트워크가 정보를 잘 활용한다는 보장은 아니다. residual의 효과는 각 주입 위치에서 downstream Jacobian을 거쳐 velocity에 반영된다.",
+          "watch": "Eq. 13–14, Figure 3"
+        },
+        {
+          "title": "왜 대리 모델을 그대로 믿지 않는가",
+          "body": "native 오차 B에 response ΔV를 더하면 개선량은 −2〈B,ΔV〉−||ΔV||²이다. 방향이 맞아도 너무 크게 수정하면 오차가 증가할 수 있고 surrogate 근사 오차가 작은 개선의 부호를 뒤집을 수 있다. 실제 policy forward로 검증하는 이유다.",
+          "watch": "Appendix A.2 Eq. 15–17"
+        },
+        {
+          "title": "후보 상태에서 학습해야 하는 이유",
+          "body": "초기 층 수정으로 다음 층 입력이 변하므로 native hidden에 후보 residual을 강제로 맞추면 검증한 실행과 일치하지 않는다. 부록 A.3은 다른 정책 파라미터를 고정하고 각 후보 상태에서 residual을 정확히 맞추면 동일 출력이 복원됨을 설명한다. 20% 검증 기준에서 근사 오차 허용 충분조건은 native velocity norm의 약 10.6%이며 일반화 보장은 아니다.",
+          "watch": "Appendix A.3 Eq. 18–19"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "UniVTAC 평균, GR00T",
+          "value": "47.3 → 60.2 → 72.0%",
+          "context": "Table 1, no-touch / TRA-G / SuTaR-G. 과제마다 50 demonstrations, 20,000 update, batch 64, 100 trials. 동일 구조 TRA 대비 +11.8%p; Insert Hole 38→72→98%, Pull-out Key 23→32→55%."
+        },
+        {
+          "metric": "UniVTAC 평균, SmolVLA",
+          "value": "27.2 → 40.0 → 69.0%",
+          "context": "Table 1; 동일 6개 과제 평균. Insert Hole 20→50→94%, Insert Tube 37→42→100%. Put Bottle은 12→16→18%에 그침. 300-action 한도 및 timeout 실패 기준. 외부 FTP-1 66.7%는 기존 발표값."
+        },
+        {
+          "metric": "실물 평균",
+          "value": "26.7 → 49.3 → 62.7%",
+          "context": "Table 2; 각 25회×3과제, 총 75회/모델, 40시연/과제. Bottle 32/60/68%, Peg 40/64/84%, Cable 8/24/36%. 성공 횟수 20→37→47/75. UR 단팔 및 Tianji 양팔, Xense 촉각 그리퍼."
+        },
+        {
+          "metric": "접촉 관련 실패",
+          "value": "44 → 20 → 9회",
+          "context": "Table 2 CF, 전체 실패의 부분집합, 저자 수동 판정이며 한 trial당 최대 1회. Bottle release 13→4→2, Peg 15→7→3, Cable 16→9→4."
+        },
+        {
+          "metric": "탐색 및 context ablation",
+          "value": "시뮬 69.0 / 44.0 / 42.7%; 실물 62.7 / 52.0 / 38.7%",
+          "context": "Table 3, 전체 / random / residual-only. 시뮬은 SmolVLA, 실물은 GR00T, 각각 100/25회 per task. 두 ablation 모두 policy verification과 residual-target 학습 유지. Random 실물 Bottle 72%로 전체 68%보다 1회 더 성공, residual-only Cable 0%."
+        },
+        {
+          "metric": "삽입의 정확한 성공 정의",
+          "value": "시뮬 Hole >4cm, Tube >3cm; 실물 Peg ≥10mm",
+          "context": "Appendix C 및 §4.3: 실물 23mm peg, 25mm hole, 90초 이내, 직경 차이 2mm. 시뮬은 head camera 및 일부 wrist camera, 상대 joint target 7개와 절대 gripper command; 각 제어 단계에 temporal ensembling."
+        }
+      ],
+      "evidence_note": "동일 시연과 실행 설정을 공유하는 GR00T/SmolVLA/TRA/SuTaR 비교가 방법 효과를 읽는 주요 근거다. Table 1의 별표 논문 수치는 저자가 재실행한 것이 아니다. 각 평균은 과제 균등 가중치이며 실물 수동 실패 라벨은 별도 관찰 지표다.",
+      "comparison": "촉각 입력만 추가하는 TRA와 SuTaR의 배포 구조가 동일하므로 둘 사이 성능 차이는 새로운 residual target 학습에 대한 근거다. 다만 학습 계산량은 추가된다. Figure 5는 대표 사례이며 단일 연속 rollout이 아니다. 촉각이 있어도 premature repositioning 또는 접촉 신호의 모호성 때문에 실패할 수 있으므로 사례 그림만으로 인과 관계를 단정하지 않는다.",
+      "reading_guide": [
+        "Figure 2, Eq. 5–12, Algorithm 1: 두 forward와 두 optimizer 구분",
+        "Figure 3 및 Appendix B: gate와 search coordinate 범위",
+        "Table 1–4, Appendix C–D: 과제별 분모, timeout, 실물 조건",
+        "Figure 5와 Appendix A: velocity 검증의 한계와 후보 상태에서의 fitting"
+      ],
+      "replication": {
+        "hypothesis": "정확한 context와 정책 검증을 포함한 residual target은 단순 촉각 추가 및 동등한 추가 계산량의 TRA보다 접촉 교정 성공을 높인다.",
+        "setup": "공개 코드와 동일 UniVTAC 50개 시연 ID/과제 및 초기 seed를 고정하고 20k step, batch 64, 50-action chunk로 GR00T와 SmolVLA를 각각 3개 이상 seed로 재현한다. Table 4의 r=32, ρ=0.1, η=0.2, warm-up 5k, 12 search steps를 기본으로 한다. 실물은 초기 자세를 표준 조건으로 먼저 재현한 후 peg offset/기울기와 connector 위치를 holdout으로 변화시킨다.",
+        "baselines": "no touch, TRA, compute-matched TRA, full SuTaR, random search, residual-only; 별도로 verification 제거, η/ρ sweep, native hidden fitting vs candidate hidden fitting을 비교한다.",
+        "metrics": "100 trial/과제의 성공률과 seed 분산, surrogate prediction error, 후보 acceptance 비율, 실제 velocity 개선과 rollout 성공 상관, 삽입 깊이/최대 접촉력, 성공·실패 포함 시간, 학습 GPU 시간·배포 p95 latency.",
+        "risks": "접촉·그리퍼 안전 한계를 독립 하드웨어 제어로 설정한다. demo/test 누설과 수동 CF 라벨 편향을 통제하고 평가자는 모델 정보를 숨긴다. 고정 초기 배치에서의 성능과 미관측 자세 일반화를 구별한다."
+      },
+      "related": [
+        "2612.40741",
+        "2612.41454"
+      ]
+    }
   }
 }

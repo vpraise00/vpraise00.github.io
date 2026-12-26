@@ -6819,6 +6819,42 @@
       "origin": "arxiv",
       "reading_minutes": 14,
       "summary_ko": "동일한 로봇 시연과 638M 행동 전문가를 사용한 Qwen 기반 VLA와 Wan 기반 WAM 비교. 미래 영상의 학습 감독이 실제 추론에서 미래 영상 생성 없이도 강건성을 높일 수 있음을 보이지만, 배경 변화·정밀 삽입·기존 로봇 사전학습 정책에서는 순위가 달라진다."
+    },
+    {
+      "id": "2612.40558",
+      "slug": "2612.40558",
+      "title": "SuTaR: Surrogate-Guided Tactile Residual Learning for Vision-Language-Action Models",
+      "authors": [
+        "Bo Yin",
+        "Jingyun Chang",
+        "Yifan Chen",
+        "Kaiyou Song"
+      ],
+      "published": "2026-12-24",
+      "updated": "2026-12-24",
+      "abstract": "접촉 센서를 VLA에 추가하는 것만으로는 올바른 힘·자세 보정이 학습되지 않는다. SuTaR는 행동 전문가 중간층의 촉각 residual 후보를 대리 모델로 탐색하고 실제 정책의 flow 오차 개선을 검증해 어댑터를 감독한다. 배포 시에는 탐색과 대리 모델이 필요 없다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.40558",
+      "pdf_url": "https://arxiv.org/pdf/2612.40558",
+      "primary_category": "vla",
+      "categories": [
+        "vla",
+        "robotics"
+      ],
+      "tags": [
+        "Tactile",
+        "Residual Learning",
+        "Flow Matching",
+        "Contact-rich Manipulation",
+        "Surrogate Optimization"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "arxiv",
+      "reading_minutes": 15,
+      "summary_ko": "접촉 센서를 VLA에 추가하는 것만으로는 올바른 힘·자세 보정이 학습되지 않는다. SuTaR는 행동 전문가 중간층의 촉각 residual 후보를 대리 모델로 탐색하고 실제 정책의 flow 오차 개선을 검증해 어댑터를 감독한다. 배포 시에는 탐색과 대리 모델이 필요 없다."
     }
   ]
 }
