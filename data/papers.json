@@ -6895,6 +6895,43 @@
       "origin": "arxiv",
       "reading_minutes": 17,
       "summary_ko": "미래 시각 목표를 예측하는 VLA가 깊이 특징을 무시하는 지름길을 진단하고, 손과 조작 대상의 기하 관계를 행동 후보 토큰으로 변환해 공간 일반화를 개선한다."
+    },
+    {
+      "id": "2612.40587",
+      "slug": "2612.40587",
+      "title": "EquiKey: Object-Centric SE(3)-Equivariant Keypose Guidance for One-Shot VLA Adaptation",
+      "authors": [
+        "Zhian Su",
+        "Wei Yu",
+        "Yicheng Ma",
+        "Xidan Zhang",
+        "Weijie Kong",
+        "Huixu Dong"
+      ],
+      "published": "2026-12-24",
+      "updated": "2026-12-24",
+      "abstract": "새로운 조작 과제의 시연 한 개에서 물체 중심 6자유도 핵심 자세 예측기를 학습하고, 이미 학습된 VLA를 동결한 채 시간에 따라 자세 조건을 제공하는 방식이다. RoboTwin 2.0의 미학습 과제 및 실제 UR5 공간 이동 실험에서 비교 방법보다 높은 성공률을 보고한다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.40587",
+      "pdf_url": "https://arxiv.org/pdf/2612.40587",
+      "primary_category": "vla",
+      "categories": [
+        "vla",
+        "robotics"
+      ],
+      "tags": [
+        "SE(3)",
+        "one-shot adaptation",
+        "keypose",
+        "RoboTwin 2.0"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "arxiv",
+      "reading_minutes": 18,
+      "summary_ko": "새로운 조작 과제의 시연 한 개에서 물체 중심 6자유도 핵심 자세 예측기를 학습하고, 이미 학습된 VLA를 동결한 채 시간에 따라 자세 조건을 제공하는 방식이다. RoboTwin 2.0의 미학습 과제 및 실제 UR5 공간 이동 실험에서 비교 방법보다 높은 성공률을 보고한다."
     }
   ]
 }

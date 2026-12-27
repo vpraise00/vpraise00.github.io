@@ -2390,5 +2390,31 @@
       "caption": "Figure 8: 기하 shortcut feature 교체 실험",
       "review": "2026-12-27: 공식 HTML 링크에서 원본 이미지 직접 열고 번호·캡션 대조."
     }
+  },
+  "2612.40587": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.40587v1/pics/method.png",
+      "source": "https://arxiv.org/html/2612.40587v1/pics/method.png",
+      "paper_source": "https://arxiv.org/html/2612.40587v1",
+      "caption": "Figure 2: 전체 파이프라인: 주석, 공유 정책 학습, 신규 작업 적응",
+      "review": "2026-12-27: 공식 HTML 링크에서 원본 이미지 직접 열고 번호·캡션 대조."
+    },
+    "4": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.40587v1/realworld_setting.jpg",
+      "source": "https://arxiv.org/html/2612.40587v1/realworld_setting.jpg",
+      "paper_source": "https://arxiv.org/html/2612.40587v1",
+      "caption": "Figure 4: UR5 실험 장비 및 학습·미학습 공간과 6개 과제",
+      "review": "2026-12-27: 공식 HTML 링크에서 원본 이미지 직접 열고 번호·캡션 대조."
+    },
+    "5": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.40587v1/pics/equikey_arch.png",
+      "source": "https://arxiv.org/html/2612.40587v1/pics/equikey_arch.png",
+      "paper_source": "https://arxiv.org/html/2612.40587v1",
+      "caption": "Figure 5: 등변 전역 점수장과 계층적 국소 자세 예측기",
+      "review": "2026-12-27: 공식 HTML 링크에서 원본 이미지 직접 열고 번호·캡션 대조."
+    }
   }
 }
