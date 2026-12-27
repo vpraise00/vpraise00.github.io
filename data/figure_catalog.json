@@ -3320,5 +3320,67 @@
         ]
       }
     ]
+  },
+  "2612.40603": {
+    "heading": "GRAM — 원논문 구조와 공간 일반화 평가",
+    "intro": "공식 HTML의 변경 없는 원저자 그림을 원문과 함께 연결한다. 아래 캡션은 한국어 편집 요약이다.",
+    "figures": [
+      {
+        "number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — 전체 구조: 손·목표·관계·제안",
+        "context": "왼쪽 stereo와 ViT, 중앙의 두 query 분기, 오른쪽 enumeration 및 proposal을 거쳐 expert로 연결된다.",
+        "verified_caption": "전체 구조: 손·목표·관계·제안",
+        "steps": [
+          "RGB key와 pointmap value 경로를 구별한다.",
+          "8×8 관계와 4 proposal의 차이를 확인한다.",
+          "proposal이 실제 제어 command가 아님을 확인한다."
+        ]
+      },
+      {
+        "number": 3,
+        "placement": "method",
+        "reading_title": "Figure 3 — 손과 목표 attention 및 3D 좌표",
+        "context": "파란 손 위치, 주황 grasp/release 위치의 예시이다. attention과 좌표 probe는 별개이며 성공률 자체를 뜻하지 않는다.",
+        "verified_caption": "손과 목표 attention 및 3D 좌표",
+        "steps": [
+          "actor와 target의 관심 위치를 비교한다.",
+          "채워진 주황점과 빈 주황 원을 구별한다."
+        ]
+      },
+      {
+        "number": 4,
+        "placement": "findings",
+        "reading_title": "Figure 4 — RoboCasa-Geom 평가 축",
+        "context": "점선은 원래 위치이며 lateral/depth/height와 조합, 독립 객체·목표 이동을 그림으로 구분한다.",
+        "verified_caption": "RoboCasa-Geom 평가 축",
+        "steps": [
+          "한 축 이동과 두 축 이동을 구별한다.",
+          "상대 관계는 테이블이 고정된다."
+        ]
+      },
+      {
+        "number": 6,
+        "placement": "findings",
+        "reading_title": "Figure 6 — IRON 실물 높이 조건",
+        "context": "테이블 88–96cm, 책 받침에 의한 상대 높이, 선반 상·하단을 보여 준다.",
+        "verified_caption": "IRON 실물 높이 조건",
+        "steps": [
+          "각 배치 10회 평가라는 Table 2 조건과 연결한다.",
+          "선반 내부 배치와 올바른 층을 구분한다."
+        ]
+      },
+      {
+        "number": 8,
+        "placement": "findings",
+        "reading_title": "Figure 8 — 기하 shortcut feature 교체 실험",
+        "context": "왼쪽 높이별 성공률, 오른쪽 위 action 변화 의존도, 아래 폐루프 성공률. 서로 다른 trajectory feature 교체 결과이다.",
+        "verified_caption": "기하 shortcut feature 교체 실험",
+        "steps": [
+          "DIAL+geom의 geometry 교체 효과가 작은지 확인한다.",
+          "GRAM의 goal과 geometry 교체 결과를 비교한다."
+        ]
+      }
+    ]
   }
 }

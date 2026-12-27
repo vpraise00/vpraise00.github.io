@@ -2348,5 +2348,47 @@
       "caption": "Figure 5: Representative real-robot contact behaviors.",
       "review": "공식 HTML 캡션과 real_tasks.png 직접 확인 2026-12-26"
     }
+  },
+  "2612.40603": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.40603v1/framework_detailed_thick.png",
+      "source": "https://arxiv.org/html/2612.40603v1/framework_detailed_thick.png",
+      "paper_source": "https://arxiv.org/html/2612.40603v1",
+      "caption": "Figure 2: 전체 구조: 손·목표·관계·제안",
+      "review": "2026-12-27: 공식 HTML 링크에서 원본 이미지 직접 열고 번호·캡션 대조."
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.40603v1/attn_map.png",
+      "source": "https://arxiv.org/html/2612.40603v1/attn_map.png",
+      "paper_source": "https://arxiv.org/html/2612.40603v1",
+      "caption": "Figure 3: 손과 목표 attention 및 3D 좌표",
+      "review": "2026-12-27: 공식 HTML 링크에서 원본 이미지 직접 열고 번호·캡션 대조."
+    },
+    "4": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.40603v1/simulation.png",
+      "source": "https://arxiv.org/html/2612.40603v1/simulation.png",
+      "paper_source": "https://arxiv.org/html/2612.40603v1",
+      "caption": "Figure 4: RoboCasa-Geom 평가 축",
+      "review": "2026-12-27: 공식 HTML 링크에서 원본 이미지 직접 열고 번호·캡션 대조."
+    },
+    "6": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.40603v1/vis_tasks.png",
+      "source": "https://arxiv.org/html/2612.40603v1/vis_tasks.png",
+      "paper_source": "https://arxiv.org/html/2612.40603v1",
+      "caption": "Figure 6: IRON 실물 높이 조건",
+      "review": "2026-12-27: 공식 HTML 링크에서 원본 이미지 직접 열고 번호·캡션 대조."
+    },
+    "8": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.40603v1/shortcut.png",
+      "source": "https://arxiv.org/html/2612.40603v1/shortcut.png",
+      "paper_source": "https://arxiv.org/html/2612.40603v1",
+      "caption": "Figure 8: 기하 shortcut feature 교체 실험",
+      "review": "2026-12-27: 공식 HTML 링크에서 원본 이미지 직접 열고 번호·캡션 대조."
+    }
   }
 }

@@ -6855,6 +6855,46 @@
       "origin": "arxiv",
       "reading_minutes": 15,
       "summary_ko": "접촉 센서를 VLA에 추가하는 것만으로는 올바른 힘·자세 보정이 학습되지 않는다. SuTaR는 행동 전문가 중간층의 촉각 residual 후보를 대리 모델로 탐색하고 실제 정책의 flow 오차 개선을 검증해 어댑터를 감독한다. 배포 시에는 탐색과 대리 모델이 필요 없다."
+    },
+    {
+      "id": "2612.40603",
+      "slug": "2612.40603",
+      "title": "GRAM: Geometric Relational Action Model for Robotic Manipulation",
+      "authors": [
+        "Yingji Zhong",
+        "Xiaoji Zheng",
+        "Xiaoyang Guo",
+        "Xiaoyu Yue",
+        "Jiawang Bai",
+        "Jiacheng Wei",
+        "Yixiao Ge",
+        "Dan Xu"
+      ],
+      "published": "2026-12-24",
+      "updated": "2026-12-24",
+      "abstract": "미래 시각 목표를 예측하는 VLA가 깊이 특징을 무시하는 지름길을 진단하고, 손과 조작 대상의 기하 관계를 행동 후보 토큰으로 변환해 공간 일반화를 개선한다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.40603",
+      "pdf_url": "https://arxiv.org/pdf/2612.40603",
+      "primary_category": "vla",
+      "categories": [
+        "vla",
+        "robotics",
+        "wam"
+      ],
+      "tags": [
+        "Geometry",
+        "Spatial Generalization",
+        "Flow Matching",
+        "RoboCasa-Geom"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "arxiv",
+      "reading_minutes": 17,
+      "summary_ko": "미래 시각 목표를 예측하는 VLA가 깊이 특징을 무시하는 지름길을 진단하고, 손과 조작 대상의 기하 관계를 행동 후보 토큰으로 변환해 공간 일반화를 개선한다."
     }
   ]
 }

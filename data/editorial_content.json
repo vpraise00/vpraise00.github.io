@@ -16683,5 +16683,111 @@
         "2612.41454"
       ]
     }
+  },
+  "2612.40603": {
+    "summary_ko": "미래 시각 목표를 예측하는 VLA가 깊이 특징을 무시하는 지름길을 진단하고, 손과 조작 대상의 기하 관계를 행동 후보 토큰으로 변환해 공간 일반화를 개선한다.",
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-27",
+    "editorial_published_at": "2026-12-27",
+    "source_scope_ko": "공식 arXiv HTML v1 https://arxiv.org/html/2612.40603v1, §3–5 및 Appendix A–E, Tables 1–3/A3–A6, 원본 Figure 2·3·4·6·8 확인. 독립 재현은 하지 않았다.",
+    "review": {
+      "one_line": "미래 시각 목표를 예측하는 VLA가 깊이 특징을 무시하는 지름길을 진단하고, 손과 조작 대상의 기하 관계를 행동 후보 토큰으로 변환해 공간 일반화를 개선한다.",
+      "problem": "테이블이 10cm 낮아졌을 때도 컵을 집어 바구니에 넣는 정책이 필요하다. 학습 시 주로 일정 높이의 시연을 본 모델은 미래 영상의 외관과 익숙한 궤적을 연결해 행동을 생성할 수 있다. 단순히 깊이 특징을 추가해도 그 특징을 행동 손실을 줄이는 데 사용할 필요가 없다면 무시될 수 있다. §3.1의 DIAL은 미래 관측의 ViT 특징을 예측해 inverse dynamics를 조건화한다. GRAM의 질문은 3D 정보가 있는지 여부가 아니라 실제로 그 정보가 행동 결정에 영향을 주는지다.",
+      "idea": "예를 들어 사과를 바구니에 넣으라는 지시에서 손의 현재 위치, 사과를 집을 위치, 바구니에 내려놓을 위치를 따로 생각해 보자. 바구니만 높아지면 사과를 향하는 접근은 그대로지만 놓는 동작은 달라져야 한다. GRAM은 관측 전체의 깊이 특징을 한꺼번에 전달하지 않고 손과 목표를 분리해 관계를 계산한다. 단, 그림의 색깔 영역은 학습된 토큰의 attention이며 완전한 객체 분할이나 정확한 물리 계획을 보장하지 않는다.",
+      "method": "§3.2–3.3, Figure 2: FoundationStereo로 깊이를 얻고 카메라 내부 파라미터로 pointmap을 만든다. 오른쪽 RGB만 VLM에 사용한다. proprioception을 MLP로 투영한 actor query가 pointmap 특징을 읽으며, 지시와 RGB를 처리한 LLM의 target query는 RGB 특징을 key, 대응 기하 특징을 value로 읽는다. 8개씩의 actor·target을 모두 짝지어 64개 relation을 구성하고 4개 proposal query가 이를 읽는다. 현재 관측과 미래 goal, actor·target·relation·proposal을 합쳐 flow-matching expert로 연속 행동을 생성한다. 학습은 목표 프레임 특징 MSE와 행동 flow loss 외에 손 위치, grasp/release 시점의 손 위치, 상대 변위, chunk 안의 손 위치를 감독한다. 실제 추론에는 미래 정답 프레임과 event label을 공급하지 않는다.",
+      "findings": "Table 1에서 공식 RoboCasa GR1 Tabletop은 GRAM 77.0%, FastWAM 73.3%, DIAL 70.2%. 외관 변화 75.8%, 조합 변화 82.1%, 물체 종류 53.2%로 마지막 항목은 FastWAM 55.7%보다 낮다. 기하 전용 평가에서 Z 71.1%, Z×Y 62.2%, Z×X 61.1%. Table 2 실물 IRON 절대 높이 66%, 상대 높이 78%, 선반 구조 50%(선반 내 배치와 올바른 층을 함께 평균한 지표). Table 3은 별도 20k 학습에서 −10cm 높이 시험으로 단순 깊이 추가 35.5%, goal dropout 55%, GRAM 69%를 보여 준다.",
+      "limitations": "Appendix E의 큰 외삽 변위에서는 50% 미만이다. stereo 품질·카메라 보정에 의존하며, event supervision은 grasp/release를 식별할 수 있는 시연을 전제로 한다. 실물은 특정 IRON 플랫폼과 제한된 배치, 조건당 10회 평가다. RoboCasa-Geom은 실행 가능성 필터를 거친 조건의 성능이고 전체 후보에 대한 무조건적인 성공률이 아니다. Table A3의 환경 step당 지연은 chunk amortization이며 독립적인 센서 피드백 주기를 뜻하지 않는다.",
+      "questions": "동일 계산량의 geometry branch, goal dropout, 관계 토큰 감독을 각각 분리했을 때 외삽 성능은 얼마나 유지되는가? stereo depth를 오염시키거나 카메라 자세를 바꾸면 goal과 geometry 의존도가 적응적으로 변하는가? grasp/release가 모호한 도구 조작에서도 관계 감독을 설계할 수 있는가?"
+    },
+    "deep_dive": {
+      "lead": "이 연구의 핵심은 입력 모달리티를 추가하는 것과 그 모달리티를 행동에 쓰도록 학습하는 일이 다르다는 점이다. Figure 8의 특징 교체 진단과 Figure 2의 관계 구조를 함께 읽으면 왜 단순 depth concatenation이 충분하지 않은지 이해할 수 있다.",
+      "pipeline": [
+        {
+          "title": "1. 카메라 좌표계의 기하 인코딩",
+          "detail": "FoundationStereo의 추정 깊이를 역투영하고 self-attention으로 기하 token을 만든다. 시뮬에서는 6cm 이동한 두 번째 egocentric view를 렌더링하고 stereo refinement 32회, 기존 ViT의 학습 가능한 복사본으로 pointmap을 인코딩한다. 실물에서는 4-layer 61M pointmap transformer를 처음부터 학습한다. 원래 VLM의 vision encoder는 시뮬에서 동결한다.",
+          "io": "stereo → depth → pointmap → geometric latent (Eq. 2–4)"
+        },
+        {
+          "title": "2. 손과 목표의 별도 질의",
+          "detail": "actor는 현재 관절·말단 자세에서 나온 query로 기하 key/value를 읽는다. target은 지시와 관측을 처리한 LLM 출력으로 visual key를 매칭하고 geometric value를 추출한다. 따라서 같은 장면에서 지시를 바꾸면 목표 표현이 달라질 수 있다. Figure 3은 손과 물체·놓을 영역에 집중하는 대표 attention과 좌표 예측을 보인다.",
+          "io": "state → 8 actor; language/RGB → 8 target"
+        },
+        {
+          "title": "3. 관계와 행동 제안",
+          "detail": "각 target−actor 특징 차이와 원소별 곱을 연결하고 MLP로 8×8 관계 token을 만든다(Eq. 5). 차이 자체가 물리 좌표라는 뜻은 아니며 관계 head의 상대 변위 감독이 이를 정렬한다. 4개 learnable proposal query는 relation을 읽는다. 시뮬의 16-step chunk에서 3,7,11,15번째 위치, 실물 50-step에서는 12,24,37,49번째 위치를 감독한다(Appendix B). proposal은 별도 실행 waypoint가 아니라 expert conditioning이다.",
+          "io": "64 relation → 4 proposal → flow expert"
+        },
+        {
+          "title": "4. 감독과 실제 실행",
+          "detail": "actor 손 좌표는 오른손 최인접 토큰부터 greedy matching하고 남은 토큰으로 왼손을 매칭한다. target은 grasp 및 release 좌표에 서로 다른 token을 매칭하고 각 사건 이전에만 loss를 적용한다. relation은 acting hand에서 해당 목표까지의 변위, proposal은 양손 위치를 감독한다. Eq. 12의 action/goal/aux 가중치는 0.5/0.5/0.1. 시뮬 AdamW peak 1e−4, 5% warm-up, 80k iter, batch 256; 추론 4 denoising, 16개 모두 실행. 실물은 정답 goal 조건 40k 후 예측 goal 조건 40k로 DIAL과 동일한 2단계 학습을 한다. 실물 state 54차원, action 42차원, wrist target은 현재 손목 local frame 상대 자세이며 controller 입력 시 torso frame으로 변환한다.",
+          "io": "훈련: action + visual goal + geometry supervision; 추론: RGB/stereo/state/instruction → chunk"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "기하 특징의 사용 여부를 직접 교란",
+          "body": "Figure 8에서 다른 trajectory의 feature를 하나씩 교체한다. DIAL+geometry는 visual goal 교체 시 성공률 43→0%, geometry 교체 시 43→42%로 거의 그대로다. GRAM은 geometry 교체 시 58→21%, goal 교체 시 58→48%다. 이는 특정 평가에서의 의존도 진단이지 모든 상황에서 기하의 인과 효과를 완전히 분리한 것은 아니다. 두 feature 사이 분포 불일치 자체도 영향을 줄 수 있다.",
+          "watch": "Figure 8(b,c), §5.3"
+        },
+        {
+          "title": "상대 위치 감독과 절대 기하의 역할",
+          "body": "actor와 target의 차·곱을 사용하지만 모델 전체가 SE(3) equivariant라고 주장하지 않는다. grasp 이전과 release 이전의 mask로 미래 사건이 지난 뒤에도 낡은 목표를 맞추는 손실을 막는다. 목표 예측 없는 구조 (a)→(e) 65→35%는 visual world modeling도 필요함을 보여 준다.",
+          "watch": "Eq. 8–12, Table 3"
+        },
+        {
+          "title": "평가 분포를 설계하는 방법",
+          "body": "Appendix C에서 단일 축은 과제별 training support 내외로 구분한다. 두 축을 함께 바꾸는 조합은 각 축이 훈련 범위 안이어도 조합 자체가 처음이다. 상대 위치 시험은 테이블을 고정하고 물체와 목표를 독립적으로 이동시키며 18개 pick-place 과제만 포함한다. 1,656 후보 중 1,549개를 남겼고 scene validity 및 단일/조합 축 replay 성공률 0.3 기준을 사용한다.",
+          "watch": "Figure 4, Appendix C.2–C.5"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "공식 GR1 Tabletop",
+          "value": "77.0% (DIAL 70.2%, FastWAM 73.3%)",
+          "context": "Table 1, 24 tasks × 50 episodes, 원래 1,000 demonstrations/task만 학습. 비교군 일부는 DIAL 발표값, 나머지 저자 실행. 동일 backbone/학습 설정의 DIAL이 구조 효과 비교에 중요."
+        },
+        {
+          "metric": "RoboCasa-Geom 8개 범주",
+          "value": "Z/Y/X 71.1/65.3/61.3%; Z×Y/Z×X/Y×X 62.2/61.1/61.1%; relative Y/X 77.1/73.4%",
+          "context": "Table 1, 원래 데이터+Geom-Train 학습, 1,549 task-offset cases × 10 episodes. Y는 DIAL 65.3%와 동률. Appendices A4–A6에서 offset별 분모가 다르다."
+        },
+        {
+          "metric": "실물 높이 변화",
+          "value": "절대 66%, 상대 78%, 구조 50%",
+          "context": "Table 2, 절대·상대 각 5조건×10회; 구조는 top/bottom 각각 10회에 대해 in-shelf와 correct-tier 두 지표를 평균(5/10,4/10,6/10,5/10); 올바른 층만 보면 9/20=45%. DIAL은 38/40/27.5%. 약 60k teleop trajectories, 대다수 90/100cm, 추가 160개 4높이."
+        },
+        {
+          "metric": "−10cm ablation",
+          "value": "31.0 / 35.5 / 55.0 / 69.0%",
+          "context": "Table 3, DIAL / +geometry / +goal dropout 0.5 / GRAM. 20k iteration Geom-Train, full에서 proposal 제거 65%, relation도 제거 62%, target만 59.5%, actor만 35.5%. 모두 같은 조건의 별도 실험이지 Table 1 전체 평균이 아니다."
+        },
+        {
+          "metric": "추론 비용",
+          "value": "316.4ms/call, 19.8ms/env step",
+          "context": "Table A3, NVIDIA H200, PnPCupToDrawerClose 2 episodes×720 steps, 3 warmup calls 이후. DIAL 139.6ms/8.7ms; GRAM 16/16 action, FastWAM 32/10. client 왕복 및 전후처리 포함, 시뮬레이션 제외."
+        }
+      ],
+      "evidence_note": "공식 benchmark와 Geom은 학습 데이터가 다르므로 둘의 성공률을 같은 모델의 순수 외삽 감소로 비교하지 않는다. 평가에 쓰인 stereo는 depth 추정용이며 RGB 정책 입력은 오른쪽 한 시점이다.",
+      "comparison": "공간 입력이 동일한 SpatialVLA-Qwen3와 GRAM의 차이는 구조적 관계 모델링의 실용성을 보여 주지만 backbone도 달라 완전한 통제 비교는 아니다. DIAL은 GRAM과 Qwen2.5-VL-3B, goal, action expert를 공유한다. FastWAM/X-WAM은 추론 시 미래 영상·깊이를 생성하지 않으며 X-WAM의 깊이 감독은 학습용이다. Table 1의 물체 종류 OOD에서는 GRAM이 1등이 아니고 큰 변위 성능은 Appendix E가 명시한 미해결 문제다.",
+      "reading_guide": [
+        "Figure 2와 Eq. 2–7: geometry key/value와 semantic key 구별",
+        "Figure 3, Eq. 8–12: 사건 좌표 감독 및 마스크",
+        "Figure 4, Tables 1/A4–A6: 범주별 분모와 feasible subset",
+        "Figure 6, Table 2: 절대/상대/구조 높이 지표 구별",
+        "Figure 8, Table 3: 교체 진단과 20k ablation"
+      ],
+      "replication": {
+        "hypothesis": "동일 backbone과 compute에서 관계·proposal 감독은 depth 단순 추가보다 held-out height/relative offset 성공률을 개선하고 feature swap에 더 의미 있게 반응한다.",
+        "setup": "공식 24개 과제와 Geom-Train의 단일 축 생성 설정을 고정하고 동일 시연 ID와 3개 이상 seed를 사용한다. 우선 20k −10cm ablation을 재현하고 80k 전체 평가로 확장한다. Appendix C의 1,656 후보 및 feasibility manifest를 저장해 동일 1,549 case로 10회씩 평가한다. 실물은 저속 충돌 제한을 설정하고 88–96cm 절대 높이와 독립 받침 높이를 검증한다.",
+        "baselines": "DIAL, DIAL+pointmap, +goal dropout, actor/target only, +relation, full GRAM, 동일 parameter count MLP control, geometry oracle vs stereo, 별도 target/relative/proposal supervision 제거.",
+        "metrics": "case별 성공률, seed 분산과 paired bootstrap CI, grasp/release 좌표 오차(cm), swap 전후 action L2와 closed-loop SR, 충돌·실패 유형, p50/p95 latency 및 step당 amortized cost. 선반 correct tier와 any shelf 별도 보고.",
+        "risks": "훈련·평가 trajectory 누설 방지, 동일 feasibility mask와 seed 사용, 카메라 보정 및 depth noise 통제. 극단 변위와 학습 불가능 조건을 성공률 평균에서 감추지 않고 제외 수와 원인을 함께 보고한다."
+      },
+      "related": [
+        "2612.11628",
+        "2612.41454"
+      ]
+    }
   }
 }

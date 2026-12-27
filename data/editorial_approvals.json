@@ -109,9 +109,10 @@
     "2612.12818",
     "2612.40741",
     "2612.41454",
-    "2612.40558"
+    "2612.40558",
+    "2612.40603"
   ],
-  "note_ko": "2026-12-26 R³M-WAM (2612.40741) 원문·그림·평가 조건 대조 후 승인.",
-  "updated_at": "2026-12-26",
-  "note": "Source-checked official HTML, method, tables 1–4, Appendix A–D and original Figures 2, 3, 5."
+  "note_ko": "2026-12-27 GRAM 원문 및 Figure·Table 대조 후 승인.",
+  "updated_at": "2026-12-27",
+  "note": "Official HTML v1, method, experiments, Appendix A–E and original figures 2, 3, 4, 6, 8."
 }
