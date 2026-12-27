@@ -2416,5 +2416,31 @@
       "caption": "Figure 5: 등변 전역 점수장과 계층적 국소 자세 예측기",
       "review": "2026-12-27: 공식 HTML 링크에서 원본 이미지 직접 열고 번호·캡션 대조."
     }
+  },
+  "2612.40796": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.40796v1/objective.png",
+      "source": "https://arxiv.org/html/2612.40796v1/objective.png",
+      "paper_source": "https://arxiv.org/html/2612.40796v1",
+      "caption": "Figure 1: RAW의 세 목적 함수와 학습 신호",
+      "review": "2026-12-27: 공식 HTML 링크에서 원본 이미지 직접 열고 번호·캡션 대조."
+    },
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.40796v1/architecture.png",
+      "source": "https://arxiv.org/html/2612.40796v1/architecture.png",
+      "paper_source": "https://arxiv.org/html/2612.40796v1",
+      "caption": "Figure 2: ORIGIN-0 전체 구조의 학습·추론 비교",
+      "review": "2026-12-27: 공식 HTML 링크에서 원본 이미지 직접 열고 번호·캡션 대조."
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.40796v1/system.png",
+      "source": "https://arxiv.org/html/2612.40796v1/system.png",
+      "paper_source": "https://arxiv.org/html/2612.40796v1",
+      "caption": "Figure 3: 훈련 엔진·추론 엔진·데이터 엔진",
+      "review": "2026-12-27: 공식 HTML 링크에서 원본 이미지 직접 열고 번호·캡션 대조."
+    }
   }
 }

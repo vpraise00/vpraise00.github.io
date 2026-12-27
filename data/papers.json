@@ -6932,6 +6932,39 @@
       "origin": "arxiv",
       "reading_minutes": 18,
       "summary_ko": "새로운 조작 과제의 시연 한 개에서 물체 중심 6자유도 핵심 자세 예측기를 학습하고, 이미 학습된 VLA를 동결한 채 시간에 따라 자세 조건을 제공하는 방식이다. RoboTwin 2.0의 미학습 과제 및 실제 UR5 공간 이동 실험에서 비교 방법보다 높은 성공률을 보고한다."
+    },
+    {
+      "id": "2612.40796",
+      "slug": "2612.40796",
+      "title": "ORIGIN-0: Embracing Action-Centric Physical AI Pretraining",
+      "authors": [
+        "ZYT AI Team"
+      ],
+      "published": "2026-12-24",
+      "updated": "2026-12-24",
+      "abstract": "RAW 학습은 실제 행동 복원, 미래 잠재 상태 예측, 잠재 행동 예측을 결합한다. World Transformer는 서로 다른 센서와 시간 간격을 공통 잠재 상태로 압축하고, 범용 행동 인터페이스는 각 로봇의 제어 대상과 실행 시각에 맞춰 행동을 생성한다.",
+      "arxiv_categories": [
+        "cs.AI"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.40796",
+      "pdf_url": "https://arxiv.org/pdf/2612.40796",
+      "primary_category": "wam",
+      "categories": [
+        "wam",
+        "robotics"
+      ],
+      "tags": [
+        "RAW",
+        "latent world model",
+        "World Transformer",
+        "cross-embodiment",
+        "action-centric pretraining"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "arxiv",
+      "reading_minutes": 20,
+      "summary_ko": "RAW 학습은 실제 행동 복원, 미래 잠재 상태 예측, 잠재 행동 예측을 결합한다. World Transformer는 서로 다른 센서와 시간 간격을 공통 잠재 상태로 압축하고, 범용 행동 인터페이스는 각 로봇의 제어 대상과 실행 시각에 맞춰 행동을 생성한다."
     }
   ]
 }

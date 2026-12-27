@@ -3427,5 +3427,50 @@
         ]
       }
     ]
+  },
+  "2612.40796": {
+    "heading": "ORIGIN-0 원논문 그림",
+    "intro": "공식 HTML v1에서 직접 확인한 저자 원본 이미지를 설명 위치에 배치했다.",
+    "figures": [
+      {
+        "number": 1,
+        "placement": "idea",
+        "reading_title": "Figure 1 — RAW의 세 목적 함수와 학습 신호",
+        "context": "왼쪽은 행동 복원, 중앙은 잠재 상태 예측, 오른쪽은 잠재 행동 prior를 학습하는 경로이다. 중앙 및 오른쪽의 정답 잠재에는 stop-gradient가 표시된다.",
+        "verified_caption": "RAW의 세 목적 함수와 학습 신호",
+        "steps": [
+          "현재와 미래 상태에서 잠재 행동을 추출하는 경로",
+          "실제 행동 라벨을 이용하는 복원 경로",
+          "미래 잠재 상태 표적과 stop-gradient",
+          "미래를 보지 않는 prior와 학습용 역추론 표적 구분"
+        ]
+      },
+      {
+        "number": 2,
+        "placement": "method",
+        "reading_title": "Figure 2 — ORIGIN-0 전체 구조의 학습·추론 비교",
+        "context": "좌측 학습에는 inverse dynamics가 있고 우측 추론에는 없다. 점선은 여러 청크를 생성할 때 선택적으로 미래 잠재 상태를 되먹이는 경로이다.",
+        "verified_caption": "ORIGIN-0 전체 구조의 학습·추론 비교",
+        "steps": [
+          "World Transformer의 감각 입력과 latent state",
+          "학습에서 posterior latent action 사용",
+          "추론에서 prior latent action 사용",
+          "단일 제어 및 다중 청크 롤아웃 구분"
+        ]
+      },
+      {
+        "number": 3,
+        "placement": "method",
+        "reading_title": "Figure 3 — 훈련 엔진·추론 엔진·데이터 엔진",
+        "context": "상단 학습 손실은 데이터 종류별로 활성화되며 아래 데이터 엔진은 수집 후 시간·공간 정렬 및 품질 선별을 거친다. 데이터 플라이휠은 시스템 설계도이며 반복 수집 효과의 정량 증명으로 해석하지 않는다.",
+        "verified_caption": "훈련 엔진·추론 엔진·데이터 엔진",
+        "steps": [
+          "행동 라벨이 있는 자료와 없는 자료 구분",
+          "실패 행동의 정책 손실 제외",
+          "제어 대상 및 센서의 시간·공간 정렬",
+          "실행과 선택적 잠재 롤아웃"
+        ]
+      }
+    ]
   }
 }
