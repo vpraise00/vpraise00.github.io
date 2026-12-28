@@ -7051,6 +7051,45 @@
       "origin": "arxiv",
       "reading_minutes": 17,
       "summary_ko": "V-JEPA의 미래 잠재 예측을 유지하면서 머리 카메라의 얕은 층에는 VAE, 손목 카메라의 중간 층에는 DINO 교사 신호를 주는 WAM. 훈련에서만 추가 감독을 적용하며 LIBERO-Plus 전체 10,030개 조건에서 81.9% 성공률을 보고한다."
+    },
+    {
+      "id": "2612.37657",
+      "slug": "2612.37657",
+      "title": "PipeKV: Low-Latency Inference for Flow-Matching Robot Policies via Progressive KV Refresh",
+      "authors": [
+        "Di Wu",
+        "Xiaohui Wang",
+        "Rongtian Shen",
+        "Lihao Shang",
+        "Zhiwei Feng"
+      ],
+      "published": "2026-12-22",
+      "updated": "2026-12-22",
+      "abstract": "이전 계획 주기의 KV를 먼저 이용해 flow-matching 행동 생성을 시작하고 현재 관측 KV를 층별로 갱신하는 실행 파이프라인. π0.5와 Fast-WAM의 10회 행동 expert 계산을 유지한 채 p95 모델 호출 지연을 각각 27.9%, 26.6% 줄였다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.37657",
+      "pdf_url": "https://arxiv.org/pdf/2612.37657",
+      "primary_category": "vla",
+      "categories": [
+        "vla",
+        "wam",
+        "robotics"
+      ],
+      "tags": [
+        "VLA",
+        "WAM",
+        "flow matching",
+        "KV cache",
+        "pipelining",
+        "real-time control"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "arxiv",
+      "reading_minutes": 18,
+      "summary_ko": "이전 계획 주기의 KV를 먼저 이용해 flow-matching 행동 생성을 시작하고 현재 관측 KV를 층별로 갱신하는 실행 파이프라인. π0.5와 Fast-WAM의 10회 행동 expert 계산을 유지한 채 p95 모델 호출 지연을 각각 27.9%, 26.6% 줄였다."
     }
   ]
 }

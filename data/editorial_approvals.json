@@ -114,9 +114,10 @@
     "2612.40587",
     "2612.40796",
     "2612.40608",
-    "2612.36753"
+    "2612.36753",
+    "2612.37657"
   ],
-  "note_ko": "HA-WAM 공식 본문·부록·실제 Figure 검증 후 승인",
+  "note_ko": "PipeKV 공식 HTML·PDF 본문 및 실제 Figure 검증 후 승인; v1에 별도 Appendix 없음",
   "updated_at": "2026-12-28",
-  "note": "Source-crosschecked HA-WAM"
+  "note": "Source-crosschecked PipeKV; no appendix in v1"
 }

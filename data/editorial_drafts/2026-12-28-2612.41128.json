@@ -1,0 +1,17 @@
+{
+  "id": "2612.41128",
+  "title": "MF-OPD: On-Policy Distillation for Multi-Task Flow VLAs",
+  "reviewed_at": "2026-12-28",
+  "editorial_verified": false,
+  "status": "blocked_missing_referenced_appendix",
+  "source_url": "https://arxiv.org/html/2612.41128v1",
+  "pdf_url": "https://arxiv.org/pdf/2612.41128v1",
+  "reason_ko": "공식 HTML 본문 및 9쪽 PDF를 확인했으나 본문이 참조하는 Appendix가 공개 v1에 포함되지 않음. 부록의 상세 조건을 대조할 수 없어 승인 보류.",
+  "verified_notes": [
+    "§3.2 shared-variance Gaussian transition의 trajectory reverse KL은 student가 방문한 flow state에서 Δτ²/(2σ²)·velocity MSE로 환원; 중간 state stop-gradient; 배포에서는 추가 noise 제거.",
+    "§3.3 OOB는 student 환경 rollout 관측을 저장하고 내부 flow trajectory는 현재 student로 다시 샘플링. Task별 frozen specialist에 hard-route. TCW는 고정 noise/time의 5개 관측 변형에서 teacher velocity 변동을 측정하여 exp(−βu/u0) 가중.",
+    "§4 RoboTwin 2.0 hard 4과제×100회: MF-OPD 80.3%, off-policy distillation 71.8%, specialist 80.8%. 실물 3과제×20회: 80.0%, off-policy 51.7%, joint SFT 46.7%. Ablation no OOB 53.3%, no TCW 73.3%.",
+    "본문 보고 학습 조건: 수집 5 rounds, AdamW 20k, lr 1e−5, 10 denoising step, 50-action chunk."
+  ],
+  "resume_ko": "공식 개정판·보충자료에서 참조된 Appendix와 구현/평가 조건 확인, Figure 2 원본 및 실험 Figure 캡션 대조 후 data/papers.json, editorial_content.json, figure_catalog.json, figure_extract_status.json, editorial_approvals.json과 allowlist를 최신 main에서 한 커밋으로 반영. 이 기록은 승인 또는 게시가 아님."
+}

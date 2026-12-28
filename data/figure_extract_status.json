@@ -2494,5 +2494,23 @@
       "caption": "훈련 전용 교사와 native WAM 구조",
       "review": "2026-12-28 공식 HTML Figure 번호·캡션 및 이미지 직접 열어 대조"
     }
+  },
+  "2612.37657": {
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.37657v1/method.png",
+      "source": "https://arxiv.org/html/2612.37657v1/method.png",
+      "paper_source": "https://arxiv.org/html/2612.37657v1",
+      "caption": "PipeKV 층별 KV 갱신과 action expert",
+      "review": "2026-12-28 공식 HTML 이미지와 캡션 직접 확인 및 PDF 대조"
+    },
+    "7": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.37657v1/real_robot_demo.png",
+      "source": "https://arxiv.org/html/2612.37657v1/real_robot_demo.png",
+      "paper_source": "https://arxiv.org/html/2612.37657v1",
+      "caption": "실물 양팔 블록 보관 및 이동 목표 배치",
+      "review": "2026-12-28 공식 HTML 이미지와 캡션 직접 확인 및 PDF 대조"
+    }
   }
 }

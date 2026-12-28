@@ -3550,5 +3550,33 @@
         ]
       }
     ]
+  },
+  "2612.37657": {
+    "heading": "PipeKV 원문 Figure 해설",
+    "intro": "Wu et al. (2026), arXiv v1, CC BY 4.0. 원본 그림을 변경하지 않고 연결한다.",
+    "figures": [
+      {
+        "number": 2,
+        "placement": "method",
+        "reading_title": "PipeKV 층별 KV 갱신과 action expert",
+        "verified_caption": "PipeKV 층별 KV 갱신과 action expert",
+        "context": "동결 VLM이 층마다 현재 파란 KV를 공급한다. 주황 과거 KV로 AE를 먼저 시작하고 frontier에 따라 바꾼다. 모든 단계의 AE 계산과 Euler update를 유지한다.",
+        "steps": [
+          "동결 VLM이 층마다 현재 파란 KV를 공급한다. 주황 과거 KV로 AE를 먼저 시작하고 frontier에 따라 바꾼다. 모든 단계의 AE 계산과 Euler update를 유지한다.",
+          "원문: https://arxiv.org/html/2612.37657v1"
+        ]
+      },
+      {
+        "number": 7,
+        "placement": "findings",
+        "reading_title": "실물 양팔 블록 보관 및 이동 목표 배치",
+        "verified_caption": "실물 양팔 블록 보관 및 이동 목표 배치",
+        "context": "상단은 오른팔이 트레이를 이동하고 왼팔이 세 블록을 넣는 예시, 하단은 외부에서 이동시키는 보드를 추적하고 블록을 배치하는 예시다. 사진 속 시간은 대표 rollout이고 Table 5의 30회 통계와 구별한다.",
+        "steps": [
+          "상단은 오른팔이 트레이를 이동하고 왼팔이 세 블록을 넣는 예시, 하단은 외부에서 이동시키는 보드를 추적하고 블록을 배치하는 예시다. 사진 속 시간은 대표 rollout이고 Table 5의 30회 통계와 구별한다.",
+          "원문: https://arxiv.org/html/2612.37657v1"
+        ]
+      }
+    ]
   }
 }
