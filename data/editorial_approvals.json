@@ -112,9 +112,10 @@
     "2612.40558",
     "2612.40603",
     "2612.40587",
-    "2612.40796"
+    "2612.40796",
+    "2612.40608"
   ],
-  "note_ko": "ORIGIN-0 공식 HTML v1 방법·실험·원본 이미지 대조 후 승인. 원문에 별도 Appendix 없음.",
-  "updated_at": "2026-12-27",
-  "note": "Source-crosschecked ORIGIN-0 v1 (no separate appendix in official HTML)."
+  "note_ko": "Auriga-Atom 공식 HTML v1 방법·실험·Appendix 및 원본 Figure 대조 후 승인.",
+  "updated_at": "2026-12-28",
+  "note": "Source-crosschecked Auriga-Atom v1."
 }

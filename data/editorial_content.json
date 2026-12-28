@@ -17026,5 +17026,149 @@
         "2612.40587"
       ]
     }
+  },
+  "2612.40608": {
+    "summary_ko": "Auriga-Atom은 느린 기하 계획과 빠른 양팔 VLA 제어를 분리하고, 명령 계층·실행 감독·경계 궤적 보정이라는 세 인터페이스로 연결한다. 핵심 연구 대상은 정책 자체의 성공률뿐 아니라 실패를 감지하고 제어권을 돌려주는 계약이다.",
+    "reading_minutes": 22,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-28",
+    "editorial_published_at": "2026-12-28",
+    "source_scope_ko": "공식 arXiv HTML v1 https://arxiv.org/html/2612.40608v1 §2–6, Appendix A.3/A.5, B.1–2, C.2–5, Tables 2–5, C.4·C.9 및 Figures 2·3·4·9의 원본 대조. 원문 이미지의 변경 없는 외부 연결(원문 arXiv 비독점 라이선스); 저자 보고치이며 독립 재현 아님.",
+    "review": {
+      "one_line": "Auriga-Atom은 느린 기하 계획과 빠른 양팔 VLA 제어를 분리하고, 명령 계층·실행 감독·경계 궤적 보정이라는 세 인터페이스로 연결한다. 핵심 연구 대상은 정책 자체의 성공률뿐 아니라 실패를 감지하고 제어권을 돌려주는 계약이다.",
+      "problem": "긴 조작에서 계획 모델은 목표와 순서를 점검할 수 있지만 계산량이 크고, 학습된 행동 모델은 접촉을 유연하게 처리하면서도 오차 누적이나 잘못된 팔의 움직임을 일으킬 수 있다. 서로 독립적으로 훈련한 두 모델을 단순 연결하면 그리퍼가 물체를 잡았더라도 다음 단계에 필요한 자세를 보장하지 않는다. 따라서 위임의 성공 여부와 제어권 반환 시점의 상태를 명시적으로 관리하는 것이 중요하다.",
+      "idea": "보라색 블록을 중앙에 두고 나무 블록을 위에 쌓는 장면을 생각해 보자. 첫 블록을 놓는 작업만 위임받은 정책이 다음 블록까지 잡으려 하면 계획자의 다음 결정과 충돌할 수 있다. 반대로 물체를 잡는 위치가 조금 어긋났다면 기존 손목 궤적 전체를 다시 생성하기보다 측정된 접촉 위치에 맞춰 제한된 이동 보정을 가할 수 있다. Figure 2는 위임 승인·실행·감독의 반복을, Figure 4는 두 팔에서 함께 적용되는 명령 경계 마스크를 보여준다.",
+      "method": "1. 계획과 제어권 배분 — 계획자는 직접 기하 명령을 실행하거나 전역 목표 L3, 현재 중간 목표 L2, 팔별 원자 명령 L1을 담은 위임 요청을 보낸다. 직접 동작 이후에는 memory epoch를 증가시켜 이전 장면의 캐시를 폐기한다. 위임 종료 시에는 실제 말단 자세, 그리퍼 개방량 및 종료 원인이 반환된다. 이 계약이 다음 단계에서 잘못된 상태를 가정하는 문제를 줄인다.\n\n2. 시각 문맥과 연속 행동 — WALL-OSS 기반 Qwen3.5 VLM은 머리·손목 영상과 로봇 상태·명령을 읽는다. 행동 expert는 32×26 청크(팔당 이동 3, 회전 6, 그리퍼 1, 패딩 6)를 생성한다. 청크 시작 관측의 말단 좌표계를 사용하므로 연속 자세의 합성 없이 각 행의 목표를 복원한다. 매 네 번째 레이어의 joint attention에서 행동 query가 문맥 KV와 행동 KV를 같은 softmax로 읽는다. VLM의 문맥은 역방향으로 행동을 읽지 않는다.\n\n3. 계층 감독과 flow matching — 35개 RoboDojo 과제에서 각 100개 시연, 총 3,500개를 사용한다. 말단 속도와 그리퍼 개방률 변화로 경계를 찾고 두 팔의 이벤트를 합친 뒤, VLM과 언어 모델로 L1/L2를 주석화한다. Gaussian noise와 실제 행동의 선형 보간에서 A−ε를 표적으로 회귀한다(Eq.6). 현재 L2 경계 너머의 행동은 두 팔 모두 loss와 attention에서 제외한다. 예를 들어 Figure 4의 75번 프레임 이후 4개 행만 감독하고 28개는 가린다.\n\n4. 읽기 전용 위험 추정 — Judge는 마지막 Euler 단계의 action expert KV를 8개 full-attention 층에서 읽는 8.15M 파라미터의 별도 모듈이다. 1280차원 특징과 청크 전체 832개 값, log(1+잔여 step)를 결합하여 L2 완료 확률을 출력한다. 정책은 Judge token을 읽지 않으므로 행동 자체를 바꾸지 않는다. Appendix C.2의 MC 학습은 실제 정책 rollout에서 붙인 완료/실패 라벨을 BCE로 학습한다. 79,068개 train decision, 5 epochs, global batch 32, 6 GPU, peak LR 1e-3을 보고한다.\n\n5. 위임 실행 감독 — 보정된 첫 확률이 0.28 미만이면 움직이기 전에 거절한다. M5의 기본 prefix는 24 step, 경고 또는 0.48 미만이면 14 step이다. 기본 위임 예산 144 step은 조건부로 216까지 늘릴 수 있으며, 진입 당시 잔여 전체 예산의 20%를 계획자에게 남긴다. v6.3에서는 L3를 생략한 재점수 0.34 이상이면 일부 위임을 구제한다. 유휴 팔 목표는 측정 자세로 덮어쓰고, 별도의 시각 감독자가 진행·다음 원자 명령·takeover를 판정한다.\n\n6. 제어권 경계의 기하 보정 — 예측 그리퍼 닫힘 행의 중심 c와 계획자의 측정 접촉점 x* 사이 오차 Δ를 구한다. |Δ|가 5cm 이내일 때만 최대 2cm의 이동량을 적용하고 닫힘 행까지 선형 증가시킨다. 회전과 그리퍼 타이밍은 유지한다. 종료가 청크 중간에 발생하면 미실행 경로를 따라 4 step 감속하되 안전 정지에서는 생략한다. 이후 IK를 거쳐 25Hz 제어를 수행한다. 이 연산은 학습된 내부 refiner와 구별된다.",
+      "findings": "RoboAtomic 진단 점수: 45.97 vs WALL-OSS 38.95. Table 2. 12개 모델, 모델별 718 nominal settings. D4·D5는 3 seeds. 6개 차원의 가중 점수로 성공률이 아니다. D1은 두 모델 28.57로 동률.\n\nRoboDojo 전체 완수: 52.25% (418/800) vs 49.50% (396/800). Table 3. 16과제×50 layouts, 동일 고노력 gpt-6.2-sol, 최대 180 responses, 숙고 중 시뮬레이터 일시 정지. 미채점은 실패. 점수 58.04 vs 55.51, 총 tokens/episode 2.37M vs 2.76M.\n\n외부 정책과 결합: WALL-OSS 48.88 / GigaBrain 47.25 / WorldScape 49.00 / Era0 49.12%. Table 3. 800회씩 동일 harness, 단 외부 Judge 없음. Long-horizon 부분은 제안 47.00% vs 단독 47.50%로 개선되지 않음.\n\n정밀 위치 보정: 2.04→0.23cm 중앙값. Figure 6a, 6과제 60 layouts, 두 독립 라운드. 288/289개 closure, 차이의 bootstrap 95% CI [−2.19,−1.61]cm. 이는 접촉점 오차이지 작업 완수율이 아님.\n\nJudge offline: 86.24% accuracy / 0.9784 AUROC. Table C.9, 배포 3k update 모델, 2,899 L2 attempts 중 840 실패. 실패 recall 98.21%; 1k 모델은 90.69% accuracy. 최소 raw score 기준 offline 검출과 첫 step의 실제 gate는 구별.\n\n운영 프리셋: M1 22.50% / M5 52.25%. Table 5. 각각 800회, uncached 0 vs 353.1k/episode. 단독 계획자 417.8k 대비 15.5% 절감. M2 41.25%, M4 47.50%는 80회 diagnostic subset이므로 동일 분모 아님.\n\n계획자 교체 probe: 24/45→40/45 (53.3→88.9%). §6.4, 45개 matched episode, gate 비활성화 이전 실험. 더 강한 계획자 단독 36/45 (80.0%). 단일 소표본으로 일반화 금지.\n\n감독 방식 developmental 비교: 23/50→26/50; uncached −27.3%. §4.2 및 §6.4. v4.1→v5의 복합 변경, p=0.648; takeover 20→13, zero-step rejection 2→17. 시간은 1,147→1,488초로 증가.",
+      "limitations": "모든 실험은 시뮬레이션이며 계획 중 물리가 정지한다. 실제 양팔의 지연·마찰·접촉력 안전성은 검증되지 않았다. 토큰 감소를 wall-clock 감소로 해석할 수 없고 Judge 추가는 새로운 정책마다 rollout 학습과 보정을 필요로 한다. RoboAtomic 전체 점수는 연속 오차와 부분 진행을 포함하며 가중치 선택에 의존한다. Bench v1.0과 후속 Judge/시스템/Visual v2.1에는 서로 다른 checkpoint(25_20000와 118_100000)를 사용했다. 논문이 보고한 수치는 독립적으로 재현하지 않았다.",
+      "questions": [
+        "위임은 어떤 조건에서 직접 기하 제어보다 유리한가?",
+        "동일 모델에서 정확한 접촉 보정과 높은 작업 성공률을 구별하려면?",
+        "실시간으로 숙고가 진행될 때도 동일 성능을 유지하는가?"
+      ]
+    },
+    "deep_dive": {
+      "lead": "긴 조작에서 계획 모델은 목표와 순서를 점검할 수 있지만 계산량이 크고, 학습된 행동 모델은 접촉을 유연하게 처리하면서도 오차 누적이나 잘못된 팔의 움직임을 일으킬 수 있다. 서로 독립적으로 훈련한 두 모델을 단순 연결하면 그리퍼가 물체를 잡았더라도 다음 단계에 필요한 자세를 보장하지 않는다. 따라서 위임의 성공 여부와 제어권 반환 시점의 상태를 명시적으로 관리하는 것이 중요하다.\n\n보라색 블록을 중앙에 두고 나무 블록을 위에 쌓는 장면을 생각해 보자. 첫 블록을 놓는 작업만 위임받은 정책이 다음 블록까지 잡으려 하면 계획자의 다음 결정과 충돌할 수 있다. 반대로 물체를 잡는 위치가 조금 어긋났다면 기존 손목 궤적 전체를 다시 생성하기보다 측정된 접촉 위치에 맞춰 제한된 이동 보정을 가할 수 있다. Figure 2는 위임 승인·실행·감독의 반복을, Figure 4는 두 팔에서 함께 적용되는 명령 경계 마스크를 보여준다.",
+      "pipeline": [
+        {
+          "title": "1. 계획과 제어권 배분",
+          "detail": "계획자는 직접 기하 명령을 실행하거나 전역 목표 L3, 현재 중간 목표 L2, 팔별 원자 명령 L1을 담은 위임 요청을 보낸다. 직접 동작 이후에는 memory epoch를 증가시켜 이전 장면의 캐시를 폐기한다. 위임 종료 시에는 실제 말단 자세, 그리퍼 개방량 및 종료 원인이 반환된다. 이 계약이 다음 단계에서 잘못된 상태를 가정하는 문제를 줄인다.",
+          "io": "장면·목표 → 구조화된 위임 → 상태 영수증"
+        },
+        {
+          "title": "2. 시각 문맥과 연속 행동",
+          "detail": "WALL-OSS 기반 Qwen3.5 VLM은 머리·손목 영상과 로봇 상태·명령을 읽는다. 행동 expert는 32×26 청크(팔당 이동 3, 회전 6, 그리퍼 1, 패딩 6)를 생성한다. 청크 시작 관측의 말단 좌표계를 사용하므로 연속 자세의 합성 없이 각 행의 목표를 복원한다. 매 네 번째 레이어의 joint attention에서 행동 query가 문맥 KV와 행동 KV를 같은 softmax로 읽는다. VLM의 문맥은 역방향으로 행동을 읽지 않는다.",
+          "io": "관측 + L3/L2/L1 → context KV → 연속 청크"
+        },
+        {
+          "title": "3. 계층 감독과 flow matching",
+          "detail": "35개 RoboDojo 과제에서 각 100개 시연, 총 3,500개를 사용한다. 말단 속도와 그리퍼 개방률 변화로 경계를 찾고 두 팔의 이벤트를 합친 뒤, VLM과 언어 모델로 L1/L2를 주석화한다. Gaussian noise와 실제 행동의 선형 보간에서 A−ε를 표적으로 회귀한다(Eq.6). 현재 L2 경계 너머의 행동은 두 팔 모두 loss와 attention에서 제외한다. 예를 들어 Figure 4의 75번 프레임 이후 4개 행만 감독하고 28개는 가린다.",
+          "io": "시연 → 원자 구간 → masked velocity regression"
+        },
+        {
+          "title": "4. 읽기 전용 위험 추정",
+          "detail": "Judge는 마지막 Euler 단계의 action expert KV를 8개 full-attention 층에서 읽는 8.15M 파라미터의 별도 모듈이다. 1280차원 특징과 청크 전체 832개 값, log(1+잔여 step)를 결합하여 L2 완료 확률을 출력한다. 정책은 Judge token을 읽지 않으므로 행동 자체를 바꾸지 않는다. Appendix C.2의 MC 학습은 실제 정책 rollout에서 붙인 완료/실패 라벨을 BCE로 학습한다. 79,068개 train decision, 5 epochs, global batch 32, 6 GPU, peak LR 1e-3을 보고한다.",
+          "io": "frozen policy KV + chunk + budget → 완료 확률"
+        },
+        {
+          "title": "5. 위임 실행 감독",
+          "detail": "보정된 첫 확률이 0.28 미만이면 움직이기 전에 거절한다. M5의 기본 prefix는 24 step, 경고 또는 0.48 미만이면 14 step이다. 기본 위임 예산 144 step은 조건부로 216까지 늘릴 수 있으며, 진입 당시 잔여 전체 예산의 20%를 계획자에게 남긴다. v6.3에서는 L3를 생략한 재점수 0.34 이상이면 일부 위임을 구제한다. 유휴 팔 목표는 측정 자세로 덮어쓰고, 별도의 시각 감독자가 진행·다음 원자 명령·takeover를 판정한다.",
+          "io": "확률 + 위험 신호 → prefix/정지 → 재관측"
+        },
+        {
+          "title": "6. 제어권 경계의 기하 보정",
+          "detail": "예측 그리퍼 닫힘 행의 중심 c와 계획자의 측정 접촉점 x* 사이 오차 Δ를 구한다. |Δ|가 5cm 이내일 때만 최대 2cm의 이동량을 적용하고 닫힘 행까지 선형 증가시킨다. 회전과 그리퍼 타이밍은 유지한다. 종료가 청크 중간에 발생하면 미실행 경로를 따라 4 step 감속하되 안전 정지에서는 생략한다. 이후 IK를 거쳐 25Hz 제어를 수행한다. 이 연산은 학습된 내부 refiner와 구별된다.",
+          "io": "예측 청크 + 접촉점 → 제한 보정 → IK 및 hand-back"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "학습과 추론의 정보 경계",
+          "body": "원자 명령이 동일하더라도 중간 목표가 바뀌면 행동의 의도가 바뀐다. 경계 이후 행동을 감독하면 아직 전달되지 않은 계획을 예측하도록 강요하게 된다. Figure 4의 마스크는 이런 훈련·배포 정보 비대칭을 완화하는 장치다.",
+          "watch": "§3.2–3.3, Figure 4"
+        },
+        {
+          "title": "확률 보정은 위험의 정의와 함께 봐야 한다",
+          "body": "Judge의 점수는 충돌 가능성이 아닌 지정 예산 내 L2 성공의 추정치다. Appendix C.3의 temperature 3.171, bias −1.7285는 prompt 분포 변화에 맞춘 값이므로 다른 체크포인트에 그대로 적용하면 안 된다. 예측이 정확해도 시스템 전체 비용에 적절한 임계값이라는 보장은 없다.",
+          "watch": "§4.2, Appendix C.3–C.5"
+        },
+        {
+          "title": "정밀 오차와 목표 선택을 분리",
+          "body": "접촉 보정은 작은 오차를 고치지만 다른 물체를 잡으려는 행동의 의미 오류를 해결하지 않는다. gate 밖에서는 원래 행동을 유지하는 이유다. 손 안의 물체 방향도 직접 보정하지 않는다.",
+          "watch": "§4.1, Eq.8–11"
+        },
+        {
+          "title": "공정성: 같은 harness와 동일한 모듈은 다르다",
+          "body": "외부 정책은 같은 감독 틀을 쓰지만 Judge를 제공하지 않아 confidence gating을 건너뛰고 고유 stride를 사용한다. 따라서 시스템 비교이지 정책 구조만을 분리한 인과 실험이 아니다.",
+          "watch": "§6.1, Appendix A.5"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "RoboAtomic 진단 점수",
+          "value": "45.97 vs WALL-OSS 38.95",
+          "context": "Table 2. 12개 모델, 모델별 718 nominal settings. D4·D5는 3 seeds. 6개 차원의 가중 점수로 성공률이 아니다. D1은 두 모델 28.57로 동률."
+        },
+        {
+          "metric": "RoboDojo 전체 완수",
+          "value": "52.25% (418/800) vs 49.50% (396/800)",
+          "context": "Table 3. 16과제×50 layouts, 동일 고노력 gpt-6.2-sol, 최대 180 responses, 숙고 중 시뮬레이터 일시 정지. 미채점은 실패. 점수 58.04 vs 55.51, 총 tokens/episode 2.37M vs 2.76M."
+        },
+        {
+          "metric": "외부 정책과 결합",
+          "value": "WALL-OSS 48.88 / GigaBrain 47.25 / WorldScape 49.00 / Era0 49.12%",
+          "context": "Table 3. 800회씩 동일 harness, 단 외부 Judge 없음. Long-horizon 부분은 제안 47.00% vs 단독 47.50%로 개선되지 않음."
+        },
+        {
+          "metric": "정밀 위치 보정",
+          "value": "2.04→0.23cm 중앙값",
+          "context": "Figure 6a, 6과제 60 layouts, 두 독립 라운드. 288/289개 closure, 차이의 bootstrap 95% CI [−2.19,−1.61]cm. 이는 접촉점 오차이지 작업 완수율이 아님."
+        },
+        {
+          "metric": "Judge offline",
+          "value": "86.24% accuracy / 0.9784 AUROC",
+          "context": "Table C.9, 배포 3k update 모델, 2,899 L2 attempts 중 840 실패. 실패 recall 98.21%; 1k 모델은 90.69% accuracy. 최소 raw score 기준 offline 검출과 첫 step의 실제 gate는 구별."
+        },
+        {
+          "metric": "운영 프리셋",
+          "value": "M1 22.50% / M5 52.25%",
+          "context": "Table 5. 각각 800회, uncached 0 vs 353.1k/episode. 단독 계획자 417.8k 대비 15.5% 절감. M2 41.25%, M4 47.50%는 80회 diagnostic subset이므로 동일 분모 아님."
+        },
+        {
+          "metric": "계획자 교체 probe",
+          "value": "24/45→40/45 (53.3→88.9%)",
+          "context": "§6.4, 45개 matched episode, gate 비활성화 이전 실험. 더 강한 계획자 단독 36/45 (80.0%). 단일 소표본으로 일반화 금지."
+        },
+        {
+          "metric": "감독 방식 developmental 비교",
+          "value": "23/50→26/50; uncached −27.3%",
+          "context": "§4.2 및 §6.4. v4.1→v5의 복합 변경, p=0.648; takeover 20→13, zero-step rejection 2→17. 시간은 1,147→1,488초로 증가."
+        }
+      ],
+      "evidence_note": "공식 arXiv HTML v1 https://arxiv.org/html/2612.40608v1 §2–6, Appendix A.3/A.5, B.1–2, C.2–5, Tables 2–5, C.4·C.9 및 Figures 2·3·4·9의 원본 대조. 원문 이미지의 변경 없는 외부 연결(원문 arXiv 비독점 라이선스); 저자 보고치이며 독립 재현 아님.",
+      "comparison": "직접 제어와 VLA의 결합은 계획자 및 행동모델의 가중치 공동학습을 전제로 하지 않는다. WAM/VLA 단독 비교 논문(2612.41454)과 달리, 여기서 비교 단위는 제어권 전환을 포함한 시스템이다. 기존 비교의 데이터 조건이 달라 점수를 직접 대조해서는 안 된다.",
+      "reading_guide": [
+        "§2와 Figure 2: 세 인터페이스",
+        "§3과 Figures 3·4: 명령 계층과 flow mask",
+        "§4와 Appendix C: Judge·refiner",
+        "§5와 Appendix B: RoboAtomic 점수 구성",
+        "§6과 Appendix D: 고정 분모·운영 프리셋"
+      ],
+      "replication": {
+        "hypothesis": "동일 정책에서 L2 경계 마스크, idle-arm clamp, refiner, Judge가 각각 다른 실패 모드를 줄이며, 실패 비용을 고려한 위임 기준이 최적 토큰-완수 절충점을 만든다.",
+        "setup": "RoboDojo 공식 16×50 layout을 seed와 초기 snapshot까지 고정한다. 정책 checkpoint, 계획자 effort, 토큰/step 예산을 같게 두고 순차적 factorial 실험을 수행한다. Judge 보정 layout은 테스트에서 제외한다. 별도로 3종 카메라 이동 조건과 실시간 비정지 시뮬레이션을 추가한다.",
+        "baselines": "System2 only, autonomous L3, 동일 L2/L1 프롬프트에서 clamp/refiner/Judge 각각 on/off, epoch flush 제거, 고정 stride 14/24, oracle admission; gate 임계값 및 contact trust radius sweep.",
+        "metrics": "고정 분모 완수율과 paired bootstrap CI, L2 실패/거절/복구 횟수, idle-arm P95 drift, 6DoF hand-back error, 실제 wall-clock 및 uncached tokens, calibration ECE와 false reject, 충돌 수.",
+        "risks": "시뮬레이터 fault 제외 규칙을 사전 등록하고 미채점은 실패로 유지한다. 실제 로봇으로 확대할 때 낮은 속도와 힘·충돌 제한, 독립 비상정지를 갖추고 안전 검증 후 접촉 과제를 진행한다."
+      },
+      "related": [
+        "2612.41454",
+        "2612.40587",
+        "2610.30136"
+      ]
+    }
   }
 }

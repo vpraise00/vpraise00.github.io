@@ -6965,6 +6965,55 @@
       "origin": "arxiv",
       "reading_minutes": 20,
       "summary_ko": "RAW 학습은 실제 행동 복원, 미래 잠재 상태 예측, 잠재 행동 예측을 결합한다. World Transformer는 서로 다른 센서와 시간 간격을 공통 잠재 상태로 압축하고, 범용 행동 인터페이스는 각 로봇의 제어 대상과 실행 시각에 맞춰 행동을 생성한다."
+    },
+    {
+      "id": "2612.40608",
+      "slug": "2612.40608",
+      "title": "Auriga-Atom: Hierarchical Composition of Deliberative Planners and Action Models for Bimanual Manipulation",
+      "authors": [
+        "Chengcheng Wang",
+        "Yuheng Shi",
+        "Jinjing Zhao",
+        "Yutong Wang",
+        "Siyu Xu",
+        "Chenghao Xia",
+        "Yuechuan Ma",
+        "Wenbo Wang",
+        "Yanxiang Ma",
+        "Zijian Wang",
+        "Minjing Dong",
+        "Xiu Su",
+        "Yunke Wang",
+        "Chengbin Du",
+        "Tao Huang",
+        "Jianyuan Guo",
+        "Chang Xu"
+      ],
+      "published": "2026-12-24",
+      "updated": "2026-12-24",
+      "abstract": "Auriga-Atom은 느린 기하 계획과 빠른 양팔 VLA 제어를 분리하고, 명령 계층·실행 감독·경계 궤적 보정이라는 세 인터페이스로 연결한다. 핵심 연구 대상은 정책 자체의 성공률뿐 아니라 실패를 감지하고 제어권을 돌려주는 계약이다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.40608",
+      "pdf_url": "https://arxiv.org/pdf/2612.40608",
+      "primary_category": "robotics",
+      "categories": [
+        "robotics",
+        "vla"
+      ],
+      "tags": [
+        "hierarchical control",
+        "VLA",
+        "bimanual manipulation",
+        "runtime supervision",
+        "RoboAtomic"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "arxiv",
+      "reading_minutes": 22,
+      "summary_ko": "Auriga-Atom은 느린 기하 계획과 빠른 양팔 VLA 제어를 분리하고, 명령 계층·실행 감독·경계 궤적 보정이라는 세 인터페이스로 연결한다. 핵심 연구 대상은 정책 자체의 성공률뿐 아니라 실패를 감지하고 제어권을 돌려주는 계약이다."
     }
   ]
 }
