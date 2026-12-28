@@ -113,9 +113,10 @@
     "2612.40603",
     "2612.40587",
     "2612.40796",
-    "2612.40608"
+    "2612.40608",
+    "2612.36753"
   ],
-  "note_ko": "Auriga-Atom 공식 HTML v1 방법·실험·Appendix 및 원본 Figure 대조 후 승인.",
+  "note_ko": "HA-WAM 공식 본문·부록·실제 Figure 검증 후 승인",
   "updated_at": "2026-12-28",
-  "note": "Source-crosschecked Auriga-Atom v1."
+  "note": "Source-crosschecked HA-WAM"
 }

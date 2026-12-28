@@ -7014,6 +7014,43 @@
       "origin": "arxiv",
       "reading_minutes": 22,
       "summary_ko": "Auriga-Atom은 느린 기하 계획과 빠른 양팔 VLA 제어를 분리하고, 명령 계층·실행 감독·경계 궤적 보정이라는 세 인터페이스로 연결한다. 핵심 연구 대상은 정책 자체의 성공률뿐 아니라 실패를 감지하고 제어권을 돌려주는 계약이다."
+    },
+    {
+      "id": "2612.36753",
+      "slug": "2612.36753",
+      "title": "HA-WAM: Hierarchical and Asymmetric Representation Supervision for V-JEPA World–Action Models",
+      "authors": [
+        "Xian Wu",
+        "Minghui Kung",
+        "Xuehang Yang",
+        "Liulong Ma"
+      ],
+      "published": "2026-12-22",
+      "updated": "2026-12-22",
+      "abstract": "V-JEPA의 미래 잠재 예측을 유지하면서 머리 카메라의 얕은 층에는 VAE, 손목 카메라의 중간 층에는 DINO 교사 신호를 주는 WAM. 훈련에서만 추가 감독을 적용하며 LIBERO-Plus 전체 10,030개 조건에서 81.9% 성공률을 보고한다.",
+      "arxiv_categories": [
+        "cs.AI"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.36753",
+      "pdf_url": "https://arxiv.org/pdf/2612.36753",
+      "primary_category": "wam",
+      "categories": [
+        "wam",
+        "robotics"
+      ],
+      "tags": [
+        "WAM",
+        "V-JEPA",
+        "DINOv3",
+        "VAE",
+        "representation learning",
+        "LIBERO-Plus"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "arxiv",
+      "reading_minutes": 17,
+      "summary_ko": "V-JEPA의 미래 잠재 예측을 유지하면서 머리 카메라의 얕은 층에는 VAE, 손목 카메라의 중간 층에는 DINO 교사 신호를 주는 WAM. 훈련에서만 추가 감독을 적용하며 LIBERO-Plus 전체 10,030개 조건에서 81.9% 성공률을 보고한다."
     }
   ]
 }

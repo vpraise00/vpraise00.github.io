@@ -3522,5 +3522,33 @@
         ]
       }
     ]
+  },
+  "2612.36753": {
+    "heading": "HA-WAM 원문 Figure 해설",
+    "intro": "Wu et al. (2026), 공식 HTML v1, CC BY-NC-SA 4.0. 원본 그림을 변경하지 않고 연결한다.",
+    "figures": [
+      {
+        "number": 1,
+        "placement": "idea",
+        "reading_title": "깊이×시점의 세 감독 배치",
+        "verified_caption": "깊이×시점의 세 감독 배치",
+        "context": "Uniform, depth-only, HA-WAM의 비교. 오른쪽 분홍 칸은 head VAE의 얕은 층, 초록 칸은 wrist DINO의 중간 층을 뜻한다. 빈 칸은 보조 손실을 붙이지 않는 위치이지 token 삭제가 아니다.",
+        "steps": [
+          "Uniform, depth-only, HA-WAM의 비교. 오른쪽 분홍 칸은 head VAE의 얕은 층, 초록 칸은 wrist DINO의 중간 층을 뜻한다. 빈 칸은 보조 손실을 붙이지 않는 위치이지 token 삭제가 아니다.",
+          "원문: https://arxiv.org/html/2612.36753v1"
+        ]
+      },
+      {
+        "number": 2,
+        "placement": "method",
+        "reading_title": "훈련 전용 교사와 native WAM 구조",
+        "verified_caption": "훈련 전용 교사와 native WAM 구조",
+        "context": "하단의 관측 encoder → context 및 미래 query → predictor → joint attention → action expert 경로와 상단 점선의 훈련 전용 미래 표적·교사를 구별한다. 눈송이는 동결, 불꽃은 훈련 모듈이며 배포에는 DINO·VAE와 adapter가 없다.",
+        "steps": [
+          "하단의 관측 encoder → context 및 미래 query → predictor → joint attention → action expert 경로와 상단 점선의 훈련 전용 미래 표적·교사를 구별한다. 눈송이는 동결, 불꽃은 훈련 모듈이며 배포에는 DINO·VAE와 adapter가 없다.",
+          "원문: https://arxiv.org/html/2612.36753v1"
+        ]
+      }
+    ]
   }
 }

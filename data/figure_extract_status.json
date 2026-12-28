@@ -2476,5 +2476,23 @@
       "caption": "Figure 9: RoboAtomic 평가 파이프라인",
       "review": "2026-12-28: 공식 HTML 이미지 직접 열어 번호 및 캡션 대조; unmodified remote link"
     }
+  },
+  "2612.36753": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.36753v1/figures/para1.png",
+      "source": "https://arxiv.org/html/2612.36753v1/figures/para1.png",
+      "paper_source": "https://arxiv.org/html/2612.36753v1",
+      "caption": "깊이×시점의 세 감독 배치",
+      "review": "2026-12-28 공식 HTML Figure 번호·캡션 및 이미지 직접 열어 대조"
+    },
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.36753v1/figures/model3.png",
+      "source": "https://arxiv.org/html/2612.36753v1/figures/model3.png",
+      "paper_source": "https://arxiv.org/html/2612.36753v1",
+      "caption": "훈련 전용 교사와 native WAM 구조",
+      "review": "2026-12-28 공식 HTML Figure 번호·캡션 및 이미지 직접 열어 대조"
+    }
   }
 }

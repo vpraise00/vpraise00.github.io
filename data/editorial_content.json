@@ -17170,5 +17170,138 @@
         "2610.30136"
       ]
     }
+  },
+  "2612.36753": {
+    "summary_ko": "V-JEPA의 미래 잠재 예측을 유지하면서 머리 카메라의 얕은 층에는 VAE, 손목 카메라의 중간 층에는 DINO 교사 신호를 주는 WAM. 훈련에서만 추가 감독을 적용하며 LIBERO-Plus 전체 10,030개 조건에서 81.9% 성공률을 보고한다.",
+    "reading_minutes": 17,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-28",
+    "editorial_published_at": "2026-12-28",
+    "source_scope_ko": "공식 arXiv HTML v1의 §1–5, Appendix A/B, Eq. 1–6, Tables 1–6 및 Appendix B 세부표, Figures 1–2 원본과 캡션 확인. 실험은 원문 보고값이며 독립 재현하지 않음. 그림 출처: Wu et al., 2026, CC BY-NC-SA 4.0; 원본 링크, 변형 없음.",
+    "review": {
+      "one_line": "V-JEPA의 미래 잠재 예측을 유지하면서 머리 카메라의 얕은 층에는 VAE, 손목 카메라의 중간 층에는 DINO 교사 신호를 주는 WAM. 훈련에서만 추가 감독을 적용하며 LIBERO-Plus 전체 10,030개 조건에서 81.9% 성공률을 보고한다.",
+      "problem": "픽셀 재구성 기반 WAM은 배경과 조명까지 표현해야 하는 반면, V-JEPA 기반 WAM은 미래 특징을 직접 예측한다. 그러나 고정된 사전학습 표현이 조작에 필요한 위치·물체 정체성을 모두 보존한다는 보장은 없다. 기존 V-JEPA Policy의 최종 미래 예측 손실을 다른 층으로 옮기는 대신, 보조 교사 신호를 깊이와 시점별로 배치하면 배포 비용을 늘리지 않고 표현을 보강할 수 있는지가 연구 질문이다.",
+      "idea": "컵을 집어 접시 위에 놓는 상황을 생각하자. 외부 카메라는 컵과 접시의 전체 배치, 손목 카메라는 손가락 사이의 컵 손잡이를 잘 보여준다. HA-WAM은 전자에 재구성형 교사, 후자에 판별형 교사를 배치한다. 이는 직관적 가설이지 VAE가 오직 기하만, DINO가 오직 의미만 표현한다는 뜻은 아니다. Figure 1의 행은 predictor 깊이, 열은 카메라이고 색칠된 칸은 추론 모듈이 아니라 훈련 감독의 위치다.",
+      "method": "1. 관측과 미래 표적 분리 — 머리·손목 RGB 224×224, 로봇 상태, 언어, 32-step 행동을 사용한다. 동결 V-JEPA 2.1 ViT-L/16으로 관측 위치만 인코딩하며 미래 위치는 encoder block 전에 마스킹한다. 별도로 전체 클립에서 미래 위치의 layer-normalized 특징을 추출해 정답으로 사용한다. 미래는 훈련 표적이지 추론 입력이 아니다.\n\n2. 잠재 미래 예측 — 24개 블록, 폭 1024의 predictor는 관측 token과 학습 가능한 미래 query를 함께 처리한다. 시간 및 두 카메라를 가로지르는 양방향 self-attention과 언어·상태 cross-attention을 수행한다. 미래 위치는 뷰당 4×196 patch이며 마지막 projection의 예측과 동결 V-JEPA 표적 사이 L1을 계산한다.\n\n3. 행동 expert와 단방향 정보 흐름 — 24개 블록, 폭 512의 action expert는 predictor의 각 블록 입력에서 계산한 관측 K/V와 자신의 action token을 함께 attend한다. predictor는 행동 token을 읽지 않는다. 행동 손실의 gradient는 관측 K/V 경로로 predictor에도 전달된다. 최종 미래 영상이나 픽셀을 먼저 생성하는 구조가 아니다.\n\n4. 교사별·시점별 보조 감독 — Wan2.2 VAE encoder의 정규화된 posterior 평균(48채널)을 머리 뷰 block 6의 미래 query에 L1으로 정렬한다. DINOv3 ViT-L/16 patch 특징(1024차원)은 손목 뷰 block 12의 미래 query에 cosine distance로 정렬한다. 각 adapter는 LayerNorm 뒤 hidden 512의 2층 GELU MLP, 마지막 층 zero initialization이다. native L1은 최종 층에 유지한다.\n\n5. 카메라 dropout과 공동 최적화 — 샘플별 확률 0.1로 두 뷰 중 하나의 정규화된 클립을 0(회색)으로 바꾼다. 해당 뷰의 native 미래 손실은 제외하지만 교사 표적은 깨끗한 원본으로 계산하고 유지한다. 전체 목적은 native L1 + action masked flow MSE + 0.25×VAE L1 + 0.25×DINO cosine distance이다. route별 평균 뒤 합산한다.\n\n6. 실제 배포 — 보조 교사와 adapter는 체크포인트 서빙에 포함하지 않는다. 관측 encoder와 predictor를 한 번 실행하고 관측 K/V를 캐시한다. Gaussian noise에서 10회 Euler step으로 32-step 행동 chunk를 만든다. 미래 query는 predictor에 남지만 이미지 디코딩은 없다. 별도 latency 벤치마크는 보고되지 않았다.",
+      "findings": "Table 1 — 전체 LIBERO-Plus: 81.9% (HA-WAM), 79.3% (V-JEPA Policy scratch), 79.2% (JEPA-WAM), 79.5% (VLA-JEPA), 51.5% (Fast-WAM), 53.6% (π0) (10,030 perturbation 사례, 각각 1 episode, 추가 fine-tuning 없음, pooled success. 외부 수치는 문헌 보고치로 동일 코드 재실행 아님. action-free pretraining을 사용한 V-JEPA Policy 91.5%는 다른 훈련 체제.)\n\nTable 1 — 실패 축: 카메라 71.1 / 로봇 초기상태 86.5 / 언어 66.5 / 조명 95.2 / 배경 88.3 / 노이즈 90.4 / 배치 80.6% (V-JEPA Policy scratch 대비 배경 +8.3%p, 로봇 +5.8%p; 조명은 −2.0%p. 모든 축에서 우위가 아님.)\n\nTable 2 — 동일 계열 구성 제거: native 78.4 → VAE-head 79.2 / DINO-wrist 80.9 → 두 교사 81.7 → dropout 추가 82.1% (suite×perturbation 층화 20% 결정론적 subset. 전체 평가 81.9와 82.1을 혼용하면 안 된다. camera는 native 71.6 → 두 교사 65.0 → dropout 70.3, language 74.7→67.5.)\n\nTable 3 — 깊이 탐색: VAE L6/L12/L18: 81.1/79.7/80.0%; DINO: 79.7/80.7/80.7% (각 교사를 두 뷰에 적용하는 별도 subset 실험. 교사별 깊이 차이 최대 1.4%p로 평가 노이즈와 비슷하다.)\n\nTable 6 — 배치 교환: head-VAE L6 + wrist-DINO L12: 81.7%; 반대로 배치: 79.1% (6개 탐색 구성 중 최고. 나머지 80.0~81.3%, 전체 factorial 탐색이 아니고 dropout 없는 비교.)\n\nTable 4 — 교사 손실 가중치: λ=.05/.1/.25/.5/1: 80.1/81.2/81.7/80.0/78.3% (route마다 동일 λ, 합산. Appendix B에서 λ=1일 때 camera 54.1%. 과한 보조 감독은 native 목표와 충돌할 수 있다는 해석.)",
+      "limitations": "LIBERO-Plus만 평가한 시뮬레이션 연구다. 실제 로봇, 새로운 embodiment, 카메라 수 변화에 대한 증거가 없다. 동일 벤치마크에서 route를 선택했으므로 탐색 편향이 있고, subset의 1~3%p 차이는 평가 노이즈 범위에 있다. 최고 구성만 전체 평가했으며 다른 ablation 전체 결과는 없다. 교사별 깊이 선호와 cross-view completion은 직접 probing이나 gradient 분석으로 입증하지 않았다. dropout 확률도 0과 .1만 비교했다. 저자가 보고한 수치를 독립 재현한 것은 아니다.",
+      "questions": [
+        "보조 교사가 native predictor의 표현을 어떻게 바꾸는가?",
+        "같은 평가 조건에서 깊이·뷰 선택 효과가 재현되는가?",
+        "실제 로봇에서 훈련 시점 감독의 이점이 유지되는가?"
+      ]
+    },
+    "deep_dive": {
+      "lead": "픽셀 재구성 기반 WAM은 배경과 조명까지 표현해야 하는 반면, V-JEPA 기반 WAM은 미래 특징을 직접 예측한다. 그러나 고정된 사전학습 표현이 조작에 필요한 위치·물체 정체성을 모두 보존한다는 보장은 없다. 기존 V-JEPA Policy의 최종 미래 예측 손실을 다른 층으로 옮기는 대신, 보조 교사 신호를 깊이와 시점별로 배치하면 배포 비용을 늘리지 않고 표현을 보강할 수 있는지가 연구 질문이다.\n\n컵을 집어 접시 위에 놓는 상황을 생각하자. 외부 카메라는 컵과 접시의 전체 배치, 손목 카메라는 손가락 사이의 컵 손잡이를 잘 보여준다. HA-WAM은 전자에 재구성형 교사, 후자에 판별형 교사를 배치한다. 이는 직관적 가설이지 VAE가 오직 기하만, DINO가 오직 의미만 표현한다는 뜻은 아니다. Figure 1의 행은 predictor 깊이, 열은 카메라이고 색칠된 칸은 추론 모듈이 아니라 훈련 감독의 위치다.",
+      "pipeline": [
+        {
+          "title": "1. 관측과 미래 표적 분리",
+          "detail": "머리·손목 RGB 224×224, 로봇 상태, 언어, 32-step 행동을 사용한다. 동결 V-JEPA 2.1 ViT-L/16으로 관측 위치만 인코딩하며 미래 위치는 encoder block 전에 마스킹한다. 별도로 전체 클립에서 미래 위치의 layer-normalized 특징을 추출해 정답으로 사용한다. 미래는 훈련 표적이지 추론 입력이 아니다.",
+          "io": "관측 RGB → context token; 훈련 미래 RGB → native target"
+        },
+        {
+          "title": "2. 잠재 미래 예측",
+          "detail": "24개 블록, 폭 1024의 predictor는 관측 token과 학습 가능한 미래 query를 함께 처리한다. 시간 및 두 카메라를 가로지르는 양방향 self-attention과 언어·상태 cross-attention을 수행한다. 미래 위치는 뷰당 4×196 patch이며 마지막 projection의 예측과 동결 V-JEPA 표적 사이 L1을 계산한다.",
+          "io": "context + future query + language/state → 미래 hidden states"
+        },
+        {
+          "title": "3. 행동 expert와 단방향 정보 흐름",
+          "detail": "24개 블록, 폭 512의 action expert는 predictor의 각 블록 입력에서 계산한 관측 K/V와 자신의 action token을 함께 attend한다. predictor는 행동 token을 읽지 않는다. 행동 손실의 gradient는 관측 K/V 경로로 predictor에도 전달된다. 최종 미래 영상이나 픽셀을 먼저 생성하는 구조가 아니다.",
+          "io": "predictor context KV + noisy action → flow velocity"
+        },
+        {
+          "title": "4. 교사별·시점별 보조 감독",
+          "detail": "Wan2.2 VAE encoder의 정규화된 posterior 평균(48채널)을 머리 뷰 block 6의 미래 query에 L1으로 정렬한다. DINOv3 ViT-L/16 patch 특징(1024차원)은 손목 뷰 block 12의 미래 query에 cosine distance로 정렬한다. 각 adapter는 LayerNorm 뒤 hidden 512의 2층 GELU MLP, 마지막 층 zero initialization이다. native L1은 최종 층에 유지한다.",
+          "io": "future query @6/@12 → 작은 adapter → teacher features"
+        },
+        {
+          "title": "5. 카메라 dropout과 공동 최적화",
+          "detail": "샘플별 확률 0.1로 두 뷰 중 하나의 정규화된 클립을 0(회색)으로 바꾼다. 해당 뷰의 native 미래 손실은 제외하지만 교사 표적은 깨끗한 원본으로 계산하고 유지한다. 전체 목적은 native L1 + action masked flow MSE + 0.25×VAE L1 + 0.25×DINO cosine distance이다. route별 평균 뒤 합산한다.",
+          "io": "clean teacher / corrupted context → joint loss"
+        },
+        {
+          "title": "6. 실제 배포",
+          "detail": "보조 교사와 adapter는 체크포인트 서빙에 포함하지 않는다. 관측 encoder와 predictor를 한 번 실행하고 관측 K/V를 캐시한다. Gaussian noise에서 10회 Euler step으로 32-step 행동 chunk를 만든다. 미래 query는 predictor에 남지만 이미지 디코딩은 없다. 별도 latency 벤치마크는 보고되지 않았다.",
+          "io": "현재 관측 → cached KV → 10-step Euler → action chunk"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "Appendix A: 두 교사의 시간 정렬",
+          "body": "DINO는 프레임 8,16,24,32에서 ImageNet 정규화한 입력으로 CLS/register token을 제외한 patch를 추출한다. VAE는 stride 2의 17프레임(0~32)을 인코딩한 5개 시간 latent 중 첫 관측 latent를 버린다. 두 교사는 eval/no-grad이며 고정된 시간·공간 위치를 비교한다.",
+          "watch": "미래 4 latent step과 196 patch/view가 정확히 맞는지 확인"
+        },
+        {
+          "title": "Flow matching의 시간 분포",
+          "body": "b~Beta(1.5,1.0), b를 0.999 이하로 제한하고 τ=(0.999−b)/0.999로 변환한다. xτ=(1−τ)ε+τa의 속도 목표는 a−ε이다. 1000τ의 정수 bucket을 시간 embedding으로 쓰며 padded action은 loss에서 제외한다.",
+          "watch": "Eq. (2), Appendix A"
+        },
+        {
+          "title": "동일 backbone에서의 비교",
+          "body": "보조 감독은 미래 query에만 걸리지만 공유 self-attention으로 다른 뷰와 관측 token도 영향을 받는다. 독립된 두 backbone이나 학습된 동적 routing gate가 아니다. V-JEPA native 미래 손실을 유지하는 점에서 JEPA-WAM의 native objective 위치 변경과 구별된다.",
+          "watch": "Eq. (3)~(6), Figure 2"
+        },
+        {
+          "title": "훈련 스케줄",
+          "body": "공식 LIBERO Spatial/Object/Goal/Long 시연을 합쳐 학습한다. encoder와 T5-v1_1-xxl은 동결, predictor와 action expert는 처음부터 공동학습한다. AdamW lr 1e−4, weight decay .01, β=(.9,.95), 5% warmup 후 cosine decay, 21,360 step, global batch 128이다.",
+          "watch": "Table 5"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 1 — 전체 LIBERO-Plus",
+          "value": "81.9% (HA-WAM), 79.3% (V-JEPA Policy scratch), 79.2% (JEPA-WAM), 79.5% (VLA-JEPA), 51.5% (Fast-WAM), 53.6% (π0)",
+          "context": "10,030 perturbation 사례, 각각 1 episode, 추가 fine-tuning 없음, pooled success. 외부 수치는 문헌 보고치로 동일 코드 재실행 아님. action-free pretraining을 사용한 V-JEPA Policy 91.5%는 다른 훈련 체제."
+        },
+        {
+          "metric": "Table 1 — 실패 축",
+          "value": "카메라 71.1 / 로봇 초기상태 86.5 / 언어 66.5 / 조명 95.2 / 배경 88.3 / 노이즈 90.4 / 배치 80.6%",
+          "context": "V-JEPA Policy scratch 대비 배경 +8.3%p, 로봇 +5.8%p; 조명은 −2.0%p. 모든 축에서 우위가 아님."
+        },
+        {
+          "metric": "Table 2 — 동일 계열 구성 제거",
+          "value": "native 78.4 → VAE-head 79.2 / DINO-wrist 80.9 → 두 교사 81.7 → dropout 추가 82.1%",
+          "context": "suite×perturbation 층화 20% 결정론적 subset. 전체 평가 81.9와 82.1을 혼용하면 안 된다. camera는 native 71.6 → 두 교사 65.0 → dropout 70.3, language 74.7→67.5."
+        },
+        {
+          "metric": "Table 3 — 깊이 탐색",
+          "value": "VAE L6/L12/L18: 81.1/79.7/80.0%; DINO: 79.7/80.7/80.7%",
+          "context": "각 교사를 두 뷰에 적용하는 별도 subset 실험. 교사별 깊이 차이 최대 1.4%p로 평가 노이즈와 비슷하다."
+        },
+        {
+          "metric": "Table 6 — 배치 교환",
+          "value": "head-VAE L6 + wrist-DINO L12: 81.7%; 반대로 배치: 79.1%",
+          "context": "6개 탐색 구성 중 최고. 나머지 80.0~81.3%, 전체 factorial 탐색이 아니고 dropout 없는 비교."
+        },
+        {
+          "metric": "Table 4 — 교사 손실 가중치",
+          "value": "λ=.05/.1/.25/.5/1: 80.1/81.2/81.7/80.0/78.3%",
+          "context": "route마다 동일 λ, 합산. Appendix B에서 λ=1일 때 camera 54.1%. 과한 보조 감독은 native 목표와 충돌할 수 있다는 해석."
+        }
+      ],
+      "evidence_note": "Table 1 전체 10,030개와 Tables 2–4/6–9의 층화 subset을 구별한다. 모든 수치는 논문 보고값.",
+      "comparison": "V-JEPA Policy는 native latent prediction 기반이며 HA-WAM은 이 구조를 교체하지 않는다. REPA 계열의 중간층 정렬을 native WAM의 카메라 축으로 확장했다. Fast-WAM 및 VLA-JEPA와의 비교는 문헌 인용이고 계산량·사전학습을 완전히 통제한 실험은 아니다.",
+      "reading_guide": [
+        "Figure 1과 §3.2–3.3: 감독 위치",
+        "Figure 2와 Eq. (1)–(6): 정보 흐름",
+        "Table 5 및 Appendix A: 실제 구현 조건",
+        "Tables 1–4,6–9: 전체 및 subset 해석",
+        "§5: 한계"
+      ],
+      "replication": {
+        "hypothesis": "native 손실·학습량 고정 시 교사-카메라 배치의 상호작용이 단순 보조 파라미터 효과보다 큰가?",
+        "setup": "공식 4개 suite 시연과 21,360 step, 동일 global batch·frozen backbone을 유지한다. native, 단일 교사, 두 교사, 반대 배치, dropout을 각각 3개 이상 훈련 seed로 학습하고 모든 10,030 manifest를 같은 seed 조건으로 평가한다. routing 탐색용/확인용 split을 사전 분리한다.",
+        "baselines": "동일 교사 두 뷰, 동일 깊이 두 교사, context-query supervision, 교사 target shuffle, p=0/.05/.1/.2, 동일 연산량 추가 head; V-JEPA Policy pretrained와 scratch는 별도 표로 보고.",
+        "metrics": "paired episode success 및 bootstrap CI, 7개 perturbation 별 성공률, teacher alignment, frozen linear probe, cross-view 복원 정확도, train FLOPs 및 serving latency/VRAM.",
+        "risks": "동일 데이터의 routing 탐색과 최종 평가를 분리하고, 시간 표적 정렬과 미래 누출, native dropout mask를 단위 테스트한다. 실기기 일반화는 별도 실험으로 명시한다."
+      },
+      "related": [
+        "2612.41454",
+        "2612.40796"
+      ]
+    }
   }
 }
