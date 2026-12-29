@@ -2512,5 +2512,31 @@
       "caption": "실물 양팔 블록 보관 및 이동 목표 배치",
       "review": "2026-12-28 공식 HTML 이미지와 캡션 직접 확인 및 PDF 대조"
     }
+  },
+  "2612.34276": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.34276v1/PLATO_teaser.png",
+      "source": "https://arxiv.org/html/2612.34276v1/PLATO_teaser.png",
+      "paper_source": "https://arxiv.org/html/2612.34276v1",
+      "caption": "PLATO: a unified world-state representation for VLA perception and prediction.",
+      "review": "2026-12-29 공식 HTML 실제 원본 이미지 및 캡션 확인"
+    },
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.34276v1/PLATO_model.png",
+      "source": "https://arxiv.org/html/2612.34276v1/PLATO_model.png",
+      "paper_source": "https://arxiv.org/html/2612.34276v1",
+      "caption": "The PLATO world-state interface.",
+      "review": "2026-12-29 공식 HTML 실제 원본 이미지 및 캡션 확인"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.34276v1/PLATO_RealWorld.png",
+      "source": "https://arxiv.org/html/2612.34276v1/PLATO_RealWorld.png",
+      "paper_source": "https://arxiv.org/html/2612.34276v1",
+      "caption": "Real-world post-training with PLATO supervision.",
+      "review": "2026-12-29 공식 HTML 실제 원본 이미지 및 캡션 확인"
+    }
   }
 }

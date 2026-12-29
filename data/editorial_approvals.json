@@ -115,9 +115,10 @@
     "2612.40796",
     "2612.40608",
     "2612.36753",
-    "2612.37657"
+    "2612.37657",
+    "2612.34276"
   ],
-  "note_ko": "PipeKV 공식 HTML·PDF 본문 및 실제 Figure 검증 후 승인; v1에 별도 Appendix 없음",
-  "updated_at": "2026-12-28",
-  "note": "Source-crosschecked PipeKV; no appendix in v1"
+  "note_ko": "PLATO 공식 HTML 본문·부록 및 실제 Figure 대조 후 승인",
+  "updated_at": "2026-12-29",
+  "note": "Source-crosschecked PLATO v1 HTML and original figures"
 }

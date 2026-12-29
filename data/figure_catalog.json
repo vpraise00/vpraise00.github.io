@@ -3578,5 +3578,45 @@
         ]
       }
     ]
+  },
+  "2612.34276": {
+    "heading": "PLATO 원문 Figure 해설",
+    "intro": "Yang et al. (2026), arXiv v1, CC BY 4.0. 원본 그림 변경 없이 연결.",
+    "figures": [
+      {
+        "number": 1,
+        "placement": "idea",
+        "reading_title": "공유 상태 표현과 두 가지 사용법",
+        "verified_caption": "PLATO: a unified world-state representation for VLA perception and prediction.",
+        "context": "(a)는 128개 상태 토큰, (b)는 미래 상태 감독과 현재 context의 분리, (c)는 실험 요약, (d)는 compactness와 probe tradeoff를 보여준다. (d)의 bubble은 고차원 probe 특징 크기이며 discrete ID 자체의 비트 수가 아니다.",
+        "steps": [
+          "훈련 전용 미래 감독과 배포 입력 context를 구별한다.",
+          "요약 그래프의 정량값은 Tables 1–4, 13에서 조건과 함께 읽는다."
+        ]
+      },
+      {
+        "number": 2,
+        "placement": "method",
+        "reading_title": "토크나이저와 VLA 학습 경로",
+        "verified_caption": "The PLATO world-state interface.",
+        "context": "왼쪽은 multi-view VGGT 특징에서 24층 query encoder, 16층 slot mixer, 16,384개 codeword, 카메라별 복원으로 이어진다. 오른쪽 상단은 미래 ID를 AR 예측하는 감독, 하단은 현재 ID 또는 연속 특징을 추가 입력으로 쓰는 구조다.",
+        "steps": [
+          "동결 교사에서 patch 특징을 추출한다.",
+          "query를 압축·양자화하고 복원/동역학 손실을 학습한다.",
+          "고정 tokenizer를 두 역할에 재사용한다."
+        ]
+      },
+      {
+        "number": 3,
+        "placement": "findings",
+        "reading_title": "네 실물 조작 과제의 정상·교란 비교",
+        "verified_caption": "Real-world post-training with PLATO supervision.",
+        "context": "상단 사진은 cable-tie, conveyor, flower, Wuji의 정상·변경 조건을 구별한다. 하단은 LingBot-VLA 2.0, π0.5, π0.5+supervision의 성공률. Table 13에 정확한 시행 횟수가 제시되며, Figure 3에는 context 추가군이 포함되지 않는다.",
+        "steps": [
+          "정상 케이블 타이 19/30→29/30, 교란 9/20→17/20을 대조한다.",
+          "오른쪽 평균은 4개 과제 각각의 성공률 평균이며 모든 trial을 합친 비율이 아니다."
+        ]
+      }
+    ]
   }
 }

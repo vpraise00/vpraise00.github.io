@@ -2,6 +2,52 @@
   "last_checked": "2026-11-05T02:00:06Z",
   "papers": [
     {
+      "id": "2612.34276",
+      "slug": "2612.34276",
+      "title": "PLATO: A Unified World-State Representation for VLA Perception and Prediction",
+      "authors": [
+        "Yuyin Yang",
+        "Zherui Qiu",
+        "Junhao Cai",
+        "Ran Yu",
+        "Yihong Wu",
+        "Can Zhao",
+        "Yulong Zhang",
+        "Duo Han",
+        "Tong Wang",
+        "Qingwen Luo",
+        "Ruyi Gan",
+        "Hao Wang"
+      ],
+      "published": "2026-12-21",
+      "updated": "2026-12-21",
+      "abstract": "다중 시점 관측을 기하·의미·동역학을 담은 128개 세계 상태 토큰으로 압축하여 미래 예측 감독과 현재 관측 조건으로 재사용한다. 미래 예측 감독만 쓰는 정책은 추론 시 토크나이저나 미래 토큰 생성이 필요 없다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.34276",
+      "pdf_url": "https://arxiv.org/pdf/2612.34276",
+      "primary_category": "vla",
+      "categories": [
+        "vla",
+        "wam",
+        "robotics"
+      ],
+      "tags": [
+        "VLA",
+        "world state",
+        "geometry",
+        "vector quantization",
+        "future state",
+        "multiview"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "arxiv",
+      "reading_minutes": 18,
+      "summary_ko": "다중 시점 관측을 기하·의미·동역학을 담은 128개 세계 상태 토큰으로 압축하여 미래 예측 감독과 현재 관측 조건으로 재사용한다. 미래 예측 감독만 쓰는 정책은 추론 시 토크나이저나 미래 토큰 생성이 필요 없다."
+    },
+    {
       "id": "2612.40741",
       "slug": "2612.40741",
       "title": "R³M-WAM: Rethinking End-to-End Memory Supervision for History-Dependent Robotic Manipulation",
