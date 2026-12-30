@@ -3658,5 +3658,23 @@
         ]
       }
     ]
+  },
+  "2612.44319": {
+    "heading": "Depth-Only Adaptation — 원문 Figure 해설",
+    "intro": "Seo, Hwang, Won (2026), arXiv:2612.44319v1. 공식 PNG 원격 인용, 변경/복제 저장 없음. Fig.1–4는 HTML 캡션 확인, 개별 원본 이미지 미확보.",
+    "figures": [
+      {
+        "number": 5,
+        "placement": "findings",
+        "reading_title": "조도 0 시뮬레이션의 RGB 실패와 depth 실행",
+        "verified_caption": "Fig. 5 — simulated darkness in LIBERO-Spatial task 0, front and wrist views",
+        "context": "위 RGB 행은 최대 16배 자동 gain에도 잡음뿐이고, 아래 depth 행은 mid 합성 잡음에도 장면의 거리 구조가 남는다. 시간 순서의 대표 rollout이며 전체 2,000회 결과는 Fig.4와 §V의 통계다. 실제 센서 촬영 사진이 아니다.",
+        "steps": [
+          "같은 조건의 RGB와 depth 시각 정보를 비교한다.",
+          "시뮬레이터의 depth가 조도와 독립적임을 확인한다.",
+          "실물 성능으로 일반화하지 않는다."
+        ]
+      }
+    ]
   }
 }

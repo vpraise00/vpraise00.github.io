@@ -2564,5 +2564,15 @@
       "caption": "Fig. 4 — Piper platform and three manipulation tasks, 40 starts per system/task",
       "review": "2026-12-30 공식 HTML 이미지 직접 열기 및 번호·캡션 대조"
     }
+  },
+  "2612.44319": {
+    "5": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.44319v1/figs/dark_frames.png",
+      "source": "https://arxiv.org/html/2612.44319v1/figs/dark_frames.png",
+      "paper_source": "https://arxiv.org/html/2612.44319v1",
+      "caption": "Fig. 5 — simulated darkness in LIBERO-Spatial task 0, front and wrist views",
+      "review": "2026-12-30 원본 PNG 직접 열기·캡션 확인"
+    }
   }
 }
