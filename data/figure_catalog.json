@@ -3676,5 +3676,23 @@
         ]
       }
     ]
+  },
+  "2612.36391": {
+    "heading": "ForceDuplex — 원문 Figure 해설",
+    "intro": "Sun et al. (2026), arXiv:2612.36391v1. 공식 JPG 원격 인용, 변경/복제 저장 없음. Fig.2는 HTML 캡션 확인, 개별 이미지 미확보.",
+    "figures": [
+      {
+        "number": 1,
+        "placement": "idea",
+        "reading_title": "운반 중 목적지 수정, 접촉 중 부하 변경 및 삽입",
+        "verified_caption": "Fig. 1 — ForceDuplex revising its intention while acting (MuJoCo, 125 Hz, frozen VLM)",
+        "context": "왼쪽 위는 이동 중 오른쪽 원판으로 goal version 변경, 오른쪽 위는 4N 닦기, 왼쪽 아래는 압력 절반 및 방향 반전 후 약 2N, 오른쪽 아래는 위치가 바뀐 fixture의 다축 삽입이다. 네 패널은 시뮬레이터 장면·카메라·힘 overlay의 대표 사례로 물리 UR5 사진이 아니다.",
+        "steps": [
+          "version과 현재 goal이 업데이트되는 화면을 확인한다.",
+          "접촉 force 변경은 저수준 제어기 실행이며 VLM의 125Hz 직접 제어가 아님을 구별한다.",
+          "§VIII-C의 채택 지연과 Table I의 revoke 시간을 따로 해석한다."
+        ]
+      }
+    ]
   }
 }

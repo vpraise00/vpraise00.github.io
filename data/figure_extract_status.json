@@ -2574,5 +2574,15 @@
       "caption": "Fig. 5 — simulated darkness in LIBERO-Spatial task 0, front and wrist views",
       "review": "2026-12-30 원본 PNG 직접 열기·캡션 확인"
     }
+  },
+  "2612.36391": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.36391v1/figures/fig_v3_montage.jpg",
+      "source": "https://arxiv.org/html/2612.36391v1/figures/fig_v3_montage.jpg",
+      "paper_source": "https://arxiv.org/html/2612.36391v1",
+      "caption": "Fig. 1 — ForceDuplex revising its intention while acting (MuJoCo, 125 Hz, frozen VLM)",
+      "review": "2026-12-30 원본 JPG 직접 열기·번호 및 캡션 대조"
+    }
   }
 }

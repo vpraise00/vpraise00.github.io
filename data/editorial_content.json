@@ -17825,5 +17825,138 @@
         "2403.03954"
       ]
     }
+  },
+  "2612.36391": {
+    "summary_ko": "느린 VLM과 빠른 접촉 제어기를 version·lease·scope 계약으로 연결하여 운동 중 명령 수정과 접촉 실패 피드백을 처리하는 full-duplex 로봇 에이전트. MuJoCo paired ablation과 pointer offline 평가, 감독하 UR5 시연의 증거 수준을 분리한다.",
+    "reading_minutes": 18,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-30",
+    "editorial_published_at": "2026-12-30",
+    "source_scope_ko": "공식 arXiv v1 HTML §I–X, Eq.1, Tables I–II, Figures 1–2 캡션 및 Fig.1 실제 JPG 직접 열기·대조. https://arxiv.org/html/2612.36391v1. 공식 abs 제목/저자/2026-12-22/6쪽·2그림·2표 확인. 독립 Appendix 없음. PDF 별도 대조 및 독립 실험 재현 안 함. arXiv 비독점 배포 라이선스; 원본 이미지 원격 인용(사본 저장 없음).",
+    "review": {
+      "one_line": "느린 VLM과 빠른 접촉 제어기를 version·lease·scope 계약으로 연결하여 운동 중 명령 수정과 접촉 실패 피드백을 처리하는 full-duplex 로봇 에이전트. MuJoCo paired ablation과 pointer offline 평가, 감독하 UR5 시연의 증거 수준을 분리한다.",
+      "problem": "기존 VLA의 action chunk 실행은 추론과 움직임을 겹치게 할 수 있지만, 새 명령이 들어오는 순간 이미 생성된 행동이 유효한지는 별도의 문제다. 접촉 중 삽입이 막혔을 때 저수준 힘 제어기가 멈추더라도 상위 언어 모델이 실패 이유를 모르면 같은 목표를 반복할 수 있다. ForceDuplex는 정책의 예측 속도뿐 아니라 명령의 생명주기와 상·하위 계층 사이 양방향 정보 교환을 연구한다. 기존 RT-2/OpenVLA/π0의 observation-to-action 인터페이스, 비동기 action chunking, hybrid position/force control 각각의 역할을 구분한다. 새 범용 WAM을 학습하는 연구가 아니라 기존 frozen VLM 위에 실행 계약, 추상 행동 pointer, 접촉 solver를 결합한 시스템 설계다.",
+      "idea": "블록을 왼쪽 원판으로 옮기는 중 오른쪽 원판에 부드럽게 놓으라는 지시를 받았다고 하자. 이전 계획 전체를 마칠 필요도, 이미 집은 블록을 놓고 처음부터 시작할 필요도 없다. 기존 계획의 권한을 폐기하고 손에 들고 있다는 관측 사실은 유지한 채 남은 경로와 놓는 방식만 바꾸면 된다. 닦기에서는 힘을 절반으로 줄인 뒤 방향을 반대로 하라는 두 지시를 한 목표에 합성할 수 있다. 삽입에서는 접촉 solver가 실패한 이유를 상위 모델에 전달해 후퇴하고 장면을 다시 관측한다. Figure 1은 이 세 사례를 MuJoCo에서 시각화한다. 핵심은 단순히 모델을 빨리 호출하는 것이 아니라 최신 의도에만 실행 권한을 부여하고 물리 측정으로 그 의도를 제약하는 것이다.",
+      "method": "1. 실행 계약(§III): semantic VLM은 수십~수백 ms, 카메라는 25~40ms, station은 8ms(125Hz)라는 서로 다른 시간축에서 작동한다. ActionProposal p=(v,a,m,g,γ,s,ℓ)은 version, action ID, free-6D/contact/gripper mode, 6D 목표, grip, speed, lease로 구성된다. station은 version이 현재와 같고 관측 노출 시점 기준 lease가 만료되지 않은 proposal만 채택한다. 갱신에는 더 최신 관측이 필요하며 새 사용자 명령은 기존 version과 inference ticket을 무효화한다. station feedback에는 pose, grip, 보상된 6축 wrench, solver 상태, handover 이유, compliance offset, 가상 에너지 및 peak force가 포함된다. 단일 native writer, force/moment·speed·workspace hard guard와 link-loss watchdog을 둔다. 이 논문에 등장하는 수치가 모든 로봇에 안전하다는 뜻은 아니다.\n\n2. 같은 생성 과정의 interleaving(§IV): MiniCPM-o 4.5를 동결하고 시스템 prefix를 유지한 bounded attention cache를 사용한다. 오래된 블록을 4096→2600 tokens 방향으로 제거하고 grounding decoder의 1/7/12번째 토큰 뒤에 새 영상·발화·접촉 요약을 주입할 수 있다. 해석마다 utterance, revision, source order, 마지막 물리 tick, 읽은 version, delta, frozen evidence를 기록한다. 먼저 도착한 응답이 아니라 revision 순서로 채택 여부를 정한다. 실행 proposal version 무효화와 동일 grounding decoding에서의 문맥 합성은 서로 다른 계층의 동작이다. grounding cache와 policy cache를 분리하고 replay top-5 field ranking cosine .99994를 보고한다.\n\n3. Scope goal patch(§V, 식 1): VLM은 전체 task-phase sequence 대신 typed goal C에 1~4개의 짧은 atom을 출력한다. entity/frame/path relation/region/direction/speed/load/axis/grip/history/placement style의 후보 인덱스와 clear·reverse·half·resume 등의 연산으로 업데이트한다. scope S=(entity, reference, relation)가 바뀔 때 R이 기존 필드의 상속/폐기를 결정하고, Φ가 동결 증거 H를 이용해 delta를 적용하며, Π가 tick k까지 확인된 물리 사실에 투영한다. 방향만 수정하면 region/load를 유지하고, 운반 중 목적지를 바꾸면 측정된 grasp를 유지하되 경로를 다시 구성하며, 물체를 바꾸면 load/contact axis를 초기화한다. object-owned force history의 최소 평균 부하 region을 선택해 현재 기하에 결합할 수 있다. 제한된 resolver는 Hermite 경로 또는 tangent+normal-force 목표 등으로 변환한다.\n\n4. SceneActionSpace와 pointer(§VI): warm-up에서 두 view를 VLM으로 grounding하고 wrist RGB-D 역투영 및 principal axis로 pre-grasp, grasp, pre-place, support, insertion entry anchor를 얻는다. 추상 동작 후보 각각을 이름·동사·기하로 embedding한 E∈R^(K×400)을 만들며 K는 장면마다 6~28이다. query q∈R^384는 backbone state, lexical feature, proprioception, 직전 64개 6축 force sample의 temporal encoder를 결합한다. dilation 1/4/16 temporal convolution 및 0.5+sigmoid gate를 사용한다. dot readout은 qᵀWe_k/√384, 대안은 masked cross-attention이다. head는 고정 class가 아닌 후보 row를 선택하고 제한된 6D residual(±3mm, ±30mrad), handover/abort probability를 출력한다. 학습 가능한 head 0.57~0.65M(2.3~2.6MB). recorded dual-view와 programmatic contact 조건으로 학습한다. 전체 loss 항, optimizer, 학습 step은 공개 본문에서 확인되지 않으므로 추정하지 않는다.\n\n5. 접촉 solver와 feedback(§VII): 자유 공간 servo에서 접촉 영역에 들어갈 때 local HICS가 coupled 6DoF admittance, force/position subspace, 평면 충돌 제약, virtual energy bound를 사용한다. 논문 보고 handover 조건은 15mm/5° geometric envelope 또는 2N 초과 반력, 40ms blend다. infeasible/state_limit 또는 지속 반력과 진행 정체가 검출되면 station이 proposal을 revoke하고 제동·15mm 후퇴 후 contact-blocked certificate를 상위 context에 넣는다. 장면을 다시 관측·compile하고 동일 의도를 새 증거로 수행한다. 저자가 다점 접촉 예측과 미지 마찰 모델링을 의도적으로 피했다는 점을 명시한다. 이는 검증된 안전 제어기 설계 지침이 아니라 연구 시스템의 보고 조건이다.",
+      "findings": "Table I — 동일 432개 입력을 6개 구성에 제공, 9 strata×48: 기본 pick-place, held-out 물체, 가림+밀린 목표, 자유 공간/접촉 중 수정, soft placement, 작은/큰 offset 삽입, jam. 모든 계획 trial을 분모에 포함하고 10,000회 stratified paired cluster bootstrap. 성공률 fixed 20.4%, DSL half 38.9%, DSL full 72.5%, free-6D 49.5%, admittance 49.3%, full HICS 90.0%(389/432, CI 88.7~91.4). 동일 DSL 비교가 full-duplex 효과에 가장 직접적이고, DSL full→pointer-free의 감소는 action 인터페이스 변경을 포함한다. 단순히 모델 크기를 늘린 비교가 아니다.\n\nTable I/§VIII-A — DSL half→full의 revoke 중앙값 2422→4ms, 500ms 이내 0/96→96/96 edit. TTFM은 host에서 시뮬레이션 첫 1mm 운동까지의 시간(86.1/72.7/72.8/59.3/59.4/59.5ms 순). Revoke는 시뮬레이션 clock이며 완전 물리 정지나 VLM 응답 지연이 아니다. full은 jam 48/48, 다른 구성 0/48; soft placement 44/48 vs admittance 5/48, 큰 offset 48/48 vs 35/48. admittance 대비 +40.7%p, paired CI 37.7~43.8. trial당 1ms 최대 force norm의 P95는 free-6D 15.41N, admittance 및 HICS 11.96N, max는 세 군 모두 25.26N. 따라서 P95 개선이 최대 접촉력 제거를 의미하지 않는다. Novel stratum은 full 29.2%, DSL full 33.3%로 낮다.\n\nTable II — 552 scene, 12 object name 및 6 instruction template holdout, 3 seed 평균 exact action ID accuracy. no force/dot seen/unseen 40/40%, F1 0; text wrench 98.99/96.80%, F1 .987; overlay 99.86/98.02%, .997; temporal gate+dot 99.96/97.31%, .999, P95 57.88ms; gate+cross-attention 99.98/97.78%, .998, 57.98ms. 동일 영상에 continue/handover/retract 조건을 바꾼 설계에서 no-force 상한이 40%로 설정됨. held-out action ID 정확도를 실제 task completion으로 읽으면 안 된다. cross-attention 오류 184건 중 151건은 같은 물체의 단계 혼동, wrong-object 19/8,280. backbone 포함 P95 약 58ms(RTX4090 BF16).\n\n§VIII-A 스트레스 — 17,280 episode, 3 task seed, 80~150ms Wi-Fi jitter/지속 가림/force drift/contact edit. full 지속 가림 140/144, 접촉 edit 144/144, revoke/brake 중앙값 3/11ms, admittance 대비 +18.1%p(CI 16.0~20.0). heavy link jitter에서는 모든 구성이 악화되고 1,020 watchdog stop 보고. 네트워크 신뢰성과 lease 갱신이 남은 병목이다.\n\nFig.1/§VIII-C — 운동 중 목표 변경 채택 168ms 및 최종 배치 오차 2.05mm. 연속 발화에서 압력을 4N→2N으로 줄이고 방향을 바꾸는 채택 지연 162/271ms, transition 최소 2.01N. 7개 region 중 과거 평균 부하 1.84N인 영역 선택, 통계 반전 시 선택도 변경. 소켓 5mm 이동 조건 삽입 16.01mm. 총 5,181 control tick의 중앙 주기 8ms, fixture별 P99 8.13~8.25ms, 최대 계산 3.73ms, 11 input 중 9개 300ms 이내 적용. 이 수치는 live simulation 사례이지 통계적 실물 평가가 아니다.\n\n§VIII-D — UR5, Robotiq 2F, wrist 6-axis F/T, side/wrist RGB-D, RTX4090 PC와 별도 sensor/native RTDE host, 5GHz Wi-Fi link-check P95 약 9.8ms. 500ms lease, 125Hz loop. 학습에 없던 물체와 검은 플랫폼을 자연어로 지시해 감독하 pick-place를 완료. 횟수·성공률을 제시한 실물 통계 캠페인이 아니다.",
+      "limitations": "실험은 하나의 VLM checkpoint, 세 simulation seed, programmatic contact 조건에 한정된다. 552 scene offline pointer accuracy 97.78%와 MuJoCo novel stratum 성공 29.2%는 다른 측정이다. full HICS의 jam 이득은 solver와 certificate/re-observation을 함께 바꾼 비교이므로 개별 효과를 분리하지 못한다. 실제 로봇에서 mid-motion edit/jam recovery를 반복 검증하지 않았다. 저자는 실제 UR5를 감독하 시연으로 보고하며 사람 없는 안전 운전이나 보편적인 안전 보장을 주장하지 않는다. 공개 6쪽 v1 HTML에는 별도 Appendix가 없으며 pointer 학습 데이터 수, loss, solver 상세 제약 및 파라미터가 모두 공개되지는 않는다. Fig.2는 HTML 캡션과 Table I로 확인했으나 개별 원본 이미지 URL 미확보로 Fig.1만 삽입했다. PDF 별도 대조·독립 재현은 하지 않았다.",
+      "questions": [
+        "동일한 HICS를 고정하고 certificate 전달만 제거하면 jam 회복률이 어떻게 달라지는가?",
+        "simulated revoke와 실제 제동·정지·명령 채택 시간을 독립 계측하면 차이는 얼마인가?",
+        "pointer의 held-out action 분류 정확도가 novel 장면 폐루프 성공으로 이어지지 않는 이유는 무엇인가?",
+        "동일 scene compiler와 control limits에서 lease 정책을 바꾸면 jitter와 stale command 간 tradeoff가 어떻게 변하는가?"
+      ]
+    },
+    "deep_dive": {
+      "lead": "느린 의미 추론과 빠른 물리 제어 사이의 인터페이스가 핵심이다. 명령 version은 의도의 유효성을, lease는 관측의 신선도를, scope는 수정 시 보존해야 할 의미와 물리 상태를 나타낸다. 모델의 추론 지연과 제어 지연은 서로 다른 시간축이다.",
+      "pipeline": [
+        {
+          "title": "Scene compile",
+          "detail": "VLM grounding, RGB-D 역투영 및 anchor 추출. 장면별 K×400 action 후보를 작성한다.",
+          "io": "dual views → candidate table"
+        },
+        {
+          "title": "Streaming goal patch",
+          "detail": "frozen VLM이 짧은 goal delta를 생성하고 revision 순서·scope·물리 사실로 갱신한다.",
+          "io": "utterance/force history → goal"
+        },
+        {
+          "title": "Action pointer",
+          "detail": "q384와 후보 embedding을 scoring; 64개 6축 force sample의 temporal gate와 상태를 결합한다.",
+          "io": "query → selected action + residual"
+        },
+        {
+          "title": "Versioned commitment",
+          "detail": "관측 시점의 lease와 현재 version을 검증하여 station에 전달. 오래된 명령 무효화.",
+          "io": "proposal → admitted action"
+        },
+        {
+          "title": "HICS and certificate",
+          "detail": "접촉 시 local solver로 전환하고 진행 실패를 certificate로 상위 모델에 돌려보낸다.",
+          "io": "wrench/state → re-observe/replan"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "권한 폐기와 응답 시간",
+          "body": "simulated revoke는 VLM 채택 latency나 실제 정지 시간이 아니다. 명령 유효성을 빨리 취소하는 설계로 읽는다.",
+          "watch": "Table I, §VIII-C"
+        },
+        {
+          "title": "Scope inheritance",
+          "body": "운반 중 목표 변경은 grasp 사실을 보존하고 방향만 수정할 때 load·region을 유지한다.",
+          "watch": "Eq.1"
+        },
+        {
+          "title": "Pointer generalization",
+          "body": "장면마다 후보 K가 달라져 고정 vocabulary의 한계를 줄이나 grounding 오류와 폐루프 접촉 실패는 여전히 남는다.",
+          "watch": "Table II vs Table I Novel"
+        },
+        {
+          "title": "물리 feedback",
+          "body": "힘 제어기를 단순 반사로 두지 않고 실패를 의미 계층의 새 관측 요청으로 바꾼다.",
+          "watch": "§VII"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table I",
+          "value": "90.0 vs 49.3%",
+          "context": "full vs admittance, 432 paired trials/config"
+        },
+        {
+          "metric": "Table I",
+          "value": "38.9→72.5%",
+          "context": "동일 DSL half→full"
+        },
+        {
+          "metric": "Table I",
+          "value": "2422→4 ms",
+          "context": "simulation clock revoke median, 96 edits"
+        },
+        {
+          "metric": "§VIII-A",
+          "value": "48/48 vs 0/48",
+          "context": "jam recovery vs all other configurations"
+        },
+        {
+          "metric": "Table II",
+          "value": "97.78%",
+          "context": "held-out name/template exact action classification, cross-attention"
+        },
+        {
+          "metric": "Table I",
+          "value": "29.2%",
+          "context": "full novel task completion; not classification"
+        },
+        {
+          "metric": "§VIII-D",
+          "value": "감독하 UR5 성공 시연",
+          "context": "반복 평가 성공률 미공개"
+        }
+      ],
+      "evidence_note": "공식 arXiv v1 HTML §I–X, Eq.1, Tables I–II, Figures 1–2 캡션 및 Fig.1 실제 JPG 직접 열기·대조. https://arxiv.org/html/2612.36391v1. 공식 abs 제목/저자/2026-12-22/6쪽·2그림·2표 확인. 독립 Appendix 없음. PDF 별도 대조 및 독립 실험 재현 안 함. arXiv 비독점 배포 라이선스; 원본 이미지 원격 인용(사본 저장 없음).",
+      "comparison": "PipeKV는 backbone과 action expert의 계산을 겹쳐 inference critical path를 줄이는 연구다. ForceDuplex는 결과가 늦게 도착해도 오래된 의도에 실행 권한을 부여하지 않는 실행 계약을 다룬다. 두 접근은 상호 보완적일 수 있으나 같은 지연 metric이 아니다.",
+      "reading_guide": [
+        "§III의 version·lease·scope를 명령 생명주기로 읽는다.",
+        "Eq.1에서 scope 전환과 물리 사실 projection을 구별한다.",
+        "Table I의 DSL 비교 및 HICS/admittance 비교를 분리한다.",
+        "Table II의 offline exact action accuracy와 실제 task 성공률을 구별한다."
+      ],
+      "replication": {
+        "hypothesis": "versioned revocation과 접촉 certificate를 각각 독립 통제하면 stale command·jam 재시도 실패 감소를 구분할 수 있다.",
+        "setup": "MuJoCo에서 원 논문 9×48 paired case 및 3 stress seed를 먼저 재현한다. 같은 scene compiler·VLM checkpoint·초기 상태·solver와 네트워크 delay trace를 고정한다. 실제 하드웨어 적용은 안전 검토·제조사 제한 및 감독하 검증을 거쳐 별도 통계 캠페인으로 설계한다.",
+        "baselines": "fixed, DSL half/full, pointer-free, admittance, HICS. 추가 제안으로 HICS fixed × certificate on/off × version invalidation on/off(시뮬레이션만), dot/cross-attention × force input 방식, same-scene held-out name vs novel geometry를 교차 비교.",
+        "metrics": "overall 및 stratum success, stale proposal adoption, revoke/brake/stop/adopt latency 각각의 P50/P95/P99, force peak distribution, timeout·watchdog 횟수, exact action ID 및 handover F1, network jitter별 실패 원인.",
+        "risks": "실물 안전 제한 해제 금지. 미공개 학습/solver 세부는 저자 코드나 추가 자료를 확인한 후 별도 표시한다. 시뮬레이션 clock과 wall time, single supervised demo와 반복 성공률을 혼합하지 않는다."
+      },
+      "related": [
+        "2612.37657",
+        "2612.40558"
+      ]
+    }
   }
 }

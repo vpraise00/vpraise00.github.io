@@ -2,6 +2,45 @@
   "last_checked": "2026-11-05T02:00:06Z",
   "papers": [
     {
+      "id": "2612.36391",
+      "slug": "2612.36391",
+      "title": "ForceDuplex: Full-Duplex Force-Aware Robot Agents that Listen, Feel and Revise While Acting",
+      "authors": [
+        "Wangyu Sun",
+        "Shuai Li",
+        "Yuhua Zheng",
+        "Naimeng Cang",
+        "Suoquan Wu",
+        "Yihong Zhao"
+      ],
+      "published": "2026-12-22",
+      "updated": "2026-12-22",
+      "abstract": "느린 VLM과 빠른 접촉 제어기를 version·lease·scope 계약으로 연결하여 운동 중 명령 수정과 접촉 실패 피드백을 처리하는 full-duplex 로봇 에이전트. MuJoCo paired ablation과 pointer offline 평가, 감독하 UR5 시연의 증거 수준을 분리한다.",
+      "arxiv_categories": [
+        "cs.RO",
+        "cs.AI"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.36391",
+      "pdf_url": "https://arxiv.org/pdf/2612.36391v1",
+      "primary_category": "robotics",
+      "categories": [
+        "robotics",
+        "vla"
+      ],
+      "tags": [
+        "robot-use agent",
+        "full duplex",
+        "force feedback",
+        "HICS",
+        "pointer head"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-30",
+      "reading_minutes": 18,
+      "summary_ko": "느린 VLM과 빠른 접촉 제어기를 version·lease·scope 계약으로 연결하여 운동 중 명령 수정과 접촉 실패 피드백을 처리하는 full-duplex 로봇 에이전트. MuJoCo paired ablation과 pointer offline 평가, 감독하 UR5 시연의 증거 수준을 분리한다."
+    },
+    {
       "id": "2612.44319",
       "slug": "2612.44319",
       "title": "Depth-Only Adaptation of a Pretrained Vision-Language-Action Model via Paired RGB-Depth Images",
