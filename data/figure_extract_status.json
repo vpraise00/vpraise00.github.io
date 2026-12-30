@@ -2538,5 +2538,31 @@
       "caption": "Real-world post-training with PLATO supervision.",
       "review": "2026-12-29 공식 HTML 실제 원본 이미지 및 캡션 확인"
     }
+  },
+  "2612.39328": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.39328v1/approach.png",
+      "source": "https://arxiv.org/html/2612.39328v1/approach.png",
+      "paper_source": "https://arxiv.org/html/2612.39328v1",
+      "caption": "Fig. 1 — Spatial 7 검은 그릇 집기: 동일 초기 상태의 궤적과 끝단-그릇 거리의 중앙값/IQR",
+      "review": "2026-12-30 공식 HTML 이미지 직접 열기 및 번호·캡션 대조"
+    },
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.39328v1/figures/myarch.png",
+      "source": "https://arxiv.org/html/2612.39328v1/figures/myarch.png",
+      "paper_source": "https://arxiv.org/html/2612.39328v1",
+      "caption": "Fig. 2 — LIBERO policy architecture: shared initialization, action head, history/gripper readers",
+      "review": "2026-12-30 공식 HTML 이미지 직접 열기 및 번호·캡션 대조"
+    },
+    "4": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.39328v1/piper.png",
+      "source": "https://arxiv.org/html/2612.39328v1/piper.png",
+      "paper_source": "https://arxiv.org/html/2612.39328v1",
+      "caption": "Fig. 4 — Piper platform and three manipulation tasks, 40 starts per system/task",
+      "review": "2026-12-30 공식 HTML 이미지 직접 열기 및 번호·캡션 대조"
+    }
   }
 }

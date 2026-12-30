@@ -116,9 +116,10 @@
     "2612.40608",
     "2612.36753",
     "2612.37657",
-    "2612.34276"
+    "2612.34276",
+    "2612.39328"
   ],
   "note_ko": "PLATO 공식 HTML 본문·부록 및 실제 Figure 대조 후 승인",
-  "updated_at": "2026-12-29",
-  "note": "Source-crosschecked PLATO v1 HTML and original figures"
+  "updated_at": "2026-12-30",
+  "note": "Source-crosschecked 2612.39328 v1 HTML and linked original figures"
 }

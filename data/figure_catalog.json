@@ -3618,5 +3618,45 @@
         ]
       }
     ]
+  },
+  "2612.39328": {
+    "heading": "Beyond Representation Collapse — 원문 Figure 해설",
+    "intro": "Tang et al. (2026), arXiv:2612.39328v1. 원문 원격 이미지 인용(사본 저장 없음). 한국어 캡션은 원문에 근거한 해설이다.",
+    "figures": [
+      {
+        "number": 1,
+        "placement": "idea",
+        "reading_title": "시연 진척도와 실제 접근의 차이",
+        "verified_caption": "Fig. 1 — Spatial 7 검은 그릇 집기: 동일 초기 상태의 궤적과 끝단-그릇 거리의 중앙값/IQR",
+        "context": "위쪽 행 frozen, 아래쪽 fine-tuned이며 0·40·80 step을 같은 시점에서 비교한다. 그래프에서 fine-tuned만 가까운 거리를 유지한다. 한 학습–평가 seed pair의 50 matched start이며 전체 평균과 다르다.",
+        "steps": [
+          "동일 시작점의 두 rollout을 비교한다.",
+          "시연상 시간 예측과 실제 그릇 접근의 차이를 확인한다."
+        ]
+      },
+      {
+        "number": 2,
+        "placement": "method",
+        "reading_title": "작은 JEPA 제어기와 두 잔차 reader",
+        "verified_caption": "Fig. 2 — LIBERO policy architecture: shared initialization, action head, history/gripper readers",
+        "context": "(a) 두 시점 영상과 상태, 별도 task ID가 세 토큰을 만들고 mixer가 8개 명령을 병렬 예측한다. (b) H 잔차는 decoder 조건에, G 잔차와 start bias는 gripper에만 추가된다. 주황색 열은 gripper 채널이다.",
+        "steps": [
+          "사전학습 predictor는 제어에서 제거한다.",
+          "H와 G의 gradient는 Base 동결 뒤 별도 학습한다.",
+          "초기 bias가 첫 chunk에만 적용되는 점을 Table IV와 함께 읽는다."
+        ]
+      },
+      {
+        "number": 4,
+        "placement": "findings",
+        "reading_title": "Piper 실물 세 과제 평가",
+        "verified_caption": "Fig. 4 — Piper platform and three manipulation tasks, 40 starts per system/task",
+        "context": "사진의 overhead와 wrist camera 및 오른팔 작업을 확인한다. 튜브가 랙을 벗어나는 순간만으로 성공을 판단할 수 없으며 캡션은 마지막 표시 프레임 이후 미끄러짐도 언급한다. 막대는 튜브 87.5/77.5, 실린더 70/50, 책 95/80% (제안/PSG-JEPA).",
+        "steps": [
+          "각 방법 40 start/과제 및 60초 제한을 적용한다.",
+          "대표 영상과 전체 성공률을 분리해 읽는다."
+        ]
+      }
+    ]
   }
 }
