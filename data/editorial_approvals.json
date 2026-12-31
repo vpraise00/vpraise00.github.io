@@ -119,9 +119,10 @@
     "2612.34276",
     "2612.39328",
     "2612.44319",
-    "2612.36391"
+    "2612.36391",
+    "2612.46047"
   ],
-  "note_ko": "PLATO 공식 HTML 본문·부록 및 실제 Figure 대조 후 승인",
-  "updated_at": "2026-12-30",
-  "note": "Source-crosschecked 2612.36391 v1 HTML and linked original figure"
+  "note_ko": "TCR-ARM 공식 HTML 및 실제 Figure 대조 후 승인",
+  "updated_at": "2026-12-31",
+  "note": "Source-crosschecked 2612.46047 v1 HTML and original figures"
 }

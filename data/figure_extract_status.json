@@ -2584,5 +2584,39 @@
       "caption": "Fig. 1 — ForceDuplex revising its intention while acting (MuJoCo, 125 Hz, frozen VLM)",
       "review": "2026-12-30 원본 JPG 직접 열기·번호 및 캡션 대조"
     }
+  },
+  "2612.46047": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.46047v1/teaser.png",
+      "source": "https://arxiv.org/html/2612.46047v1/teaser.png",
+      "paper_source": "https://arxiv.org/html/2612.46047v1",
+      "caption": "Figure 1 — Overview: tactile pretraining, complementary tactile interfaces and real-world evaluation",
+      "review": "2026-12-31 원본 PNG 직접 열기·번호 및 캡션 대조"
+    },
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.46047v1/pipeline.png",
+      "source": "https://arxiv.org/html/2612.46047v1/pipeline.png",
+      "paper_source": "https://arxiv.org/html/2612.46047v1",
+      "caption": "Figure 2 — TCR-ARM Architecture",
+      "review": "2026-12-31 원본 PNG 직접 열기·번호 및 캡션 대조"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.46047v1/visualization.png",
+      "source": "https://arxiv.org/html/2612.46047v1/visualization.png",
+      "paper_source": "https://arxiv.org/html/2612.46047v1",
+      "caption": "Figure 3 — Representative executions across six contact-rich tasks",
+      "review": "2026-12-31 원본 PNG 직접 열기·번호 및 캡션 대조"
+    },
+    "7": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.46047v1/action_refinement.png",
+      "source": "https://arxiv.org/html/2612.46047v1/action_refinement.png",
+      "paper_source": "https://arxiv.org/html/2612.46047v1",
+      "caption": "Figure 7 — Action refinement: tactile difference maps and gates",
+      "review": "2026-12-31 원본 PNG 직접 열기·번호 및 캡션 대조"
+    }
   }
 }

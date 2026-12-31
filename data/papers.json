@@ -2,6 +2,50 @@
   "last_checked": "2026-11-05T02:00:06Z",
   "papers": [
     {
+      "id": "2612.46047",
+      "slug": "2612.46047",
+      "title": "TCR-ARM: Tactile Context Representation and Action Refinement for Contact-Rich Robotic Manipulation",
+      "authors": [
+        "Shilin Zhu",
+        "Xincheng Yang",
+        "Haonan Jiang",
+        "Hang Sheng",
+        "Jingyi Wu",
+        "Boyan Li",
+        "Qingdong Xu",
+        "Chengpeng Quan",
+        "Zhengxue Cheng",
+        "Daolin Ma"
+      ],
+      "published": "2026-12-29",
+      "updated": "2026-12-29",
+      "abstract": "촉각을 지속적인 상황 문맥과 선택적인 국소 행동 보정으로 분리하고, 비대칭 경로 샘플링으로 두 표현의 독립적인 역할을 학습하는 VLA. 실물 6개 접촉 과제 및 경로별 통제 실험을 분석한다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.46047",
+      "pdf_url": "https://arxiv.org/pdf/2612.46047v1",
+      "project_url": "https://zhushil.github.io/tcrarm/",
+      "primary_category": "vla",
+      "categories": [
+        "vla",
+        "robotics",
+        "wam"
+      ],
+      "tags": [
+        "tactile",
+        "VLA",
+        "route dropout",
+        "V-JEPA",
+        "contact-rich manipulation"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "editorial_verified_2026-12-31",
+      "reading_minutes": 20,
+      "summary_ko": "촉각을 지속적인 상황 문맥과 선택적인 국소 행동 보정으로 분리하고, 비대칭 경로 샘플링으로 두 표현의 독립적인 역할을 학습하는 VLA. 실물 6개 접촉 과제 및 경로별 통제 실험을 분석한다."
+    },
+    {
       "id": "2612.36391",
       "slug": "2612.36391",
       "title": "ForceDuplex: Full-Duplex Force-Aware Robot Agents that Listen, Feel and Revise While Acting",

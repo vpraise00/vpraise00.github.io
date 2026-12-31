@@ -17958,5 +17958,147 @@
         "2612.40558"
       ]
     }
+  },
+  "2612.46047": {
+    "summary_ko": "촉각을 지속적인 상황 문맥과 선택적인 국소 행동 보정으로 분리하고, 비대칭 경로 샘플링으로 두 표현의 독립적인 역할을 학습하는 VLA. 실물 6개 접촉 과제 및 경로별 통제 실험을 분석한다.",
+    "reading_minutes": 20,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2026-12-31",
+    "editorial_published_at": "2026-12-31",
+    "source_scope_ko": "공식 arXiv v1 HTML §1–5, 식 1–9, Tables 1–5, Figures 1–7 캡션 및 Fig.1·2·3·7 실제 PNG 직접 확인. https://arxiv.org/html/2612.46047v1; 제목·저자·2026-12-29 날짜 abs 대조. 독립 Appendix 없음. §4.7의 본문 Table 6 참조는 표시된 Table 4·5와 불일치하여 실제 표 번호를 사용. 별도 PDF 대조 및 독립 재현 없음. arXiv 비독점 배포 라이선스; 원본 원격 인용, 복제 저장 없음.",
+    "review": {
+      "one_line": "촉각을 지속적인 상황 문맥과 선택적인 국소 행동 보정으로 분리하고, 비대칭 경로 샘플링으로 두 표현의 독립적인 역할을 학습하는 VLA. 실물 6개 접촉 과제 및 경로별 통제 실험을 분석한다.",
+      "problem": "카메라에서 같은 위치에 보이는 삽입물이 실제로는 구멍에 진입했거나 모서리에 걸려 있을 수 있다. 기존 VLA는 장면의 의미와 목표 인식에 강하지만 접촉면의 압력 분포나 미끄러짐은 시각에서 간접 추론해야 한다. 촉각 토큰을 VLM에 넣는 방식과 action expert에 보정 신호를 주는 방식은 기존 연구에도 있다. 여기서 중요한 것은 두 경로를 언제, 어떤 해상도로 사용하고 어떤 학습 조건에서 독립적으로 작동하도록 만드는가이다. TacVLA의 contact-aware fusion, TacFiLM의 시각 특징 변조, Dream-Tac의 미래 관측 공동 예측과 달리 이 논문은 compact context와 dense refinement의 비대칭 의존성을 통제한다.",
+      "idea": "시험관 삽입을 생각해 보자. 접촉 직전에는 위치를 맞추는 것이 중요하지만 접촉 후에는 한쪽 가장자리에 걸리는지 알아야 한다. 반대로 삽입 후 놓고 물러날 때 접촉이 없다는 사실 자체는 작업이 진행되었음을 알려주는 중요한 문맥이지만, 센서의 작은 잡음 때문에 손목 경로를 계속 보정할 필요는 없다. Fig.1에서 같은 DINOv3 특징이 압축 문맥과 조밀한 국소 특징으로 갈라진다. Fig.2의 residual은 최종 관절 명령을 직접 더하는 것이 아니라 손목 영상 토큰을 수정한다. 따라서 gate가 낮아도 문맥 토큰은 살아 있다. 이것이 촉각 센서 전체를 켜거나 끄는 방식과의 차이다.",
+      "method": "1. 관측과 행동 공간 (§3.1) — 언어, head 영상, 양손목 영상, 로봇 상태 및 양쪽 촉각 이력을 입력한다. QWen3.5-2B VLM과 연속 action expert의 Mixture-of-Transformers 구조. 양팔 각각 위치 3, 6D 회전, 그리퍼 1로 총 20차원, 40-step chunk. Expert는 prefix를 읽지만 prefix는 noisy action을 읽지 않는다.\n\n2. 공유 촉각 인코더 (Eq.1) — DINOv3 ViT-B/16 초기화, 정책과 공동 최적화. 각 손의 현재 및 과거 3프레임 patch에 상대 시간 embedding을 넣고 현재 프레임 query가 전체 이력에 attention한다. 128×128 입력의 8×8 patch grid를 보존해 양손 128개 dense token D를 만든다. 2×2 pooling 후 2개 Transformer block을 거쳐 양손 32개 compact C로 압축한다. invalid frame/patch는 mask한다.\n\n3. 문맥 경로 (Eq.2) — head visual, C, 언어, 상태, 미래 task query를 VLM prefix로 넣는다. causal attention에서 미래 task token은 앞의 관측을 읽는다. 접촉 분류가 낮아도 유효한 C는 남아 있으므로 접촉 해제나 안정 접촉도 문맥으로 활용 가능하다.\n\n4. 국소 refinement (Eq.3–4) — 정규화된 손목 시각 W를 query로, D를 key/value로 cross-attention. W에서 예측한 sigmoid gate를 token·channel별로 곱하고 W_o로 projection한 뒤 W에 residual을 더한다. W_o는 zero-init, 유효 촉각이 없으면 bypass. 이진 m_r은 학습 경로 가용성, sigmoid는 활성 경로의 보정 강도를 의미한다. gate 입력은 명시적 접촉 label이 아니라 손목 영상이다.\n\n5. 경로 인지 사전학습 (Eq.5) — (m_c,m_r)=(0,0),(1,0),(1,1)을 균등 선택한다. m_r≤m_c로 refinement만 활성인 상태를 배제한다. no-tactile 상태에서는 prefix slot mask, 미래 예측 촉각 조건 zero, refinement off. context-only에서는 문맥으로만 행동을 예측한다. contact loss는 유효 label이 있으면 모든 경로에서 유지된다.\n\n6. 보조 목표 및 flow 학습 (Eq.6–9) — 동결 V-JEPA 2.1로 t+10/20/30/40 head frame 미래 latent를 만든다. 16개 미래 task token과 valid compact hidden의 attention pooling을 사용해 predictor query에 affine modulation (1+γ(c))·LN(q)+β(c)을 적용. 예측 head의 head visual hidden은 detach하고 tactile/future task hidden은 gradient를 유지한다. 각 손 C의 pooled feature에서 contact BCE를 계산. Gaussian ε와 시연 A*의 보간 Aτ=(1−τ)A*+τε, 목표 속도 ε−A*. action masked MSE + λf future masked MSE + λc contact BCE를 최적화한다. λ의 실제 값은 공개 본문에 명시되지 않아 추정하지 않는다.\n\n7. 후학습·실행 (§3.4) — 128과제의 1,500시간(UMI 1,000, 로봇 500)으로 사전학습 후 미포함 대상 과제당 촉각 시연 100개로 두 경로를 켜고 후학습. Action prefix conditioning으로 이미 정해진 앞부분을 조건화하고 suffix에 손실 적용. RTC로 실행과 다음 chunk 예측을 겹치며 요청마다 prefix를 다시 인코딩하고 5회 Euler step(τ=1→0) 동안 KV를 재사용. 배포에서 compact와 gated dense 경로는 유지하고 V-JEPA teacher, future predictor, contact head는 사용하지 않는다.",
+      "findings": "Table 1 — 실물 6과제 전체 평균: 70.3±1.27% vs Dream-Tac 54.4±0.48%. Flexiv Rizon4, 20회/과제/seed, 3 seed, 총 360회/방법. 동일 100개 후학습 시연, 각 baseline 공식 초기 가중치. π0.5 44.4, Fast-WAM 41.1, VLA-JEPA 35.6, RDP 46.9, N0-VTLA 49.4%. 자체 촉각 사전학습 없음 64.4±0.48%. 다른 모델의 초기 데이터는 동일하지 않다.\n\nTable 1 — 과제별 TCR-ARM: 60.0 / 43.3 / 58.3 / 91.7 / 98.3 / 70.0%. 접시 닦기, 피펫 팁 장착, 광학 모듈 삽입, 펜 뚜껑 닫기, 시험관 삽입, 전구 돌려 끼우기 순. Dream-Tac 33.3/23.3/38.3/81.7/91.7/58.3%; 최강 비교군은 과제마다 다를 수 있다.\n\nTable 2 — 경로 및 gate: 41.1 → 46.9 → 59.4 → 70.3%. no tactile / context only / both learned gate no RAT / both + RAT. contact-gated context 43.1, ungated refinement only 38.6, gated refinement only 46.9, fixed gate both 42.2, contact-gated both 52.8, uncertainty-gated both 51.4%. 동일 backbone·데이터 비교를 우선 읽는다.\n\nTable 3 — 경로 결합 분포: 59.4 / 62.8 / 59.7 / 64.7 / 65.6 / 70.3%. full only / whole-modality dropout / refinement-preserving / independent (1/2,1/2) / independent (1/3,2/3) / RAT. 마지막 independent는 주변 dropout 확률을 맞추지만 refinement only가 1/9 발생. RAT +4.7%p는 단순 dropout 빈도만으로 설명하기 어렵다.\n\nFig.4 — 중간 단계 성공률: 85.0% vs dense 73.8%, compact 79.7%. 4과제, 각 20 rollout×4 substage=80 stage 평가/과제. contact BCE 제거 73.1%. 전체 과제 성공률과 분모가 다르며 같은 rollout 내부 stage는 독립이 아니다.\n\nFig.5 — 일반화: 펜 색상/배경 변화 85/85%, 새 종이컵 40%. 정상 펜 조건 90%; Dream-Tac 80→65/70%. 종이컵 무손상 배치에서는 해당 과제 시연 및 후학습 없음, π0.5 10%, N0-VTLA/Dream-Tac 5%. 기하·재질 전반의 OOD 보장은 아니다.\n\nTable 4 / 5 — 미래 예측: 50.8→56.7→63.3%; MSE .534→.421. 4과제 전체 성공률: future loss/head 없음, tactile modulation 없음, 전체. Offline 20 trajectory/과제의 latent MSE. tactile prefix는 modulation 제거 시에도 유지. Fig.6 PCA 시각화는 픽셀 재구성이 아니다.\n\nFig.7 — gate: 무접촉 .08/.08, 정적 .34/.33, 동적 .76/.81. 대표 관측 t,t+1 및 한 rollout의 변화. 5% tactile difference는 분석용 label threshold이지 gate의 직접 제어 입력이 아니다. 집기·삽입 부근에서 RAT의 gate peak가 크지만 일반적인 인과 증거로 과대 해석 금지.",
+      "limitations": "논문은 비공개 또는 상세 공개가 확인되지 않은 1,500시간 corpus의 구성·균형과 optimizer, 학습 step, λf/λc, 센서 샘플링 주기 등 재현에 필요한 일부 조건을 제공하지 않는다. 동일 후학습 데이터라고 해서 모든 baseline의 사전학습 자원까지 통제된 것은 아니다. Table 1의 ±는 seed 간 SD이지 95% CI가 아니다. Fig.4 중간 단계 성공률과 Table 1 전체 작업 완료율을 혼합하면 안 된다. Fig.5 색상/배경 변화는 접촉 역학을 유지한 교란이며 새로운 종이컵 과제 성공률 40%는 제한적이다. Fig.7의 gate는 명시적 힘 제어기가 아니므로 접촉력 한계 또는 안전 보장을 의미하지 않는다. 공식 HTML에 별도 Appendix가 없고 §4.7에서 Table 6이라고 잘못 참조하는 곳은 실제 Table 4·5로 대조했다. 실물 독립 재현·별도 PDF 대조는 하지 않았다.",
+      "questions": [
+        "촉각 문맥과 국소 보정의 의존 구조 자체가 이득의 원인이라면 주변 활성화 빈도를 맞춘 independent dropout보다 RAT가 같은 예산에서 높은 성공률과 안정적인 비접촉 동작을 보일 것이다.",
+        "같은 데이터에서 matched-marginal dropout과 RAT의 차이가 유지되는가?",
+        "센서 결측과 동기 지연에서 문맥과 refinement가 각각 어떻게 반응하는가?"
+      ]
+    },
+    "deep_dive": {
+      "lead": "촉각을 언제 읽을 것인가와 그 정보를 얼마나 움직임에 반영할 것인가를 분리한다. 핵심은 두 해상도, 활성 경로의 조합 분포, 미래 감독의 gradient 설계다.",
+      "pipeline": [
+        {
+          "title": "관측과 행동 공간 (§3.1)",
+          "detail": "언어, head 영상, 양손목 영상, 로봇 상태 및 양쪽 촉각 이력을 입력한다. QWen3.5-2B VLM과 연속 action expert의 Mixture-of-Transformers 구조. 양팔 각각 위치 3, 6D 회전, 그리퍼 1로 총 20차원, 40-step chunk. Expert는 prefix를 읽지만 prefix는 noisy action을 읽지 않는다.",
+          "io": "observation → prefix + action tokens"
+        },
+        {
+          "title": "공유 촉각 인코더 (Eq.1)",
+          "detail": "DINOv3 ViT-B/16 초기화, 정책과 공동 최적화. 각 손의 현재 및 과거 3프레임 patch에 상대 시간 embedding을 넣고 현재 프레임 query가 전체 이력에 attention한다. 128×128 입력의 8×8 patch grid를 보존해 양손 128개 dense token D를 만든다. 2×2 pooling 후 2개 Transformer block을 거쳐 양손 32개 compact C로 압축한다. invalid frame/patch는 mask한다.",
+          "io": "4 frames/side → D128, C32"
+        },
+        {
+          "title": "문맥 경로 (Eq.2)",
+          "detail": "head visual, C, 언어, 상태, 미래 task query를 VLM prefix로 넣는다. causal attention에서 미래 task token은 앞의 관측을 읽는다. 접촉 분류가 낮아도 유효한 C는 남아 있으므로 접촉 해제나 안정 접촉도 문맥으로 활용 가능하다.",
+          "io": "C → VLM prefix"
+        },
+        {
+          "title": "국소 refinement (Eq.3–4)",
+          "detail": "정규화된 손목 시각 W를 query로, D를 key/value로 cross-attention. W에서 예측한 sigmoid gate를 token·channel별로 곱하고 W_o로 projection한 뒤 W에 residual을 더한다. W_o는 zero-init, 유효 촉각이 없으면 bypass. 이진 m_r은 학습 경로 가용성, sigmoid는 활성 경로의 보정 강도를 의미한다. gate 입력은 명시적 접촉 label이 아니라 손목 영상이다.",
+          "io": "W + m_r R(W,D) → action expert"
+        },
+        {
+          "title": "경로 인지 사전학습 (Eq.5)",
+          "detail": "(m_c,m_r)=(0,0),(1,0),(1,1)을 균등 선택한다. m_r≤m_c로 refinement만 활성인 상태를 배제한다. no-tactile 상태에서는 prefix slot mask, 미래 예측 촉각 조건 zero, refinement off. context-only에서는 문맥으로만 행동을 예측한다. contact loss는 유효 label이 있으면 모든 경로에서 유지된다.",
+          "io": "route sample → masked policy"
+        },
+        {
+          "title": "보조 목표 및 flow 학습 (Eq.6–9)",
+          "detail": "동결 V-JEPA 2.1로 t+10/20/30/40 head frame 미래 latent를 만든다. 16개 미래 task token과 valid compact hidden의 attention pooling을 사용해 predictor query에 affine modulation (1+γ(c))·LN(q)+β(c)을 적용. 예측 head의 head visual hidden은 detach하고 tactile/future task hidden은 gradient를 유지한다. 각 손 C의 pooled feature에서 contact BCE를 계산. Gaussian ε와 시연 A*의 보간 Aτ=(1−τ)A*+τε, 목표 속도 ε−A*. action masked MSE + λf future masked MSE + λc contact BCE를 최적화한다. λ의 실제 값은 공개 본문에 명시되지 않아 추정하지 않는다.",
+          "io": "demonstration + future + contact → joint loss"
+        },
+        {
+          "title": "후학습·실행 (§3.4)",
+          "detail": "128과제의 1,500시간(UMI 1,000, 로봇 500)으로 사전학습 후 미포함 대상 과제당 촉각 시연 100개로 두 경로를 켜고 후학습. Action prefix conditioning으로 이미 정해진 앞부분을 조건화하고 suffix에 손실 적용. RTC로 실행과 다음 chunk 예측을 겹치며 요청마다 prefix를 다시 인코딩하고 5회 Euler step(τ=1→0) 동안 KV를 재사용. 배포에서 compact와 gated dense 경로는 유지하고 V-JEPA teacher, future predictor, contact head는 사용하지 않는다.",
+          "io": "noise → 40-step chunk → async execution"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "비대칭 경로 확률",
+          "body": "RAT는 context 2/3, refinement 1/3의 활성 빈도에서 refinement-only를 금지한다. 독립 dropout은 동일 주변 확률에도 1/9의 refinement-only 상태를 만든다.",
+          "watch": "Eq.5, Table 3"
+        },
+        {
+          "title": "두 가지 gate",
+          "body": "이진 mask는 학습 샘플별 연결 여부, 연속 sigmoid는 손목 영상 기반 token/channel 보정 강도다. 접촉 분류 head와 별개다.",
+          "watch": "Eq.3–4, Fig.7"
+        },
+        {
+          "title": "미래 latent 감독",
+          "body": "V-JEPA teacher의 target과 tactile-conditioned predictor를 비교한다. 추론 시 미래 생성이 필요 없다.",
+          "watch": "Eq.6–9, Table 4–5"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 1 — 실물 6과제 전체 평균",
+          "value": "70.3±1.27% vs Dream-Tac 54.4±0.48%",
+          "context": "Flexiv Rizon4, 20회/과제/seed, 3 seed, 총 360회/방법. 동일 100개 후학습 시연, 각 baseline 공식 초기 가중치. π0.5 44.4, Fast-WAM 41.1, VLA-JEPA 35.6, RDP 46.9, N0-VTLA 49.4%. 자체 촉각 사전학습 없음 64.4±0.48%. 다른 모델의 초기 데이터는 동일하지 않다."
+        },
+        {
+          "metric": "Table 1 — 과제별 TCR-ARM",
+          "value": "60.0 / 43.3 / 58.3 / 91.7 / 98.3 / 70.0%",
+          "context": "접시 닦기, 피펫 팁 장착, 광학 모듈 삽입, 펜 뚜껑 닫기, 시험관 삽입, 전구 돌려 끼우기 순. Dream-Tac 33.3/23.3/38.3/81.7/91.7/58.3%; 최강 비교군은 과제마다 다를 수 있다."
+        },
+        {
+          "metric": "Table 2 — 경로 및 gate",
+          "value": "41.1 → 46.9 → 59.4 → 70.3%",
+          "context": "no tactile / context only / both learned gate no RAT / both + RAT. contact-gated context 43.1, ungated refinement only 38.6, gated refinement only 46.9, fixed gate both 42.2, contact-gated both 52.8, uncertainty-gated both 51.4%. 동일 backbone·데이터 비교를 우선 읽는다."
+        },
+        {
+          "metric": "Table 3 — 경로 결합 분포",
+          "value": "59.4 / 62.8 / 59.7 / 64.7 / 65.6 / 70.3%",
+          "context": "full only / whole-modality dropout / refinement-preserving / independent (1/2,1/2) / independent (1/3,2/3) / RAT. 마지막 independent는 주변 dropout 확률을 맞추지만 refinement only가 1/9 발생. RAT +4.7%p는 단순 dropout 빈도만으로 설명하기 어렵다."
+        },
+        {
+          "metric": "Fig.4 — 중간 단계 성공률",
+          "value": "85.0% vs dense 73.8%, compact 79.7%",
+          "context": "4과제, 각 20 rollout×4 substage=80 stage 평가/과제. contact BCE 제거 73.1%. 전체 과제 성공률과 분모가 다르며 같은 rollout 내부 stage는 독립이 아니다."
+        },
+        {
+          "metric": "Fig.5 — 일반화",
+          "value": "펜 색상/배경 변화 85/85%, 새 종이컵 40%",
+          "context": "정상 펜 조건 90%; Dream-Tac 80→65/70%. 종이컵 무손상 배치에서는 해당 과제 시연 및 후학습 없음, π0.5 10%, N0-VTLA/Dream-Tac 5%. 기하·재질 전반의 OOD 보장은 아니다."
+        },
+        {
+          "metric": "Table 4 / 5 — 미래 예측",
+          "value": "50.8→56.7→63.3%; MSE .534→.421",
+          "context": "4과제 전체 성공률: future loss/head 없음, tactile modulation 없음, 전체. Offline 20 trajectory/과제의 latent MSE. tactile prefix는 modulation 제거 시에도 유지. Fig.6 PCA 시각화는 픽셀 재구성이 아니다."
+        },
+        {
+          "metric": "Fig.7 — gate",
+          "value": "무접촉 .08/.08, 정적 .34/.33, 동적 .76/.81",
+          "context": "대표 관측 t,t+1 및 한 rollout의 변화. 5% tactile difference는 분석용 label threshold이지 gate의 직접 제어 입력이 아니다. 집기·삽입 부근에서 RAT의 gate peak가 크지만 일반적인 인과 증거로 과대 해석 금지."
+        }
+      ],
+      "evidence_note": "공식 arXiv v1 HTML §1–5, 식 1–9, Tables 1–5, Figures 1–7 캡션 및 Fig.1·2·3·7 실제 PNG 직접 확인. https://arxiv.org/html/2612.46047v1; 제목·저자·2026-12-29 날짜 abs 대조. 독립 Appendix 없음. §4.7의 본문 Table 6 참조는 표시된 Table 4·5와 불일치하여 실제 표 번호를 사용. 별도 PDF 대조 및 독립 재현 없음. arXiv 비독점 배포 라이선스; 원본 원격 인용, 복제 저장 없음.",
+      "comparison": "SuTaR (2612.40558)는 행동 예측 오차를 줄이는 중간 특징 residual의 후보를 만들어 촉각에 명시적 감독을 부여한다. TCR-ARM은 두 경로를 함께 학습하고 wrist visual token의 gate 및 비대칭 dropout을 비교한다. 다른 robot·task 조건의 성공률을 순위로 비교하지 않는다.",
+      "reading_guide": [
+        "Fig.1에서 문제와 데이터 범위를 파악한다.",
+        "Fig.2와 식 1–9에서 추론에 남는 모듈과 학습 전용 모듈을 구분한다.",
+        "Table 1–3의 전체 성공률과 Fig.4의 중간 단계 평가를 분리한다.",
+        "Fig.7에서 gate의 입력 및 분석용 contact label을 혼동하지 않는다."
+      ],
+      "replication": {
+        "hypothesis": "촉각 문맥과 국소 보정의 의존 구조 자체가 이득의 원인이라면 주변 활성화 빈도를 맞춘 independent dropout보다 RAT가 같은 예산에서 높은 성공률과 안정적인 비접촉 동작을 보일 것이다.",
+        "setup": "공개 코드 및 128과제 corpus의 정확한 분할·손실 계수·센서 캘리브레이션을 저자 자료에서 확인 후 재현한다. 우선 100개 대상 시연을 episode 단위로 고정하고 6개 과제 동일 20 초기 상태×3 training seed를 사용한다. 각 seed에서 모든 방법의 환경 초기화와 작업 성공 기준을 짝짓는다. 원 논문과 같은 데이터가 확보되지 않으면 소규모 대체 실험으로 별도 표시한다.",
+        "baselines": "동일 backbone에서 context only, dense only, both fixed/learned gate, full only, whole-modality, independent matched marginals, RAT; 이후 compact/dense 교차, 미래 modulation 및 contact loss 각각 제거. SuTaR의 행동 residual 감독과 비교할 때는 사전학습·action space·센서·시연 수를 일치시킨다.",
+        "metrics": "6개 과제 전체 성공률과 per-seed SD, paired bootstrap CI, 삽입 단계별 진행률, 최대 접촉력/미끄러짐/손상, 무접촉 시 gate와 경로 흔들림, latency P50/P95, latent MSE 및 센서 결측률별 성능. stage 관측의 상관관계를 bootstrap 단위에 반영한다.",
+        "risks": "촉각 카메라의 오염·시간 동기 오류 및 손목 영상과 센서의 지연을 별도로 교란한다. 안전 관련 실제 실험은 하드웨어 제한과 감독을 유지한다. 미공개 하이퍼파라미터를 원 논문 값처럼 쓰지 않는다."
+      },
+      "related": [
+        "2612.40558",
+        "2612.36753"
+      ]
+    }
   }
 }

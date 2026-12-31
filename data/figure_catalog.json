@@ -3694,5 +3694,58 @@
         ]
       }
     ]
+  },
+  "2612.46047": {
+    "heading": "TCR-ARM — 원문 Figure 해설",
+    "intro": "Zhu et al. (2026), https://arxiv.org/html/2612.46047v1. 원본 PNG 원격 인용, 변경/복제 없음.",
+    "figures": [
+      {
+        "number": 1,
+        "placement": "idea",
+        "reading_title": "촉각의 두 역할을 분리하는 전체 구상",
+        "verified_caption": "Figure 1 — Overview: tactile pretraining, complementary tactile interfaces and real-world evaluation",
+        "context": "왼쪽은 UMI/로봇 데이터, 가운데는 DINOv3에서 두 갈래로 나가는 정보, 오른쪽은 실물 장면과 비교 막대다. 보정 gate가 닫혀도 문맥은 유지된다.",
+        "steps": [
+          "데이터 1,500시간의 구성은 §3.4와 대조한다.",
+          "압축 문맥과 dense refinement의 화살표를 구별한다.",
+          "막대는 Table 1의 평균이며 그림 자체가 재현 결과는 아니다."
+        ]
+      },
+      {
+        "number": 2,
+        "placement": "method",
+        "reading_title": "QWen prefix, action expert와 미래 감독의 gradient 경로",
+        "verified_caption": "Figure 2 — TCR-ARM Architecture",
+        "context": "아래의 공유 DINOv3 출력이 temporal aggregation 이후 compact branch와 dense branch로 분기한다. 보라색 future token과 AdaNorm은 위쪽 예측 head를 조건화하며 미래 인코더는 동결이다. Action expert는 wrist visual residual과 noisy action을 받는다.",
+        "steps": [
+          "좌측 compact token과 contact loss 연결을 확인한다.",
+          "오른쪽 gate는 행동 자체가 아니라 wrist token을 수정한다.",
+          "상단 미래 감독 모듈은 배포에서 비활성이다."
+        ]
+      },
+      {
+        "number": 3,
+        "placement": "findings",
+        "reading_title": "실물 접촉 과제 여섯 종류의 대표 실행",
+        "verified_caption": "Figure 3 — Representative executions across six contact-rich tasks",
+        "context": "각 행의 영상은 광학 모듈, 피펫 팁, 시험관, 접시, 펜, 전구 과제의 대표 시점이며 붉은 사각형은 확대 접촉 영역을 가리킨다. 파란 촉각 inset으로 시각상 유사한 접촉을 구별하는 단서를 볼 수 있다.",
+        "steps": [
+          "Table 1의 과제별 수치와 그림의 행 순서가 다름을 확인한다.",
+          "대표 성공 장면을 모든 trial의 성공으로 해석하지 않는다."
+        ]
+      },
+      {
+        "number": 7,
+        "placement": "findings",
+        "reading_title": "무접촉·정적·동적 접촉에 따른 gate 차이",
+        "verified_caption": "Figure 7 — Action refinement: tactile difference maps and gates",
+        "context": "왼쪽 세 행에서 gate가 .08/.08, .34/.33, .76/.81로 변한다. 오른쪽 곡선은 grasp, insertion, release 구간을 지나는 한 rollout이며 5%는 분석 label 경계다.",
+        "steps": [
+          "왼쪽 축 tactile difference와 오른쪽 축 gate를 구분한다.",
+          "RAT와 w/o RAT의 접촉 내부 변화폭을 비교한다.",
+          "낮은 gate가 문맥 삭제나 안전 정지를 뜻하지 않음을 확인한다."
+        ]
+      }
+    ]
   }
 }
