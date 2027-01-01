@@ -2,6 +2,54 @@
   "last_checked": "2026-11-05T02:00:06Z",
   "papers": [
     {
+      "id": "2612.48815",
+      "slug": "2612.48815",
+      "title": "Dual-Sim: Interlocked Physical-Generative World Simulator for Robotic Manipulation",
+      "authors": [
+        "Chen Gao",
+        "Ke Jin",
+        "Yuhang Zheng",
+        "Xiangrun Meng",
+        "Tianye Zhou",
+        "Zekai Huang",
+        "Jiayi Luo",
+        "Jingxiang Guo",
+        "Weize Li",
+        "Yujie Zang",
+        "Wei Huang",
+        "Xiaobin Hu",
+        "Yue Liao",
+        "Shuicheng Yan"
+      ],
+      "published": "2026-12-30",
+      "updated": "2026-12-30",
+      "abstract": "로봇의 관절 운동은 물리 시뮬레이터에서 얻고, 물체와의 상호작용·실사 외관·실제 상태의 보정은 생성 모델에 맡긴다. 두 모델을 조건부 운송의 출발점으로 결합하여 영상과 상태를 동시에 예측하고 정책 평가 및 학습 데이터 생성에 활용한다.",
+      "arxiv_categories": [
+        "cs.RO",
+        "cs.CV"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.48815",
+      "pdf_url": "https://arxiv.org/pdf/2612.48815v1",
+      "project_url": "https://dual-sim-project.github.io/",
+      "primary_category": "wam",
+      "categories": [
+        "wam",
+        "robotics"
+      ],
+      "tags": [
+        "world simulator",
+        "conditional transport",
+        "flow matching",
+        "policy evaluation",
+        "sim-to-real"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "arxiv",
+      "reading_minutes": 19,
+      "summary_ko": "로봇의 관절 운동은 물리 시뮬레이터에서 얻고, 물체와의 상호작용·실사 외관·실제 상태의 보정은 생성 모델에 맡긴다. 두 모델을 조건부 운송의 출발점으로 결합하여 영상과 상태를 동시에 예측하고 정책 평가 및 학습 데이터 생성에 활용한다."
+    },
+    {
       "id": "2612.49157",
       "slug": "2612.49157",
       "title": "AnthroVLA: Towards Human-Like Whole-Body Intelligence",

@@ -121,9 +121,10 @@
     "2612.44319",
     "2612.36391",
     "2612.46047",
-    "2612.49157"
+    "2612.49157",
+    "2612.48815"
   ],
-  "note_ko": "AnthroVLA 공식 HTML·Appendix 및 실제 Figure 대조 후 승인",
+  "note_ko": "Dual-Sim 공식 HTML 본문·부록·그림·표 검증 및 한국어 심층 해설 승인",
   "updated_at": "2027-01-01",
-  "note": "Source-crosschecked 2612.49157 v1 HTML, appendix and original figures"
+  "note": "Dual-Sim v1 source-reviewed editorial approval"
 }
