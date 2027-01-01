@@ -3839,5 +3839,78 @@
         "verified_caption": "Figure 4 — AGIBOT 데이터에서 동일한 입력을 사용한 여러 simulator의 예측 장면 비교(편집 요약)."
       }
     ]
+  },
+  "2612.48670": {
+    "heading": "ICLDuo — 원문 Figure 해설",
+    "intro": "Wei et al., ICLDuo (arXiv:2612.48670 v1), CC BY 4.0. 원본 PNG URL 직접 인용. 캡션은 원문 내용의 한국어 편집 요약이다.",
+    "figures": [
+      {
+        "number": 1,
+        "placement": "idea",
+        "reading_title": "영상 인터페이스를 갖는 이중 시스템",
+        "context": "시연을 현재 로봇 장면의 reference로 바꾼 후 실제 최신 관측으로 행동을 생성한다. 오른쪽의 수치는 각 벤치마크의 별도 평가다.",
+        "steps": [
+          "각 구조에서 시연 정보가 어떤 형식으로 execution policy로 전달되는지 확인한다.",
+          "참조 영상은 한 번 생성되는 점을 확인한다."
+        ],
+        "verified_caption": "Figure 1 — 직접 정책, agent 기반 방식, ICLDuo 구조 및 실험 성공률 비교(원문 캡션의 한국어 요약)."
+      },
+      {
+        "number": 2,
+        "placement": "idea",
+        "reading_title": "같은 장면에서 다른 행동이 필요한 SceneDuo",
+        "context": "병 두 개 중 하나만 선택하거나 양팔 대신 왼팔을 선택하는 예는 초기 scene이 행동을 완전히 지정하지 못함을 보여준다.",
+        "steps": [
+          "같은 초기 사진의 두 과제를 비교한다.",
+          "행동 종류·물체·배치 목표와 접촉 변화의 의미를 구분한다."
+        ],
+        "verified_caption": "Figure 2 — 초기 장면을 공유하는 다양한 과제 및 속성별 데이터 분포(한국어 요약)."
+      },
+      {
+        "number": 3,
+        "placement": "method",
+        "reading_title": "Brain과 Act의 학습·추론 구조",
+        "context": "Brain은 human latent와 noisy robot latent를 결합한다. Act는 reference 특징과 최신 관측을 읽고 video/action DiT를 통해 행동을 생성한다.",
+        "steps": [
+          "위쪽의 두 conditioning 경로를 Eq. 3–4와 연결한다.",
+          "아래쪽 video token에서 action DiT로 이어지는 경로를 본다.",
+          "오른쪽의 모듈별 학습 데이터와 새 관측 feedback을 구분한다."
+        ],
+        "verified_caption": "Figure 3 — Brain 참조 생성, Act의 관측 기반 영상·행동 공동 예측, 데이터의 독립적 확장(한국어 요약)."
+      },
+      {
+        "number": 4,
+        "placement": "findings",
+        "reading_title": "스테이플러 조작의 의도 차이",
+        "context": "사람 시연, Zero-WAM, ICLDuo의 대표 수행을 나열한다. 물체 자체를 들어 패드로 옮기는 동작이 목적이다.",
+        "steps": [
+          "물체의 위치 변화와 그리퍼의 이동을 따로 추적한다.",
+          "대표 사례와 Table 1의 평균 성공률을 혼동하지 않는다."
+        ],
+        "verified_caption": "Figure 4 — 시뮬레이션 Move Stapler Pad 과제 정성 비교(한국어 요약)."
+      },
+      {
+        "number": 6,
+        "placement": "findings",
+        "reading_title": "성공 지표가 실제 의도와 불일치하는 사례",
+        "context": "위쪽 정상 수행과 아래쪽 비의도적 수행 모두 simulator 성공으로 기록된다. 평가 신뢰성을 따로 검증해야 한다.",
+        "steps": [
+          "두 사례의 접촉 위치와 문 열림 결과를 비교한다.",
+          "아래쪽의 Actually 실패 표기를 확인한다."
+        ],
+        "verified_caption": "Figure 6 — 의도하지 않은 접촉으로 전자레인지 문을 열어 simulator 성공이 발생하는 사례(한국어 요약)."
+      },
+      {
+        "number": 7,
+        "placement": "findings",
+        "reading_title": "실제 로봇의 목표 구획 grounding",
+        "context": "사람은 특정 물체를 정해진 구획에 놓는다. 비교 그림은 물체 선택뿐 아니라 구획 대응이 정확해야 함을 보여준다.",
+        "steps": [
+          "사람 영상의 목표 구획을 찾는다.",
+          "두 로봇의 최종 물체 배치 위치를 비교한다."
+        ],
+        "verified_caption": "Figure 7 — Selective Object Placement 실제 로봇 수행의 정성 비교(한국어 요약)."
+      }
+    ]
   }
 }

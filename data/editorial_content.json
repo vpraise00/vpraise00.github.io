@@ -18372,5 +18372,142 @@
         "2612.49157"
       ]
     }
+  },
+  "2612.48670": {
+    "summary_ko": "인간 시연을 현재 로봇 장면에 맞는 참조 영상으로 번역하는 Brain과, 참조 영상 및 새 관측으로 미래 영상과 행동 청크를 공동 예측하는 Act를 분리한다. 장면이 같은 서로 다른 과제로 구성한 SceneDuo를 통해 시연 자체를 읽게 하고 데이터 확장을 모듈별로 수행한다.",
+    "reading_minutes": 19,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2027-01-01",
+    "editorial_published_at": "2027-01-01",
+    "source_scope_ko": "공식 arXiv v1 HTML §1–6 및 Eq. 1–8, Tables 1–6, Figure 1·2·3·4·6·7 원본 PNG 대조. 15쪽 공식 PDF 주요 실험 및 마지막 페이지 교차 확인. 별도 Appendix는 공개 v1에 없음.",
+    "review": {
+      "one_line": "인간 시연을 현재 로봇 장면에 맞는 참조 영상으로 번역하는 Brain과, 참조 영상 및 새 관측으로 미래 영상과 행동 청크를 공동 예측하는 Act를 분리한다. 장면이 같은 서로 다른 과제로 구성한 SceneDuo를 통해 시연 자체를 읽게 하고 데이터 확장을 모듈별로 수행한다.",
+      "problem": "새 조작 과제를 텍스트만으로 설명하면 물체 선택과 위치뿐 아니라 접촉 순서, 물체 궤적, 손의 역할 등을 정확히 표현하기 어렵다. 인간 영상을 직접 행동으로 변환하는 정책은 사람 손과 로봇 그리퍼의 운동학 차이 및 서로 다른 장면의 물체 대응을 동시에 해결해야 하고, 사람 영상·로봇 영상·행동이 정렬된 데이터가 필요하다. 특히 학습 시 초기 로봇 장면이 과제와 강하게 연결되면 정책이 시연을 무시하는 shortcut을 배울 수 있다. 반대로 영상 해석을 언어 또는 waypoint로 축약하는 agent 구조는 복잡한 상호작용의 정보를 버릴 수 있다. 이 연구는 영상 자체를 두 모듈 사이의 인터페이스로 삼아 이러한 문제를 줄인다.",
+      "idea": "탁자에 빨간 병과 녹색 병이 같은 위치에 놓여 있다. 첫 시연은 두 병을 모두 들고, 두 번째 시연은 오른쪽 병만 든다. 초기 사진만 보면 어느 과제인지 알 수 없다. Brain은 시연에 나타난 선택을 읽고 현재 로봇 탁자에서 그 동작을 수행하는 미래 참조 영상을 만든다. Act는 이 영상을 보고 한 번에 전체 관절 시퀀스를 계산하는 대신, 실제 로봇의 최신 관측을 입력으로 받아 다음 행동 청크를 생성한다. 물체를 조금 놓쳤다면 다음 재계획으로 수정할 가능성이 있지만 Brain이 처음부터 잘못된 병을 선택했으면 참조가 고정되어 있으므로 Act만으로 의도를 고치기 어렵다. Figure 1과 Figure 2가 이 설계와 데이터의 인과적 동기를 보여준다.",
+      "method": "SceneDuo: 동일 초기 장면, 서로 다른 과제\nRoboTwin에서 같은 random seed로 배치·카메라·초기 상태를 공유하면서 물체 선택, 행동 종류, 정렬·방향, 접촉 패턴, 팔 선택, 배치 목표, 순서를 바꾼다. 각 variant의 scripted policy와 성공 조건으로 유효 궤적을 선택하고 replay 성공도 재검증한다. 사람 시연은 초기 프레임을 사람 장면으로 편집하고 image-to-video 모델 및 동작 설명으로 합성한 후 일관성과 물리적 개연성을 검토한다. 과제 variant 수준에서 로봇 영상과 매칭하며 프레임 단위 행동 대응은 필요하지 않다.\n\nBrain 입력: 시연 latent와 초기 로봇 프레임\nWan2.2-TI2V-5B에서 초기화한다. 목표 영상 길이 T에 맞춰 인간 시연을 리샘플링하고 동결 VAE로 인코딩한다. 로봇의 첫 관측 latent는 고정하고 나머지 로봇 시점은 잡음 상태로 만든다. 인간 latent를 로봇 latent와 채널 축에서 결합한 후 1×1×1 convolution으로 DiT 입력 폭에 맞춘다. 초기 convolution은 로봇 채널을 복사하고 인간 채널 가중치를 0으로 두어 pretrained 입력을 보존한다(Eq. 3).\n\nBrain의 의미 조건과 flow matching\n동결 DINOv2의 각 시연 프레임 patch를 공간 pooling하고 2층 MLP로 투영한다. 매 4번째 DiT block 후 robot token이 query, 인간 특징이 key/value인 residual cross-attention을 추가한다. 공간·시간 rotary embedding과 zero-initialized 출력 projection을 사용한다. Eq. 5–6의 잡음 레벨 σ에서 zσ=(1−σ)z+σε이고 정답 속도는 ε−z이다. 첫 프레임 이후 latent에 noise-weighted MSE를 적용한다. 길이는 시연/로봇 영상 길이 또는 과제별 평균에서 정해 jitter 및 지원 길이로 조정한다.\n\nAct 학습: 영상과 행동의 공동 예측\nWan2.2 기반 video DiT와 random-init action DiT를 결합한다. 학습 시 전체 실제 로봇 trajectory 영상을 reference로 사용하고, 그 trajectory에서 시작 시각 t의 local window 및 동기화 행동 청크를 자른다. 첫 영상 latent는 clean 관측으로 고정한다. 참조 영상 DINOv2 특징은 video DiT에 전달하며 action token은 self-attention 및 noise embedding으로 AdaLN한 query를 통해 중간 video token을 읽는다(Eq. 7). 따라서 행동 쪽에서 현재 관측과 시연 의도를 함께 이용한다.\n\n공동 목적함수와 모듈별 데이터\n두 branch가 같은 σ를 사용하지만 Gaussian 잡음은 독립 샘플링한다. 영상은 속도로부터 복원한 clean latent의 MSE, 행동은 정규화된 action chunk의 속도 MSE를 사용한다(Eq. 8). 영상 loss는 첫 시점 이후, action loss는 valid 요소만 평균하며 가중치는 각각 10과 1이다. VAE·DINOv2는 동결. Brain은 HumanGen 및 SceneDuo의 영상 쌍, 256×320 입력, global batch 8을 사용한다. Act는 SceneDuo와 InternData-A1, AgiBot World, RoboCOIN, RoboMIND의 양팔 궤적 146시간으로 사전학습하며 batch 256, h=36, action dimension 16이다. H100에서 두 모듈을 학습하지만 총 GPU 수·실행 시간은 본문에 제시되지 않았다.\n\n배포: 한 번 번역하고 매 청크 다시 관측\nBrain은 H와 초기 관측 o0로 Gaussian noise를 denoise하여 현재 로봇 장면에 맞춘 참조 영상을 한 번 생성한다. 참조는 episode 내 고정된다. Act는 매 재계획 단계에 참조와 최신 o_t를 사용해 미래 영상과 action chunk를 공동 생성하고 행동을 실행한 뒤 새 관측을 얻는다(Eq. 1–2, Fig. 3). 전체 reference를 inverse dynamics로 한 번 변환하는 open-loop 방식과 달리 closed-loop feedback을 사용한다. 참조 자체의 재생성이나 별도의 성공 검증 모듈이 실험에 포함되었다고 해석하지 않는다.",
+      "findings": "§3 — SceneDuo 규모: 2,058 robot trajectories, 370,445 observation-action steps, 724 synthetic human videos\n27 RoboTwin 원 과제에서 47 variant, variant별 20–50 trajectory. 577 shared-scene group과 1,037 unordered behavior pair(추가 prop 필요 variant 및 원 RoboTwin trajectory 제외). 합성 인간 영상은 33 variant를 덮으며 해당 variant의 로봇 trajectory는 1,505개. 사람/로봇의 실제 동기화 시연 수로 오해하지 않는다.\n\nTable 1 — 미학습 RoboTwin 과제: 60.05±2.94% vs Zero-WAM 46.95±0.72%\n43 학습 과제로 Act 후학습, 7 held-out 과제는 양쪽 모듈의 robot-specific pretraining과 RoboTwin post-training에서 제외, 과제당 100 episode. Brain은 pretrained weight를 그대로 사용. Wan-Action 10.98±1.07%, LingBot-VA 17.45±1.40%. 비교군 수치는 Zero-WAM에서 인용되었으며 앞의 두 모델은 언어, Zero-WAM과 ICLDuo는 인간 영상 조건이다. 13.10%p 개선은 macro average.\n\nTable 1 — 과제별 장단점: Move Stapler Pad 97.33%, Place Object Scale 69.00%, Stamp Seal 90.00%\nZero-WAM은 각각 69.14/24.67/47.00%. Place Bread Basket 59.33 vs 35.00%, Place Empty Cup 79.33 vs 84.87%, Open Microwave 25.33 vs 59.00%, Stack Blocks Three 0 vs 9%. 7개 중 4개에서 우수; 전체 과제의 일관된 향상이 아니다.\n\nTable 2 — 실제 R1 Lite 로봇: 선택 배치 73.3%, 그리기 46.7%, 블록 정렬 66.7%\n과제별 adaptation 시연 205/202/66개, 동일 robot demonstrations로 각 정책 적응 후 동일 held-out configuration에서 방법·과제별 30 trials. Zero-WAM 33.3/36.7/33.3%, π0.5 26.7/16.7/0%, π0.5-video 0/6.7/0%. ICLDuo 실행 step 121/154/130, Zero-WAM 135/138/162; 그리기는 성공률은 높지만 step 수는 더 많다. 그림은 모양과 stroke 순서를 함께 평가한다.\n\nTable 3 — Act에 전달되는 조건의 비교: Text 4%, Human Demo 9%, Agent 0%, Brain reference 53%, GT robot reference 63%\n7 unseen RoboTwin tasks, Act의 robot-specific pretraining을 제외한 설정. Agent는 논문이 시험한 특정 생성 조건이며 모든 agent의 능력을 대표하지 않는다. GT 참조 대비 10%p 격차는 참조 품질 개선 여지를 보여주나 GT에서도 적층은 0%다. 본문 HTML 내부 링크 표기 오류는 PDF와 실제 Table 3 캡션으로 대조.\n\nTable 4 — 모듈 pretraining ablation: None 31%, Act only 32%, Brain only 53%, Both 60%\nrobot-specific pretraining 제외 variant는 43개 학습 과제에서 학습한다. Brain 사전학습이 큰 폭의 평균 이득을 보였고 Act를 더했을 때 7%p 추가 향상. Place Object Scale은 Brain only 73% vs Both 69%로 단조 개선이 아니다. Table 1의 소수점 평균과 Table 4의 정수값을 구분.\n\nTable 5 — Brain 시연 주입 방식: FVD 180.63→166.16→165.29, Intent Score 55.4→58.1→60.3\njoint attention, channel concat, channel concat+DINOv2 cross-attention 순. 동일 Wan 초기화, RoboTwin split 및 robot-specific pretraining 제외. PSNR 14.40/14.80/14.91, SSIM .785/.791/.789, LPIPS .325/.308/.307. Intent Score는 저자가 GPT-6로 평가한 의도 일치 점수이며 실제 조작 성공률이나 독립적 인간 평가가 아니다. SSIM은 단순 concat이 근소하게 높다.\n\nFigure 6 — 성공 판정의 한계: 시뮬레이터 성공과 의도 일치가 서로 다를 수 있음\n전자레인지 문이 손잡이 이외의 위치에서 접촉해 열려도 simulator success가 발생하는 사례. 두 모델에 이런 사례가 있었다. Stack Blocks Three는 Brain이 올바른 순서를 생성한 뒤 Act가 마지막 블록을 올리며 기존 블록을 넘어뜨리는 실패가 보고된다. 참조 영상은 head-camera view뿐이라는 저자의 한계 분석과 연결된다.",
+      "limitations": "참조 영상이 episode에서 고정되므로 큰 환경 변화나 잘못된 의도를 재번역하지 않는다. Act는 학습 시 실제 trajectory 전체를 참조하지만 추론에서는 생성 reference를 받으므로 분포 차이가 있다. 이는 hallucination이 접촉 제어로 전달되는 위험을 만든다. 사람 시연의 상당 부분이 합성이며, 현실의 다양한 관찰자·손 형태·촬영 시점에 대한 일반화와 독립적인 실제 사람 데이터 효과는 별도로 확인해야 한다. 비교군의 입력 모달리티와 기존 논문에서 가져온 수치가 다르므로 데이터량·모델 크기·계산량의 동일 통제를 의미하지 않는다. 실제 실험은 특정 세 과제와 30회 trial이며 학습 시연이 있어 범용 zero-shot 로봇으로 해석할 수 없다. 논문 공개 v1 HTML 및 15쪽 PDF에는 별도 Appendix가 없다. 제공되지 않은 상세 추론 지연, 총 학습 GPU 시간, 일부 seed 수 등을 추정하지 않았다.",
+      "questions": [
+        "같은 초기 장면에서 reference를 바꾸는 counterfactual 평가로 시연 무시 shortcut을 얼마나 검출할 수 있는가?",
+        "생성 참조에 접촉 오류를 주입할 때 Act가 실제 관측으로 어느 정도 회복하는가?",
+        "참조를 재생성하거나 깊이 및 손목 시점을 추가할 때 성능과 지연은 어떻게 달라지는가?"
+      ]
+    },
+    "deep_dive": {
+      "lead": "이 연구의 중요성은 거대한 하나의 모델로 사람 행동을 로봇 행동으로 직접 번역하는 대신, 목표 시각화를 독립적인 학습 가능한 인터페이스로 설계한 데 있다. 모듈별 데이터 요구가 달라지며 참조 영상의 오류를 별도로 조사할 수 있다.",
+      "pipeline": [
+        {
+          "title": "SceneDuo: 동일 초기 장면, 서로 다른 과제",
+          "detail": "RoboTwin에서 같은 random seed로 배치·카메라·초기 상태를 공유하면서 물체 선택, 행동 종류, 정렬·방향, 접촉 패턴, 팔 선택, 배치 목표, 순서를 바꾼다. 각 variant의 scripted policy와 성공 조건으로 유효 궤적을 선택하고 replay 성공도 재검증한다. 사람 시연은 초기 프레임을 사람 장면으로 편집하고 image-to-video 모델 및 동작 설명으로 합성한 후 일관성과 물리적 개연성을 검토한다. 과제 variant 수준에서 로봇 영상과 매칭하며 프레임 단위 행동 대응은 필요하지 않다.",
+          "io": "공유 초기 scene + variant → human/robot video 및 robot action"
+        },
+        {
+          "title": "Brain 입력: 시연 latent와 초기 로봇 프레임",
+          "detail": "Wan2.2-TI2V-5B에서 초기화한다. 목표 영상 길이 T에 맞춰 인간 시연을 리샘플링하고 동결 VAE로 인코딩한다. 로봇의 첫 관측 latent는 고정하고 나머지 로봇 시점은 잡음 상태로 만든다. 인간 latent를 로봇 latent와 채널 축에서 결합한 후 1×1×1 convolution으로 DiT 입력 폭에 맞춘다. 초기 convolution은 로봇 채널을 복사하고 인간 채널 가중치를 0으로 두어 pretrained 입력을 보존한다(Eq. 3).",
+          "io": "H, o0, noisy future → channel-concatenated latent"
+        },
+        {
+          "title": "Brain의 의미 조건과 flow matching",
+          "detail": "동결 DINOv2의 각 시연 프레임 patch를 공간 pooling하고 2층 MLP로 투영한다. 매 4번째 DiT block 후 robot token이 query, 인간 특징이 key/value인 residual cross-attention을 추가한다. 공간·시간 rotary embedding과 zero-initialized 출력 projection을 사용한다. Eq. 5–6의 잡음 레벨 σ에서 zσ=(1−σ)z+σε이고 정답 속도는 ε−z이다. 첫 프레임 이후 latent에 noise-weighted MSE를 적용한다. 길이는 시연/로봇 영상 길이 또는 과제별 평균에서 정해 jitter 및 지원 길이로 조정한다.",
+          "io": "시연 특징·latent·σ → robot reference velocity"
+        },
+        {
+          "title": "Act 학습: 영상과 행동의 공동 예측",
+          "detail": "Wan2.2 기반 video DiT와 random-init action DiT를 결합한다. 학습 시 전체 실제 로봇 trajectory 영상을 reference로 사용하고, 그 trajectory에서 시작 시각 t의 local window 및 동기화 행동 청크를 자른다. 첫 영상 latent는 clean 관측으로 고정한다. 참조 영상 DINOv2 특징은 video DiT에 전달하며 action token은 self-attention 및 noise embedding으로 AdaLN한 query를 통해 중간 video token을 읽는다(Eq. 7). 따라서 행동 쪽에서 현재 관측과 시연 의도를 함께 이용한다.",
+          "io": "reference·current observation·noisy actions → future video/action velocities"
+        },
+        {
+          "title": "공동 목적함수와 모듈별 데이터",
+          "detail": "두 branch가 같은 σ를 사용하지만 Gaussian 잡음은 독립 샘플링한다. 영상은 속도로부터 복원한 clean latent의 MSE, 행동은 정규화된 action chunk의 속도 MSE를 사용한다(Eq. 8). 영상 loss는 첫 시점 이후, action loss는 valid 요소만 평균하며 가중치는 각각 10과 1이다. VAE·DINOv2는 동결. Brain은 HumanGen 및 SceneDuo의 영상 쌍, 256×320 입력, global batch 8을 사용한다. Act는 SceneDuo와 InternData-A1, AgiBot World, RoboCOIN, RoboMIND의 양팔 궤적 146시간으로 사전학습하며 batch 256, h=36, action dimension 16이다. H100에서 두 모듈을 학습하지만 총 GPU 수·실행 시간은 본문에 제시되지 않았다.",
+          "io": "paired videos / video-action trajectories → 별도 모듈 학습"
+        },
+        {
+          "title": "배포: 한 번 번역하고 매 청크 다시 관측",
+          "detail": "Brain은 H와 초기 관측 o0로 Gaussian noise를 denoise하여 현재 로봇 장면에 맞춘 참조 영상을 한 번 생성한다. 참조는 episode 내 고정된다. Act는 매 재계획 단계에 참조와 최신 o_t를 사용해 미래 영상과 action chunk를 공동 생성하고 행동을 실행한 뒤 새 관측을 얻는다(Eq. 1–2, Fig. 3). 전체 reference를 inverse dynamics로 한 번 변환하는 open-loop 방식과 달리 closed-loop feedback을 사용한다. 참조 자체의 재생성이나 별도의 성공 검증 모듈이 실험에 포함되었다고 해석하지 않는다.",
+          "io": "reference + live o_t → chunk → robot → o_next"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "초기 scene shortcut의 제거",
+          "body": "같은 초기 사진으로 서로 다른 정답 행동을 만들면 initial observation만으로는 과제를 구별할 수 없다. SceneDuo의 shared-scene group을 train/eval 그룹 단위로 관리하는 것은 시연 이해의 중요한 조건이다.",
+          "watch": "Figure 2, §3의 577 groups와 1,037 pairs"
+        },
+        {
+          "title": "두 종류의 시각적 조건",
+          "body": "채널 결합은 시간축에서 동일한 길이로 조정된 VAE latent를 직접 전달한다. DINOv2 cross-attention은 로봇 토큰의 query에 인간 영상의 의미 단서를 제공한다. 둘의 결합은 시연의 동작 의도를 보존하기 위한 설계이며 정확한 사람-로봇 관절 매핑이 아니다.",
+          "watch": "Figure 3(a), Eq. 3–6, Table 5"
+        },
+        {
+          "title": "정적 참조와 동적 관측의 역할 구분",
+          "body": "Brain 참조는 목표를 구체화하고 Act의 미래 예측은 현재의 실행 결과에 반응한다. 한 번 생성한 계획과 계속 업데이트되는 관측을 분리하면 저수준 오류는 수정할 수 있지만 잘못된 고수준 의도는 남을 수 있다.",
+          "watch": "Figure 3(b), Eq. 7–8, Figure 6"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "§3 — SceneDuo 규모",
+          "value": "2,058 robot trajectories, 370,445 observation-action steps, 724 synthetic human videos",
+          "context": "27 RoboTwin 원 과제에서 47 variant, variant별 20–50 trajectory. 577 shared-scene group과 1,037 unordered behavior pair(추가 prop 필요 variant 및 원 RoboTwin trajectory 제외). 합성 인간 영상은 33 variant를 덮으며 해당 variant의 로봇 trajectory는 1,505개. 사람/로봇의 실제 동기화 시연 수로 오해하지 않는다."
+        },
+        {
+          "metric": "Table 1 — 미학습 RoboTwin 과제",
+          "value": "60.05±2.94% vs Zero-WAM 46.95±0.72%",
+          "context": "43 학습 과제로 Act 후학습, 7 held-out 과제는 양쪽 모듈의 robot-specific pretraining과 RoboTwin post-training에서 제외, 과제당 100 episode. Brain은 pretrained weight를 그대로 사용. Wan-Action 10.98±1.07%, LingBot-VA 17.45±1.40%. 비교군 수치는 Zero-WAM에서 인용되었으며 앞의 두 모델은 언어, Zero-WAM과 ICLDuo는 인간 영상 조건이다. 13.10%p 개선은 macro average."
+        },
+        {
+          "metric": "Table 1 — 과제별 장단점",
+          "value": "Move Stapler Pad 97.33%, Place Object Scale 69.00%, Stamp Seal 90.00%",
+          "context": "Zero-WAM은 각각 69.14/24.67/47.00%. Place Bread Basket 59.33 vs 35.00%, Place Empty Cup 79.33 vs 84.87%, Open Microwave 25.33 vs 59.00%, Stack Blocks Three 0 vs 9%. 7개 중 4개에서 우수; 전체 과제의 일관된 향상이 아니다."
+        },
+        {
+          "metric": "Table 2 — 실제 R1 Lite 로봇",
+          "value": "선택 배치 73.3%, 그리기 46.7%, 블록 정렬 66.7%",
+          "context": "과제별 adaptation 시연 205/202/66개, 동일 robot demonstrations로 각 정책 적응 후 동일 held-out configuration에서 방법·과제별 30 trials. Zero-WAM 33.3/36.7/33.3%, π0.5 26.7/16.7/0%, π0.5-video 0/6.7/0%. ICLDuo 실행 step 121/154/130, Zero-WAM 135/138/162; 그리기는 성공률은 높지만 step 수는 더 많다. 그림은 모양과 stroke 순서를 함께 평가한다."
+        },
+        {
+          "metric": "Table 3 — Act에 전달되는 조건의 비교",
+          "value": "Text 4%, Human Demo 9%, Agent 0%, Brain reference 53%, GT robot reference 63%",
+          "context": "7 unseen RoboTwin tasks, Act의 robot-specific pretraining을 제외한 설정. Agent는 논문이 시험한 특정 생성 조건이며 모든 agent의 능력을 대표하지 않는다. GT 참조 대비 10%p 격차는 참조 품질 개선 여지를 보여주나 GT에서도 적층은 0%다. 본문 HTML 내부 링크 표기 오류는 PDF와 실제 Table 3 캡션으로 대조."
+        },
+        {
+          "metric": "Table 4 — 모듈 pretraining ablation",
+          "value": "None 31%, Act only 32%, Brain only 53%, Both 60%",
+          "context": "robot-specific pretraining 제외 variant는 43개 학습 과제에서 학습한다. Brain 사전학습이 큰 폭의 평균 이득을 보였고 Act를 더했을 때 7%p 추가 향상. Place Object Scale은 Brain only 73% vs Both 69%로 단조 개선이 아니다. Table 1의 소수점 평균과 Table 4의 정수값을 구분."
+        },
+        {
+          "metric": "Table 5 — Brain 시연 주입 방식",
+          "value": "FVD 180.63→166.16→165.29, Intent Score 55.4→58.1→60.3",
+          "context": "joint attention, channel concat, channel concat+DINOv2 cross-attention 순. 동일 Wan 초기화, RoboTwin split 및 robot-specific pretraining 제외. PSNR 14.40/14.80/14.91, SSIM .785/.791/.789, LPIPS .325/.308/.307. Intent Score는 저자가 GPT-6로 평가한 의도 일치 점수이며 실제 조작 성공률이나 독립적 인간 평가가 아니다. SSIM은 단순 concat이 근소하게 높다."
+        },
+        {
+          "metric": "Figure 6 — 성공 판정의 한계",
+          "value": "시뮬레이터 성공과 의도 일치가 서로 다를 수 있음",
+          "context": "전자레인지 문이 손잡이 이외의 위치에서 접촉해 열려도 simulator success가 발생하는 사례. 두 모델에 이런 사례가 있었다. Stack Blocks Three는 Brain이 올바른 순서를 생성한 뒤 Act가 마지막 블록을 올리며 기존 블록을 넘어뜨리는 실패가 보고된다. 참조 영상은 head-camera view뿐이라는 저자의 한계 분석과 연결된다."
+        }
+      ],
+      "evidence_note": "공식 원문 https://arxiv.org/html/2612.48670v1 및 PDF https://arxiv.org/pdf/2612.48670v1 대조. HTML의 일부 그림/표 본문 hyperlink가 잘못 연결되어 번호는 실제 캡션과 PDF를 기준으로 기록했다. 별도 Appendix 없음. 저자 보고 실험값이며 독립 재현하지 않았다. CC BY 4.0 원문 그림을 변경 없이 원격 인용한다.",
+      "comparison": "Dual-Sim(2612.48815)은 행동을 입력받아 미래 영상·상태를 예측하는 평가용 world simulator다. ICLDuo-Act는 참조 영상과 현재 관측에서 행동과 미래 영상을 같이 생성하는 WAM 정책이다. AnthroVLA(2612.49157) 역시 시각적 계획과 저수준 제어를 분리하지만 인간 영상의 장면 맞춤 번역과 같은 목표를 직접 다루는 구조는 아니다.",
+      "reading_guide": [
+        "Figure 1로 end-to-end, agent, ICLDuo의 인터페이스를 비교한다.",
+        "Figure 2에서 동일 scene으로 서로 다른 행동을 만드는 이유를 이해한다.",
+        "Figure 3과 Eq. 3–8에서 Brain·Act의 조건·손실·추론을 분리해 읽는다.",
+        "Table 1과 2의 평가 조건, Table 3–5의 ablation을 교차 검토하고 Figure 6의 성공 판정 문제까지 확인한다."
+      ],
+      "replication": {
+        "hypothesis": "scene-matched counterfactual data는 단순 trajectory 추가보다 시연 의존도를 크게 높인다. 고품질 참조와 live observation이 함께 있을 때 접촉 perturbation의 회복률이 상승할 것이다.",
+        "setup": "RoboTwin 43/7 task split 및 shared-scene seed를 고정하고 train/test의 variant와 초기 장면을 누수 없이 분리한다. 동일 장면에 서로 다른 인간 시연을 주고 예측되는 물체·목표·접촉 순서가 바뀌는지 평가한다. 원문 설정 256×320, Act h36/d16 및 video/action λ10/1을 시작점으로 하고 공개되지 않은 설정은 명시하여 sweep한다.",
+        "baselines": "① 사람 영상 직접 ② 텍스트 ③ GT robot reference ④ Brain reference ⑤ shuffle/wrong reference. SceneDuo 공유 장면을 제거하되 데이터량을 맞춘 대조군, concat/semantic attention 및 모듈 사전학습 2×2 요인 실험을 수행한다. 참조 고정과 오류 시 재생성도 별도 비교한다.",
+        "metrics": "7 과제별 성공률과 macro 평균, seed별 평균·표준편차, 30회 실제 trial의 이항 CI, 의도 정합성(목표 물체 및 순서), reference generation latency, action chunk latency, 접촉 perturbation 후 회복률, 성공 판정과 실제 의도 불일치율을 기록한다. 영상 FVD와 정책 성공을 분리한다.",
+        "risks": "합성 인간 영상의 artifact나 초기 장면 누수, 참조 GT에 미래 정답이 과도하게 노출되는 평가, 동일 benchmark 성공 조건의 허점을 통제한다. 실제 로봇 적용은 속도·힘 제한과 감독 하에 별도 안전 검증부터 시행한다."
+      },
+      "related": [
+        "2612.48815",
+        "2612.49157"
+      ]
+    }
   }
 }

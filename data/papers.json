@@ -2,6 +2,49 @@
   "last_checked": "2026-11-05T02:00:06Z",
   "papers": [
     {
+      "id": "2612.48670",
+      "slug": "2612.48670",
+      "title": "ICLDuo: Dual-System Robotic In-Context Learning via Human-to-Robot Video Translation",
+      "authors": [
+        "Ziyu Wei",
+        "Ziqin Wang",
+        "Liyao Wang",
+        "Yulu Gao",
+        "Bo Wang",
+        "Zhigang Li",
+        "Si Liu"
+      ],
+      "published": "2026-12-30",
+      "updated": "2026-12-30",
+      "abstract": "인간 시연을 현재 로봇 장면에 맞는 참조 영상으로 번역하는 Brain과, 참조 영상 및 새 관측으로 미래 영상과 행동 청크를 공동 예측하는 Act를 분리한다. 장면이 같은 서로 다른 과제로 구성한 SceneDuo를 통해 시연 자체를 읽게 하고 데이터 확장을 모듈별로 수행한다.",
+      "arxiv_categories": [
+        "cs.RO",
+        "cs.AI"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.48670",
+      "pdf_url": "https://arxiv.org/pdf/2612.48670v1",
+      "project_url": "https://github.com/jobswei/ICLDuo",
+      "primary_category": "wam",
+      "categories": [
+        "wam",
+        "vla",
+        "robotics"
+      ],
+      "tags": [
+        "in-context learning",
+        "human video",
+        "world-action model",
+        "flow matching",
+        "SceneDuo",
+        "closed-loop control"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "arxiv",
+      "reading_minutes": 19,
+      "summary_ko": "인간 시연을 현재 로봇 장면에 맞는 참조 영상으로 번역하는 Brain과, 참조 영상 및 새 관측으로 미래 영상과 행동 청크를 공동 예측하는 Act를 분리한다. 장면이 같은 서로 다른 과제로 구성한 SceneDuo를 통해 시연 자체를 읽게 하고 데이터 확장을 모듈별로 수행한다."
+    },
+    {
       "id": "2612.48815",
       "slug": "2612.48815",
       "title": "Dual-Sim: Interlocked Physical-Generative World Simulator for Robotic Manipulation",

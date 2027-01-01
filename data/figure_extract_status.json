@@ -2678,5 +2678,55 @@
       "caption": "Figure 4 — AGIBOT 데이터에서 동일한 입력을 사용한 여러 simulator의 예측 장면 비교(편집 요약).",
       "review": "2027-01-01 공식 HTML 캡션 및 실제 PNG 직접 확인"
     }
+  },
+  "2612.48670": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.48670v1/fig1.png",
+      "source": "https://arxiv.org/html/2612.48670v1/fig1.png",
+      "paper_source": "https://arxiv.org/html/2612.48670v1",
+      "caption": "Figure 1 — 직접 정책, agent 기반 방식, ICLDuo 구조 및 실험 성공률 비교(원문 캡션의 한국어 요약).",
+      "review": "2027-01-01 공식 HTML 캡션과 실제 PNG 직접 확인, PDF 교차 확인"
+    },
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.48670v1/data.png",
+      "source": "https://arxiv.org/html/2612.48670v1/data.png",
+      "paper_source": "https://arxiv.org/html/2612.48670v1",
+      "caption": "Figure 2 — 초기 장면을 공유하는 다양한 과제 및 속성별 데이터 분포(한국어 요약).",
+      "review": "2027-01-01 공식 HTML 캡션과 실제 PNG 직접 확인, PDF 교차 확인"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.48670v1/method.png",
+      "source": "https://arxiv.org/html/2612.48670v1/method.png",
+      "paper_source": "https://arxiv.org/html/2612.48670v1",
+      "caption": "Figure 3 — Brain 참조 생성, Act의 관측 기반 영상·행동 공동 예측, 데이터의 독립적 확장(한국어 요약).",
+      "review": "2027-01-01 공식 HTML 캡션과 실제 PNG 직접 확인, PDF 교차 확인"
+    },
+    "4": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.48670v1/viusal-sim1.png",
+      "source": "https://arxiv.org/html/2612.48670v1/viusal-sim1.png",
+      "paper_source": "https://arxiv.org/html/2612.48670v1",
+      "caption": "Figure 4 — 시뮬레이션 Move Stapler Pad 과제 정성 비교(한국어 요약).",
+      "review": "2027-01-01 공식 HTML 캡션과 실제 PNG 직접 확인, PDF 교차 확인"
+    },
+    "6": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.48670v1/visual-microwave.png",
+      "source": "https://arxiv.org/html/2612.48670v1/visual-microwave.png",
+      "paper_source": "https://arxiv.org/html/2612.48670v1",
+      "caption": "Figure 6 — 의도하지 않은 접촉으로 전자레인지 문을 열어 simulator 성공이 발생하는 사례(한국어 요약).",
+      "review": "2027-01-01 공식 HTML 캡션과 실제 PNG 직접 확인, PDF 교차 확인"
+    },
+    "7": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.48670v1/visual-real1.png",
+      "source": "https://arxiv.org/html/2612.48670v1/visual-real1.png",
+      "paper_source": "https://arxiv.org/html/2612.48670v1",
+      "caption": "Figure 7 — Selective Object Placement 실제 로봇 수행의 정성 비교(한국어 요약).",
+      "review": "2027-01-01 공식 HTML 캡션과 실제 PNG 직접 확인, PDF 교차 확인"
+    }
   }
 }

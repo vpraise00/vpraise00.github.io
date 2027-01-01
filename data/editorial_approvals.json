@@ -122,9 +122,10 @@
     "2612.36391",
     "2612.46047",
     "2612.49157",
-    "2612.48815"
+    "2612.48815",
+    "2612.48670"
   ],
-  "note_ko": "Dual-Sim 공식 HTML 본문·부록·그림·표 검증 및 한국어 심층 해설 승인",
+  "note_ko": "ICLDuo 공식 HTML·PDF 본문 및 표·그림 검증과 한국어 심층 해설 승인(별도 Appendix 없음)",
   "updated_at": "2027-01-01",
-  "note": "Dual-Sim v1 source-reviewed editorial approval"
+  "note": "ICLDuo v1 source-reviewed editorial approval"
 }
