@@ -2,6 +2,55 @@
   "last_checked": "2026-11-05T02:00:06Z",
   "papers": [
     {
+      "id": "2612.49157",
+      "slug": "2612.49157",
+      "title": "AnthroVLA: Towards Human-Like Whole-Body Intelligence",
+      "authors": [
+        "Xuchuan Chen",
+        "Zekun Qi",
+        "Yintianrun Zhang",
+        "Ruixi Yu",
+        "Dairu Liu",
+        "Luyang Niu",
+        "Yuxuan Wan",
+        "Weiheng Liu",
+        "Zekai Li",
+        "Chenghuai Lin",
+        "Yingsheng Zhang",
+        "Zhuo Cao",
+        "He Wang",
+        "Li Yi"
+      ],
+      "published": "2026-12-30",
+      "updated": "2026-12-30",
+      "abstract": "휴머노이드 이동 조작에서 손목·발목의 목표 자세만 예측하는 VLA와 전신 운동 추적기를 분리하고, 관측 시점 좌표계에 행동 청크를 고정하는 A-RTC로 움직임의 연속성을 확보한다.",
+      "arxiv_categories": [
+        "cs.RO",
+        "cs.AI",
+        "cs.CV"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.49157",
+      "pdf_url": "https://arxiv.org/pdf/2612.49157v1",
+      "project_url": "https://galaxygeneralrobotics.github.io/anthrovla",
+      "primary_category": "vla",
+      "categories": [
+        "vla",
+        "robotics"
+      ],
+      "tags": [
+        "humanoid",
+        "whole-body control",
+        "A-RTC",
+        "flow matching",
+        "egocentric video"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "arxiv",
+      "reading_minutes": 20,
+      "summary_ko": "휴머노이드 이동 조작에서 손목·발목의 목표 자세만 예측하는 VLA와 전신 운동 추적기를 분리하고, 관측 시점 좌표계에 행동 청크를 고정하는 A-RTC로 움직임의 연속성을 확보한다."
+    },
+    {
       "id": "2612.46047",
       "slug": "2612.46047",
       "title": "TCR-ARM: Tactile Context Representation and Action Refinement for Contact-Rich Robotic Manipulation",

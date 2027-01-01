@@ -18100,5 +18100,146 @@
         "2612.36753"
       ]
     }
+  },
+  "2612.49157": {
+    "summary_ko": "휴머노이드 이동 조작에서 손목·발목의 목표 자세만 예측하는 VLA와 전신 운동 추적기를 분리하고, 관측 시점 좌표계에 행동 청크를 고정하는 A-RTC로 움직임의 연속성을 확보한다.",
+    "reading_minutes": 20,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2027-01-01",
+    "editorial_published_at": "2027-01-01",
+    "source_scope_ko": "arXiv v1 공식 HTML §1–5, Appendix §6–9, 식 1–6 및 Tables 1–11 주요 조건, 실제 Figure 1·2·4 이미지 직접 대조. 공식 abs 제출일 2026-12-30. PDF 별도 교차 대조 없음. https://arxiv.org/html/2612.49157v1",
+    "review": {
+      "one_line": "휴머노이드 이동 조작에서 손목·발목의 목표 자세만 예측하는 VLA와 전신 운동 추적기를 분리하고, 관측 시점 좌표계에 행동 청크를 고정하는 A-RTC로 움직임의 연속성을 확보한다.",
+      "problem": "고정 베이스 팔의 행동 청크는 예측할 때나 실행할 때나 좌표계가 거의 같다. 휴머노이드는 그렇지 않다. 다음 청크를 추론하는 동안에도 골반이 전진하고 회전하므로 같은 상대 좌표가 가리키는 세계 위치가 달라진다. 이 오차는 손을 물체에서 빗나가게 할 뿐 아니라 지지발과 균형을 교란할 수 있다. 기존 joint/velocity/latent 명령은 이 차이를 명시적으로 다루기 어렵다. Workhorse의 drift augmentation과 달리 이 연구는 학습 라벨과 추론에 동일한 odometry를 적용한다(§2–3). 또 전신 관절을 직접 예측하면 팔꿈치 각도처럼 과제에 직접 지정되지 않은 자유도까지 학습해야 한다. 반대로 손목만 지정하면 발 페달을 밟을 위치를 계획하기 어렵다.",
+      "idea": "예를 들어 페달 쓰레기통에 병을 버릴 때 손은 병과 손잡을 위치, 발은 페달과 지지 위치를 정해야 한다. 반면 팔꿈치·무릎의 정확한 각도는 균형을 만족하는 여러 해 중 하나면 된다. 손목과 발목 네 지점에 과제의 의미를 담고 나머지는 재사용 가능한 운동 제어기에 맡긴다(Fig.1). 두 번째 아이디어는 걸으며 컵을 향해 손을 뻗는 동안 새 계획이 도착하더라도 컵의 세계 좌표가 갑자기 몸과 함께 이동하지 않게 만드는 것이다. 이전 청크에서 이미 실행하기로 한 구간을 새 관측 좌표로 변환해 고정한다. 이는 단순히 action vector를 섞는 것과 다르다.",
+      "method": "1. 과제 인터페이스와 입력 (§3.1–3.2) — 골반 자세에서 지면 투영점과 yaw만 취한 중력 정렬 좌표계 A를 구성한다. 머리·양 손목 카메라와 언어, 이전 네 keyframe 시점의 손발 자세 및 손 상태가 S1의 조건이다. 50Hz 제어에서 3 step 간격 20개 keyframe(약 1.2초), 각 keyframe은 양 손목·발목 SE(3), 손 명령, 평면 골반 SE(2)를 포함한다. 회전은 연속 6D 표현. 골반 예측값은 prefix에만 쓰며 S0의 직접 추적 목표가 아니다.\n\n2. 인간 영상 사전학습 (§3.2, App.6) — Qwen3.5-2B와 GR00T N1.7 방식 DiT action head(무작위 초기화). Mecka, EgoStandard, EgoPro, EgoDex, Nymeria의 약 5만 시간 영상에서 손목·손가락과 닫힘 라벨만 사용한다. 발 위치 추정은 신뢰하기 어려워 이 단계에 넣지 않는다. 데이터 원천별 시간의 제곱근 가중치, 최대 4 epoch. Table 6: 15Hz, 400k steps, batch 2048, lr 5e-5, VLM과 head 학습.\n\n3. S1 후학습과 좌표 정렬 (Eq.2, App.6) — 과제당 G1 teleop 200 및 인간 모션캡처 1,000개, 1:5 혼합. 손발 target을 공통 공간으로 매핑하며 인간 데이터에는 캘리브레이션된 rigid offset을 쓰고 S0 추적으로 골반 궤적을 얻는다. 로봇 라벨은 관절 FK와 배포와 동일한 leg odometry로 계산한다. VLM 동결, head 60k steps, batch 512, lr 3.4e-4. 사람과 로봇은 projection을 공유하며 prompt로 embodiment/source/frame을 구별한다.\n\n4. Flow matching (App.6, Eq.4) — 정답 a와 Gaussian ε 사이를 aτ=τa+(1−τ)ε로 보간하고 벡터장 vθ가 a−ε를 예측하도록 학습한다. episode 끝을 넘어가는 keyframe 및 prefix는 loss mask 0. App.8에서 첫 m개 clean target을 τ=1로 주고 m은 0~floor(0.3H) 범위, 25%는 prefix 없음. 추론은 4 integration step으로 진행하며 첫 P개 target을 각 단계마다 강제 유지한다.\n\n5. S0 전신 추적과 손목 보정 (§3.3, App.7) — 4천 시간 이상 인간 동작을 29DoF G1에 retarget해 PPO로 8개 명령 모드를 훈련한다. S1 과제 데이터는 보지 않으며 배포 때 동결한다. 50Hz에서 현재·미래 offset {0,1,2,3,4,25}의 네 end-effector 목표와 proprioception을 읽어 PD joint target을 생성한다. 별도 손목 task-space PI의 Jacobian 역변환을 팔 PD 목표에 가산한다. App.7: kp=.3, ki=2/s, integral bound 8cm/.35rad, damping .05m.\n\n6. A-RTC anchor와 prefix (§3.4, App.8) — 청크 k의 관측 시점 A_k를 고정하여 모든 target을 A_k에서 세계 odometry frame으로 변환한다. 새 청크의 prefix는 A_{k+1}^{−1}A_k로 이전 청크의 앞으로 실행할 keyframe을 재표현한다(Eq.3). 고정된 과거 좌표를 현재 몸 좌표로 오인하면 전진량을 중복 반영한다. shared odometry의 누적 drift E_n은 상대 변환에서 상쇄되고 짧은 청크 내부 상대 drift만 남는다(Proposition 1).\n\n7. 비동기 실행 (Algorithm 1, Table 7) — P=5, d=3 keyframe, 약 40 control step마다 전환. 새 청크를 요청한 뒤 기존 청크를 실행하고, 도착 후 경과 시간에 대응하는 dense index j0로 건너뛴다(Eq.6). keyframe 사이 선형 보간을 적용한다. RTX 5090에서 추론 p50/p95 80/147ms, 관측→도착 139/159ms, S0 PD 목표 3.7/4.5ms. 지연이 prefix 범위를 넘으면 동일한 연속성을 보장하지 않는다.",
+      "findings": "Table 1 — 실물 4과제 및 Chain: 82.5% / 40%; GR00T 72.5% / 10%; random head 47.5% / 0%. G1, 각 과제 20회, 동일 ±20cm 무작위 배치 목록, interleaved blocks, 사람이 순차 subgoal 성공 판정, 낙상 실패, 시간 제한 없음. Rubbish/Curtain/Wardrobe/Chair 순으로 75/90/70/95%. 66/80 및 chain 8/20; GR00T 70/85/60/75%, random 35/80/20/55%. Chain은 별도의 20 trial이다.\n\nTable 2 — 전환 불연속성: 10.6mm / 0.96 vs 105mm / 9.7 (re-anchored RTC). 65 held-out 시연의 closed-loop MuJoCo, 동일 checkpoint. 동기 123mm/10.8, 비동기 116mm/11.1. 실물 A-RTC 196 development runs의 9.2mm/.92는 별도 표본이며 실물 비교 executor가 없다.\n\nTable 3 — digital twin 단계별 성공: 병 들어올리기 49/102 vs 18/102·27/102·30/102. 동기·비동기·re-anchored RTC 순. bin 최종 8/102 vs 0/102·0/102·7/102. 옷 꺼내기 5/69 vs 0/69·0/69·3/69. 이전 소규모 데이터로 학습한 정책, 세 runs; 실물 Table 1을 대체하는 성공률이 아니다.\n\nFigure 5 / Table 4 — odometry와 anchor: shared L/0.6L 49/97mm; 불일치 267–363mm. 65 held-out 시연 replay의 정지 위치 오차 중앙값. S1에서는 full 54mm, 배포 translation만 0.6배 416mm; 현재 body frame decode 475mm transition jump, anchor 재정렬 105mm, prefix 제거 116mm. 부록 9.3에서 12 variants 780 episodes 낙상 없음. 이는 특정 테스트 범위이며 안전성 증명 아님.\n\nTable 5 — motion quality: 실물 arm joint jerk 373 vs teleop 544 rad/s³. 손목 jerk 155 vs 621 m/s³, pauses/min 1.5 vs 3.3. 모션캡처 사람 wrist jerk 426. 평가 궤적의 속도와 동작 방식이 다를 수 있어 인간보다 전반적으로 우수하다는 증거는 아니다. 시뮬레이션 open-loop에서 A-RTC ratio .85 vs re-anchored 9.4.\n\nTables 8–9 — S0 검증: 99.49% vs 99.41%; EE 46.3 vs 54.4mm. ScaleBFM test 93,184 motion-mode pairs, paired bootstrap. 별도 82 held-out G1 demonstrations에서 두 tracker 82/82 안정, four-body mode PI 사용; mean orientation 6.39 vs 8.98°.\n\nTable 11 — 인터페이스: 93/93 안정, wrist tracking 39mm vs IK 112mm. 93 held-out 계획 open-loop replay, PI 제외. IK 안정 85/93, wrists-only 93/93 및 60mm. 정지 오차 48/88/65mm, 지지발 slip 57/149/87mm/m. IK는 damped least-squares이며 모든 가능한 관절계획기의 상한은 아니다.\n\nApp.9.5 / Table 10 — 지연: P=5: 240ms, P=6: 300ms까지 prefix 보존. 93 held-out policy episodes에서 각각 prefix 내 진입 시 jump 0. 동일 연속 시연 open-loop 44회는 560ms도 유지되지만 policy-generated 계획에 동일한 보장을 부여할 수 없다. 240ms digital twin 병 들어올림 46/102 vs re-anchored 27/102, async 24/102.",
+      "limitations": "표 1은 4개 학습 과제의 배치 변화(±20cm) 평가다. 새로운 환경·물체·로봇 전체에 대한 zero-shot 일반화로 읽을 수 없다. Chain 8/20은 표본이 작고 독립 성공률 곱과의 근접만으로 장기 계획 능력을 확증하지 않는다. 비교 모델 GR00T는 backbone과 pretraining corpus가 다르다. Qwen random head 비교도 사전학습 전체의 효과이지 데이터 규모만의 효과는 아니다. S0는 균형을 재사용하는 장점이 있지만 손발 외 접촉(등·무릎), 계단·미끄러운 바닥 등에서 sparse 인터페이스가 충분한지는 별도 평가가 필요하다. 특히 stance foot 고정 가정이 깨지거나 odometry 오류가 비정상적으로 변하면 짧은 구간 내 drift도 달라진다. Table 3의 가상 환경과 Table 1의 실물 데이터·학습 예산 차이, Table 5의 development run과 평가 run 차이를 구분한다. 원문은 CC BY 4.0; 원본 그림을 출처 표시와 함께 원격 인용하였다. 실험은 저자 보고이며 독립 재현하지 않았다.",
+      "questions": [
+        "동일 odometry를 쓰더라도 stance foot이 미끄러질 때 정지 오차와 균형은 어떻게 변하는가?",
+        "고정 anchor와 prefix의 기여를 독립적으로 분리할 수 있는가?",
+        "손발 외 접촉을 요구하는 과제에서 sparse interface의 최소 충분 조건은 무엇인가?"
+      ]
+    },
+    "deep_dive": {
+      "lead": "학습 표현의 간결성보다 더 중요한 지점은 움직이는 관측 좌표계와 행동 실행 좌표계를 분리해 정의하는 것이다. 동일한 청크라도 anchor를 언제 고정하는지에 따라 다른 세계 궤적이 된다.",
+      "pipeline": [
+        {
+          "title": "과제 인터페이스와 입력 (§3.1–3.2)",
+          "detail": "골반 자세에서 지면 투영점과 yaw만 취한 중력 정렬 좌표계 A를 구성한다. 머리·양 손목 카메라와 언어, 이전 네 keyframe 시점의 손발 자세 및 손 상태가 S1의 조건이다. 50Hz 제어에서 3 step 간격 20개 keyframe(약 1.2초), 각 keyframe은 양 손목·발목 SE(3), 손 명령, 평면 골반 SE(2)를 포함한다. 회전은 연속 6D 표현. 골반 예측값은 prefix에만 쓰며 S0의 직접 추적 목표가 아니다.",
+          "io": "영상·언어·state → 20개 keyframe"
+        },
+        {
+          "title": "인간 영상 사전학습 (§3.2, App.6)",
+          "detail": "Qwen3.5-2B와 GR00T N1.7 방식 DiT action head(무작위 초기화). Mecka, EgoStandard, EgoPro, EgoDex, Nymeria의 약 5만 시간 영상에서 손목·손가락과 닫힘 라벨만 사용한다. 발 위치 추정은 신뢰하기 어려워 이 단계에 넣지 않는다. 데이터 원천별 시간의 제곱근 가중치, 최대 4 epoch. Table 6: 15Hz, 400k steps, batch 2048, lr 5e-5, VLM과 head 학습.",
+          "io": "human ego video → hand motion prior"
+        },
+        {
+          "title": "S1 후학습과 좌표 정렬 (Eq.2, App.6)",
+          "detail": "과제당 G1 teleop 200 및 인간 모션캡처 1,000개, 1:5 혼합. 손발 target을 공통 공간으로 매핑하며 인간 데이터에는 캘리브레이션된 rigid offset을 쓰고 S0 추적으로 골반 궤적을 얻는다. 로봇 라벨은 관절 FK와 배포와 동일한 leg odometry로 계산한다. VLM 동결, head 60k steps, batch 512, lr 3.4e-4. 사람과 로봇은 projection을 공유하며 prompt로 embodiment/source/frame을 구별한다.",
+          "io": "FK + shared odometry → anchor-relative targets"
+        },
+        {
+          "title": "Flow matching (App.6, Eq.4)",
+          "detail": "정답 a와 Gaussian ε 사이를 aτ=τa+(1−τ)ε로 보간하고 벡터장 vθ가 a−ε를 예측하도록 학습한다. episode 끝을 넘어가는 keyframe 및 prefix는 loss mask 0. App.8에서 첫 m개 clean target을 τ=1로 주고 m은 0~floor(0.3H) 범위, 25%는 prefix 없음. 추론은 4 integration step으로 진행하며 첫 P개 target을 각 단계마다 강제 유지한다.",
+          "io": "noise + condition + clean prefix → action chunk"
+        },
+        {
+          "title": "S0 전신 추적과 손목 보정 (§3.3, App.7)",
+          "detail": "4천 시간 이상 인간 동작을 29DoF G1에 retarget해 PPO로 8개 명령 모드를 훈련한다. S1 과제 데이터는 보지 않으며 배포 때 동결한다. 50Hz에서 현재·미래 offset {0,1,2,3,4,25}의 네 end-effector 목표와 proprioception을 읽어 PD joint target을 생성한다. 별도 손목 task-space PI의 Jacobian 역변환을 팔 PD 목표에 가산한다. App.7: kp=.3, ki=2/s, integral bound 8cm/.35rad, damping .05m.",
+          "io": "four target trajectories → 29 joint PD targets"
+        },
+        {
+          "title": "A-RTC anchor와 prefix (§3.4, App.8)",
+          "detail": "청크 k의 관측 시점 A_k를 고정하여 모든 target을 A_k에서 세계 odometry frame으로 변환한다. 새 청크의 prefix는 A_{k+1}^{−1}A_k로 이전 청크의 앞으로 실행할 keyframe을 재표현한다(Eq.3). 고정된 과거 좌표를 현재 몸 좌표로 오인하면 전진량을 중복 반영한다. shared odometry의 누적 drift E_n은 상대 변환에서 상쇄되고 짧은 청크 내부 상대 drift만 남는다(Proposition 1).",
+          "io": "old committed target → new anchor coordinates"
+        },
+        {
+          "title": "비동기 실행 (Algorithm 1, Table 7)",
+          "detail": "P=5, d=3 keyframe, 약 40 control step마다 전환. 새 청크를 요청한 뒤 기존 청크를 실행하고, 도착 후 경과 시간에 대응하는 dense index j0로 건너뛴다(Eq.6). keyframe 사이 선형 보간을 적용한다. RTX 5090에서 추론 p50/p95 80/147ms, 관측→도착 139/159ms, S0 PD 목표 3.7/4.5ms. 지연이 prefix 범위를 넘으면 동일한 연속성을 보장하지 않는다.",
+          "io": "producer → timed consumer → S0"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "희소 목표의 운동학적 중복성",
+          "body": "팔꿈치·무릎은 task 목표가 아니라 balance 및 tracking의 자유도로 남긴다. 발은 보행·페달 위치를 직접 지시하므로 손만 계획하는 구성과 다르다.",
+          "watch": "§3.1, Table 11"
+        },
+        {
+          "title": "공유 odometry의 상대 오차",
+          "body": "누적 위치 오차의 절대값을 없애는 SLAM이 아니라 두 시점의 상대 변환에서 공통 drift가 상쇄되는 구조다. 같은 integrator의 짧은 구간 오차는 여전히 남는다.",
+          "watch": "Eq.5, Proposition 1, Fig.5"
+        },
+        {
+          "title": "시간 보존 prefix",
+          "body": "같은 5개 keyframe이라도 새 좌표로 변환하고 도착 지연에 맞춰 진입 index를 변경해야 한다. 단순 평균 또는 새 anchor 재정렬은 물체 target을 옮긴다.",
+          "watch": "Eq.3, Eq.6, Algorithm 1"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 1 — 실물 4과제 및 Chain",
+          "value": "82.5% / 40%; GR00T 72.5% / 10%; random head 47.5% / 0%",
+          "context": "G1, 각 과제 20회, 동일 ±20cm 무작위 배치 목록, interleaved blocks, 사람이 순차 subgoal 성공 판정, 낙상 실패, 시간 제한 없음. Rubbish/Curtain/Wardrobe/Chair 순으로 75/90/70/95%. 66/80 및 chain 8/20; GR00T 70/85/60/75%, random 35/80/20/55%. Chain은 별도의 20 trial이다."
+        },
+        {
+          "metric": "Table 2 — 전환 불연속성",
+          "value": "10.6mm / 0.96 vs 105mm / 9.7 (re-anchored RTC)",
+          "context": "65 held-out 시연의 closed-loop MuJoCo, 동일 checkpoint. 동기 123mm/10.8, 비동기 116mm/11.1. 실물 A-RTC 196 development runs의 9.2mm/.92는 별도 표본이며 실물 비교 executor가 없다."
+        },
+        {
+          "metric": "Table 3 — digital twin 단계별 성공",
+          "value": "병 들어올리기 49/102 vs 18/102·27/102·30/102",
+          "context": "동기·비동기·re-anchored RTC 순. bin 최종 8/102 vs 0/102·0/102·7/102. 옷 꺼내기 5/69 vs 0/69·0/69·3/69. 이전 소규모 데이터로 학습한 정책, 세 runs; 실물 Table 1을 대체하는 성공률이 아니다."
+        },
+        {
+          "metric": "Figure 5 / Table 4 — odometry와 anchor",
+          "value": "shared L/0.6L 49/97mm; 불일치 267–363mm",
+          "context": "65 held-out 시연 replay의 정지 위치 오차 중앙값. S1에서는 full 54mm, 배포 translation만 0.6배 416mm; 현재 body frame decode 475mm transition jump, anchor 재정렬 105mm, prefix 제거 116mm. 부록 9.3에서 12 variants 780 episodes 낙상 없음. 이는 특정 테스트 범위이며 안전성 증명 아님."
+        },
+        {
+          "metric": "Table 5 — motion quality",
+          "value": "실물 arm joint jerk 373 vs teleop 544 rad/s³",
+          "context": "손목 jerk 155 vs 621 m/s³, pauses/min 1.5 vs 3.3. 모션캡처 사람 wrist jerk 426. 평가 궤적의 속도와 동작 방식이 다를 수 있어 인간보다 전반적으로 우수하다는 증거는 아니다. 시뮬레이션 open-loop에서 A-RTC ratio .85 vs re-anchored 9.4."
+        },
+        {
+          "metric": "Tables 8–9 — S0 검증",
+          "value": "99.49% vs 99.41%; EE 46.3 vs 54.4mm",
+          "context": "ScaleBFM test 93,184 motion-mode pairs, paired bootstrap. 별도 82 held-out G1 demonstrations에서 두 tracker 82/82 안정, four-body mode PI 사용; mean orientation 6.39 vs 8.98°."
+        },
+        {
+          "metric": "Table 11 — 인터페이스",
+          "value": "93/93 안정, wrist tracking 39mm vs IK 112mm",
+          "context": "93 held-out 계획 open-loop replay, PI 제외. IK 안정 85/93, wrists-only 93/93 및 60mm. 정지 오차 48/88/65mm, 지지발 slip 57/149/87mm/m. IK는 damped least-squares이며 모든 가능한 관절계획기의 상한은 아니다."
+        },
+        {
+          "metric": "App.9.5 / Table 10 — 지연",
+          "value": "P=5: 240ms, P=6: 300ms까지 prefix 보존",
+          "context": "93 held-out policy episodes에서 각각 prefix 내 진입 시 jump 0. 동일 연속 시연 open-loop 44회는 560ms도 유지되지만 policy-generated 계획에 동일한 보장을 부여할 수 없다. 240ms digital twin 병 들어올림 46/102 vs re-anchored 27/102, async 24/102."
+        }
+      ],
+      "evidence_note": "공식 v1 HTML 및 abs 확인: https://arxiv.org/html/2612.49157v1. Figures 1·2·4 PNG 원본 열기 및 캡션 내용 대조, 한국어 설명은 편집 요약. Appendix §6–9와 Table 6–11의 조건을 본문과 대조. CC BY 4.0, Chen et al. 원본 변경 없음. PDF 별도 확인 및 독립 재현 없음.",
+      "comparison": "PipeKV(2612.37657)는 flow policy의 계산 지연을 줄이는 반면 이 연구는 도착 시점 및 moving-frame 불일치를 직접 해결한다. 두 기법은 보완 가능하지만 서로 다른 하드웨어·과제 수치의 직접 우열 비교는 부적절하다.",
+      "reading_guide": [
+        "Figure 1에서 인간 영상과 전신 모션의 역할을 구분한다.",
+        "Figure 2와 §3.1–3.4에서 손발 목표, odometry, prefix 및 PD target을 구분한다.",
+        "Tables 1–4에서 성공률과 전환 지표, replay와 digital twin 조건을 분리한다.",
+        "Appendix 6–9에서 데이터 배합, loss mask, 지연과 interface ablation을 대조한다."
+      ],
+      "replication": {
+        "hypothesis": "동일 S1/S0로 좌표 고정과 prefix를 독립적으로 제어하면 움직이는 베이스에서의 전환 p95 감소를 분리해 관찰할 수 있다. odometry의 절대 오차보다 라벨-실행 불일치가 정지 오차에 더 큰 영향을 주는지 검증한다.",
+        "setup": "우선 MuJoCo G1에서 공개 구현 또는 확보한 동일 checkpoint로 65 held-out episode의 시연 replay와 policy rollout을 분리한다. 학습 시점 기준 frame과 실행 frame의 SE(3)/SE(2) convention, action normalization, 손 종류 및 timestamp를 고정한다. 20ms 제어 및 3-step keyframe을 기록하고 동일 초기 상태/난수로 짝짓는다. 사전학습 원본을 확보하지 못하면 소규모 대체 데이터 실험으로 명시한다.",
+        "baselines": "sync, async, re-anchored RTC, fixed anchor only, committed prefix only, full A-RTC를 비교하고 L/0.6L의 train×deploy 2×2 교차 및 slip/noise 변화. 손목만/손발/IK 인터페이스는 같은 계획과 별도의 재학습 정책에서 각각 비교한다. P=0,3,5,6과 고정 지연 80–560ms 및 burst delay를 조합한다.",
+        "metrics": "전환 위치 second-difference p95와 non-transition ratio, stop error/heading error, 발 slip, arm·wrist jerk, 낙상 및 중간 단계/전체 성공, inference p50/p95, 늦은 청크 비율. episode 단위 paired bootstrap 및 성공률 신뢰구간. 실물에서는 20회보다 늘려 seed·작업별 분산 보고.",
+        "risks": "실물에서 고의 지연 및 slip 교란은 안전 harness·속도/토크 제한을 적용하고 먼저 시뮬레이션에서 검증한다. 전환 jump가 낮아도 목표 위치 오차가 클 수 있으므로 두 지표를 반드시 함께 보고한다. 동일 seed의 반복 단계는 독립 표본으로 세지 않는다."
+      },
+      "related": [
+        "2612.37657"
+      ]
+    }
   }
 }

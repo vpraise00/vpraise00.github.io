@@ -3747,5 +3747,45 @@
         ]
       }
     ]
+  },
+  "2612.49157": {
+    "heading": "AnthroVLA — 원문 Figure 해설",
+    "intro": "Chen et al., https://arxiv.org/html/2612.49157v1 (CC BY 4.0). 원본 PNG 원격 인용, 변경 없음.",
+    "figures": [
+      {
+        "number": 1,
+        "placement": "idea",
+        "reading_title": "손과 발을 계획하고 나머지 전신 운동은 추적기로",
+        "context": "중앙의 네 점은 task-space interface다. 좌측 인간 손 영상과 우측 인간 모션은 서로 다른 학습 원천이며, 하단 청크는 관측 시점별 좌표계가 다르다.",
+        "steps": [
+          "좌측 50k 시간 사전학습과 오른쪽 4k 시간 S0 데이터를 구분한다.",
+          "하단에서 보라/주황 청크의 anchor 및 겹치는 prefix를 확인한다."
+        ],
+        "verified_caption": "Figure 1: S1의 손목·발목 계획, 인간 영상 사전학습, S0 전신 추적과 A-RTC, 실물 평가 개요."
+      },
+      {
+        "number": 2,
+        "placement": "method",
+        "reading_title": "S1–A-RTC–S0 데이터 및 제어 흐름",
+        "context": "보라 S1의 head는 행동 청크를 만들고 가운데 executor가 prefix와 odometry로 target을 정렬한다. 녹색 S0는 별도 동결 tracker이며 wrist PI는 병렬 보정이다.",
+        "steps": [
+          "점선의 학습 데이터와 실선 추론 경로를 분리한다.",
+          "pelvis odometry가 state와 executor 모두에 연결됨을 확인한다.",
+          "S0가 S1의 관절 예측기가 아니라 재사용 제어기임을 확인한다."
+        ],
+        "verified_caption": "Figure 2: 영상·명령·상태를 S1이 읽고 고정 anchor로 A-RTC가 실행하며 S0와 손목 PI가 전신을 제어한다. 점선은 학습 데이터."
+      },
+      {
+        "number": 4,
+        "placement": "findings",
+        "reading_title": "실물 G1 쓰레기통·커튼·옷장 조작",
+        "context": "페달을 발로 밟으면서 병을 들고 있는 장면은 네 점 인터페이스의 의미를 보여 준다. 그림은 성공 장면의 예시이며 전체 20 trial의 표본은 Table 1이다.",
+        "steps": [
+          "각 행의 timestamp는 대표 실행 시간이지 평가 평균이 아니다.",
+          "옷장 문 닫기 장면과 Table 1의 세 subgoal 판정 정의를 구분한다."
+        ],
+        "verified_caption": "Figure 4: 이동으로 시작하는 세 과제의 대표 단계; 병 버리기, 양쪽 커튼 열기, 옷장 열어 옷 꺼내기와 문 닫기."
+      }
+    ]
   }
 }

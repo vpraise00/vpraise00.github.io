@@ -120,9 +120,10 @@
     "2612.39328",
     "2612.44319",
     "2612.36391",
-    "2612.46047"
+    "2612.46047",
+    "2612.49157"
   ],
-  "note_ko": "TCR-ARM 공식 HTML 및 실제 Figure 대조 후 승인",
-  "updated_at": "2026-12-31",
-  "note": "Source-crosschecked 2612.46047 v1 HTML and original figures"
+  "note_ko": "AnthroVLA 공식 HTML·Appendix 및 실제 Figure 대조 후 승인",
+  "updated_at": "2027-01-01",
+  "note": "Source-crosschecked 2612.49157 v1 HTML, appendix and original figures"
 }
