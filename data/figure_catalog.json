@@ -3942,5 +3942,55 @@
         "verified_caption": "Figure 6 — RoboLab 120개 과제의 조건별 두 번 실행 중 성공 횟수(원문 캡션 한국어 요약)."
       }
     ]
+  },
+  "2612.51192": {
+    "heading": "DreamOne — 원문 Figure 해설",
+    "intro": "Zhang et al., arXiv:2612.51192v1. 원본 PNG 원격 인용 및 한국어 캡션 요약. 별도 이미지 복제 저장은 하지 않음.",
+    "figures": [
+      {
+        "number": 1,
+        "placement": "idea",
+        "reading_title": "기존 정책이 실패한 과제를 영상으로 학습",
+        "context": "수건 조작을 상상하고 영상 감독으로 정책을 개선하는 개념도이며 다른 미학습 과제로의 전이를 표현한다.",
+        "steps": [
+          "왼쪽 기존 정책의 성공과 실패를 구분한다.",
+          "중간 생성 영상과 오른쪽 실제 정책 성공 사례를 구분한다."
+        ],
+        "verified_caption": "Figure 1 — video-only dreaming과 후학습을 통한 로봇 과제 범위 확장(원문 캡션 요약)."
+      },
+      {
+        "number": 2,
+        "placement": "method",
+        "reading_title": "생성·선별과 후학습을 분리하는 DreamOne",
+        "context": "왼쪽은 지시 증강 및 생성/이해 모델 필터링, 오른쪽은 기존 시연의 영상+행동 loss와 채택된 영상의 video-only loss를 함께 사용하는 구조다.",
+        "steps": [
+          "왼쪽의 두 미래 영상 중 선택되는 경로를 확인한다.",
+          "오른쪽 source demonstration만 action loss에 연결되는 것을 확인한다."
+        ],
+        "verified_caption": "Figure 2 — self-rewarded video dreaming과 선택 영상 기반 WAM 후학습(원문 캡션 요약)."
+      },
+      {
+        "number": 3,
+        "placement": "findings",
+        "reading_title": "실물 Franka 5 seen / 11 unseen 평가",
+        "context": "기존 정책과 DreamOne의 과제별 성공률 및 평균을 보여준다. 미학습 과제의 69.1%는 110회 평가 평균이다.",
+        "steps": [
+          "상단 seen/unseen 평균을 분리한다.",
+          "녹색 병 조작과 빵 조작에서 성능 차이를 확인한다."
+        ],
+        "verified_caption": "Figure 3 — 5개 학습 및 11개 미학습 Franka 과제, 각 10회 시험의 성공률과 대표 장면(원문 캡션 요약)."
+      },
+      {
+        "number": 4,
+        "placement": "findings",
+        "reading_title": "직접 채택 영상이 없는 과제로의 전이",
+        "context": "우유와 레몬을 접시에 놓는 예에서는 baseline 및 생성 영상 모두 실패했으나 다른 과제 영상으로 적응한 정책은 성공한 사례가 나온다.",
+        "steps": [
+          "Base, Dream, Ours 열을 비교한다.",
+          "대표 성공 사례를 전체 과제 성공률로 해석하지 않는다."
+        ],
+        "verified_caption": "Figure 4 — 시뮬레이션 및 실물에서 직접 선택 영상이 없는 과제에도 전이되는 사례(원문 캡션 요약)."
+      }
+    ]
   }
 }

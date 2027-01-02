@@ -2746,5 +2746,39 @@
       "caption": "Figure 6 — RoboLab 120개 과제의 조건별 두 번 실행 중 성공 횟수(원문 캡션 한국어 요약).",
       "review": "2027-01-02 공식 HTML 캡션과 실제 PNG 확인"
     }
+  },
+  "2612.51192": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.51192v1/DreamOne_teaser_manuscript.png",
+      "source": "https://arxiv.org/html/2612.51192v1/DreamOne_teaser_manuscript.png",
+      "paper_source": "https://arxiv.org/html/2612.51192v1",
+      "caption": "Figure 1 — video-only dreaming과 후학습을 통한 로봇 과제 범위 확장(원문 캡션 요약).",
+      "review": "2027-01-02 공식 HTML 캡션 및 실제 PNG 직접 확인"
+    },
+    "2": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.51192v1/img_framework.png",
+      "source": "https://arxiv.org/html/2612.51192v1/img_framework.png",
+      "paper_source": "https://arxiv.org/html/2612.51192v1",
+      "caption": "Figure 2 — self-rewarded video dreaming과 선택 영상 기반 WAM 후학습(원문 캡션 요약).",
+      "review": "2027-01-02 공식 HTML 캡션 및 실제 PNG 직접 확인"
+    },
+    "3": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.51192v1/img_real_world_main.png",
+      "source": "https://arxiv.org/html/2612.51192v1/img_real_world_main.png",
+      "paper_source": "https://arxiv.org/html/2612.51192v1",
+      "caption": "Figure 3 — 5개 학습 및 11개 미학습 Franka 과제, 각 10회 시험의 성공률과 대표 장면(원문 캡션 요약).",
+      "review": "2027-01-02 공식 HTML 캡션 및 실제 PNG 직접 확인"
+    },
+    "4": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.51192v1/img_baseline_dreaming_dreamone.png",
+      "source": "https://arxiv.org/html/2612.51192v1/img_baseline_dreaming_dreamone.png",
+      "paper_source": "https://arxiv.org/html/2612.51192v1",
+      "caption": "Figure 4 — 시뮬레이션 및 실물에서 직접 선택 영상이 없는 과제에도 전이되는 사례(원문 캡션 요약).",
+      "review": "2027-01-02 공식 HTML 캡션 및 실제 PNG 직접 확인"
+    }
   }
 }

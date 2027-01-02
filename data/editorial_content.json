@@ -18641,5 +18641,147 @@
         "2612.48670"
       ]
     }
+  },
+  "2612.51192": {
+    "summary_ko": "미학습 과제의 초기 관측과 지시로 미래 영상을 여러 개 생성하고 WAM의 영상 이해 능력으로 성공 영상을 골라 후학습한다. 새 행동 라벨은 쓰지 않고 기존 행동 데이터는 계속 사용해 영상 지식이 행동 일반화로 전이되는지 검증한다.",
+    "reading_minutes": 20,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2027-01-02",
+    "editorial_published_at": "2027-01-02",
+    "source_scope_ko": "공식 arXiv v1 HTML §2–4, Appendix A–E, Tables 1–8·11·14–17 및 Figure 1·2·3·4 원본 PNG 확인. PDF 독립 교차 대조는 수행하지 않음. https://arxiv.org/html/2612.51192v1",
+    "review": {
+      "one_line": "미학습 과제의 초기 관측과 지시로 미래 영상을 여러 개 생성하고 WAM의 영상 이해 능력으로 성공 영상을 골라 후학습한다. 새 행동 라벨은 쓰지 않고 기존 행동 데이터는 계속 사용해 영상 지식이 행동 일반화로 전이되는지 검증한다.",
+      "problem": "WAM의 영상 사전학습은 물체의 외형, 접촉과 이동을 예측할 가능성을 제공하지만 실제 정책의 미학습 조합 일반화는 여전히 제한적이다. 새로운 물체와 목표 조합에서 모델이 성공하는 미래를 상상하지 못하는 문제와, 상상한 미래를 로봇 행동으로 변환하지 못하는 문제를 구별해야 한다. 실제 로봇 상호작용이나 행동 라벨을 다시 수집하는 비용도 크다. DreamOne은 영상 생성의 성공 사례를 선택해 기존 정책을 적응시키는 방식이 첫 번째 병목을 줄이고 행동에도 도움이 되는지 시험한다. 단순히 미래 영상을 보고 행동을 고르는 inference-time reranking이 아니라 배포 전 가중치를 업데이트하는 test-time adaptation이다.",
+      "idea": "로봇이 수건을 걸 수는 있지만 수건을 걸이에서 빼서 접시 위에 놓는 일을 해본 적이 없다고 가정하자. 초기 사진과 명령에서 여러 미래 영상을 생성하면 일부는 올바른 물체를 움직이고 일부는 잘못된 물체를 건드리거나 접촉이 어긋날 수 있다. 성공으로 판단한 영상만 미래 상태 예측의 목표로 쓰고, 기존 행동 시연에서는 계속 실제 관절·그리퍼 행동을 학습한다. 이로써 이미 학습한 조작 기술과 새로운 목표 조합을 연결한다는 가설이다. Figure 1의 수건 사례와 Figure 2의 두 단계가 이 설명에 대응한다. 새 영상은 실제 시연이 아니고, 성공 판정도 실제 물리 시험이 아니다.",
+      "method": "문제 설정과 source 데이터\n§2.1에서 source task의 영상·행동·지시가 정렬된 D0를 보존하며 target task에는 초기 관측과 지시만 받는다. unified WAM은 미래 영상 생성, 영상 이해/평가, 행동 예측의 세 기능을 갖는다. LIBERO baseline은 40과제×50 시연(전처리 전 2,000개), Nano는 두 시점 RGB를 결합해 320×192 영상 및 10차원 행동(이동3·회전6·그리퍼1)으로 변환한다. 실물은 DROID checkpoint와 자체 10과제×20 시연을 활용한다.\n\n언어 증강과 생성기 LoRA\nAppendix A.1에서 initial image와 지시로 목표 물체·목적지·행동 순서를 구조화한 뒤 영상 생성용 상세 caption을 생성한다. 과제별 K=2 caption을 사용한다. Nano의 영상 생성기는 source expert video로 LoRA 적응하며 rank/alpha=32/32, 학습 파라미터 0.2%, global batch 64, 10k steps, AdamW lr 5e−5, warmup 2k, original/caption1/caption2 비율 50/25/25%다(Table 4). 이 생성기는 target별 새 행동 데이터를 요구하지 않는다.\n\n여러 미래 영상 샘플링\n과제별 50개 영상을 서로 다른 noise seed에서 open-loop 생성한다. Table 5에서 LIBERO Nano는 20fps, 193 frame×1 chunk; VPP2*는 5fps, 17 frame×4 chunk; 실물 Nano는 15fps, 33 frame×6 chunk이다. 각 chunk denoising 30 step. multi-chunk는 앞 chunk 마지막 frame으로 다음 chunk를 조건화한다. 이 단계의 영상 생성 길이는 이후 행동 정책의 action horizon과 다르다.\n\n이진 self-reward 필터\n원래 지시에 대해 영상 이해 모델이 target manipulation과 목표 관계의 충족 여부를 확인하고 비정상 상호작용, 물체 정체성 불일치, 궤적/목표 실패를 거른다. Table 6·Eq.5: 두 긍정 조건이 참이고 세 거절 flag가 모두 거짓인 경우에만 채택한다. 이는 영상에서 관찰 가능한 기준이며 힘이나 정확한 joint feasibility를 측정하지 않는다. VPP2*는 외부 Qwen3-VL-235B-A22B를 사용한다.\n\n선택된 영상과 실제 행동의 공동 후학습\nEq.4의 action loss는 D0에서만 계산하고 video loss는 D0 및 채택 영상 D1v 모두에서 계산한다. 전문가 영상:생성 영상 sampling 5:1, task-balanced sampling 및 temporal window 균등 샘플링. Nano LIBERO는 5k baseline에서 1k 추가 steps, batch 2048, video/action loss weights 10/10, video 17 frames/action horizon16; 실물은 3k baseline에서 600 추가 steps, batch512, 33 frames/horizon32, 8차원 action(Table 7). 둘 다 기존 learning-rate decay를 이어가고 새로운 target action loss는 없다. VPP2*는 781개 채택 영상으로 video model 2k steps 후 동결하고 action module을 source 실제 시연으로 4k steps 적응(Table 8).\n\n반복 dreaming과 실제 평가\nAppendix A.5에서 다음 반복의 generator는 원래 pretrained checkpoint에서 다시 시작해 D0와 직전 반복의 채택 영상으로 학습한다. 새로운 50개 후보를 다시 필터링하고 정책 역시 원래 source baseline에서 현재 반복 영상과 D0로 적응한다. 이전 정책에 단순 누적 업데이트하는 방식이 아니다. 평가에는 원래 지시와 새로운 관측을 사용하며 LIBERO는 20Hz 및 dreaming과 겹치지 않는 reset seeds, 실물은 변화된 배치/방해물로 실행한다. 업데이트된 모델로 실제 성공률을 평가하는 단계와 영상 생성 단계는 분리한다.",
+      "findings": "Table 1 — Cosmos3-Nano LIBERO-OOD — 5.0 → 25.1 → 38.3%\nbaseline, iteration1, iteration2. Spatial/Object/Goal OOD 각 10과제×50회, 총 1,500회/조건; ID 40과제×50회. ID 94.7/95.6/94.5%. iteration2 object OOD는 10.4%로 여전히 낮고 goal OOD는 66.0%. reset seed 분리지만 target task 자체의 초기 관측·지시에는 접근하는 적응 조건이다.\n\nTable 1 — VPP2* 및 기존 정책 — 64.1→89.4% OOD; π0.5 25.1%, Fast-WAM 10.2%\nVPP2*는 외부 Qwen 이해 모듈과 결합하며 ID 98.5→98.4%. 다른 architecture의 기존 pretraining·학습 예산이 동일하지 않다. Nano baseline과 VPP2* 차이를 joint 대 IDM의 순수한 효과로 해석할 수 없다.\n\nTable 2 — 생성·언어·필터 ablation — 25.1 / 51.1 / 19.3 / 10.9 / 34.5%\nNano iteration1 / expert rollout video / 원래 caption / random filter / human filter 순의 OOD 평균. expert video는 별도 정책 실행에서 얻은 고품질 감독이므로 자체 생성과 비용이 다르다. human filter도 34.5%로 self보다 높다.\n\nFig.3, Appendix D Table 15 — 실물 Franka — 29.1→69.1% unseen; 72→86% seen\nFR3+Robotiq 그리퍼, 손목 및 외부 2카메라, 5 seen 및 11 unseen 과제 각각 10회, 최대 600 rollout steps. π0.5 31.8%, DreamZero 36.4% unseen. 방법별 동일 자체 source 시연으로 후학습. DreamOne 76/110 성공에 해당(표의 반올림); 녹색 병 과제 30%에 그친다.\n\n§4.1–2, Appendix D Table 16 — expert 영상 스케일링 — 13.1/39.8/58.1/67.2% OOD\nNv=3/9/15/21 task의 별도 성공 expert rollout 영상, 과제당 20개(총 60/180/300/420). 3개 과제 감독 시 비감독 OOD 4.2%, 9개일 때 30.2%. 21 task에서 영상 1개씩만 사용한 별도 실험은 OOD 44.0%. 생성 영상으로 얻은 성능과 섞지 않는다.\n\nTable 3 및 Appendix C Table 14 — 행동 라벨 효과 — 67.2 vs 67.7% (expert); 25.1 vs 16.7% (dreamed)\nexpert video only vs video+GT action은 유사한 평균이나 suite별 차이가 있다. 별도의 generated video-action 검증 실험은 IDM reconstruction error 90th percentile 0.025로 거른 뒤 추가 행동 loss를 적용한다. 생성 행동 노이즈가 오히려 해로울 수 있음을 보이나 새로운 embodiment 또는 primitive에서 행동 감독이 불필요하다는 결론은 아니다.\n\nAppendix C Table 11 — 추가 학습 통제 — 6.9 / 7.0 / 25.1% OOD\nID-only 추가 후학습 / language augmentation 후학습 / DreamOne iteration1. 같은 1k 추가 학습 설정의 비교로 단순 훈련량 증가 설명을 줄인다.\n\nAppendix D Table 17 — 구조별 영상 감독 — OpenWAM 22.4→67.7; Joint 8.9→69.7; IDM 5.7→73.1; Direct 10.2→21.7%\n21개 OOD 과제 expert video를 사용한 별도 실험. Fast-WAM direct보다 미래 영상에 직접 연결된 Joint/IDM의 향상 폭이 큼. 이 수치는 DreamOne 자체 생성 영상 성과와 구분한다.\n\nAppendix D.4 — 반복 필터 통과율 — 24.6→34.8%\n매 반복 30 OOD task×50 후보=1,500. 필터 자체의 accept rate이며 실제 성공률이나 검증된 물리 일치율이 아니다. 동일 scorer의 편향을 통과율 증가가 반영할 수도 있다.",
+      "limitations": "OOD라고 해도 목표 과제의 초기 관측과 지시를 사용해 가중치를 사전 적응하므로 미지의 모든 과제를 즉석에서 수행하는 zero-shot 정책으로 표현하지 않는다. 영상 감독만 사용한다는 말은 target 데이터에 한정된다. source 행동 데이터와 DROID 사전학습을 계속 사용하며 새 행동 기본기 획득을 검증한 것은 아니다. 생성 및 필터 오류는 자기증폭될 수 있고 접촉력·마찰·관절 도달 가능성이 영상에서 보이지 않을 수 있다. 실물은 방법별 11개 unseen 과제 각 10회로 표본과 환경이 제한적이다. 학습은 4×B200 180GB에서 수행되어 20% 추가 step이 곧 낮은 전체 비용을 뜻하지 않는다(생성기 학습 및 1,500개 영상 생성 비용 추가). 원문 Appendix A–E와 실제 Fig.1–4 PNG를 확인했고 PDF 독립 교차 대조 및 실험 재현은 하지 않았다.",
+      "questions": [
+        "영상의 물리적 일관성이 필터 통과율보다 실제 정책 성공을 더 잘 예측하는가?",
+        "새로운 조작 primitive에서도 video-only target supervision이 충분한가?",
+        "생성/필터/학습 총 계산량을 맞추면 실제 데이터 수집보다 유리한가?"
+      ]
+    },
+    "deep_dive": {
+      "lead": "WAM의 영상 사전학습은 물체의 외형, 접촉과 이동을 예측할 가능성을 제공하지만 실제 정책의 미학습 조합 일반화는 여전히 제한적이다. 새로운 물체와 목표 조합에서 모델이 성공하는 미래를 상상하지 못하는 문제와, 상상한 미래를 로봇 행동으로 변환하지 못하는 문제를 구별해야 한다. 실제 로봇 상호작용이나 행동 라벨을 다시 수집하는 비용도 크다. DreamOne은 영상 생성의 성공 사례를 선택해 기존 정책을 적응시키는 방식이 첫 번째 병목을 줄이고 행동에도 도움이 되는지 시험한다. 단순히 미래 영상을 보고 행동을 고르는 inference-time reranking이 아니라 배포 전 가중치를 업데이트하는 test-time adaptation이다.\n\n로봇이 수건을 걸 수는 있지만 수건을 걸이에서 빼서 접시 위에 놓는 일을 해본 적이 없다고 가정하자. 초기 사진과 명령에서 여러 미래 영상을 생성하면 일부는 올바른 물체를 움직이고 일부는 잘못된 물체를 건드리거나 접촉이 어긋날 수 있다. 성공으로 판단한 영상만 미래 상태 예측의 목표로 쓰고, 기존 행동 시연에서는 계속 실제 관절·그리퍼 행동을 학습한다. 이로써 이미 학습한 조작 기술과 새로운 목표 조합을 연결한다는 가설이다. Figure 1의 수건 사례와 Figure 2의 두 단계가 이 설명에 대응한다. 새 영상은 실제 시연이 아니고, 성공 판정도 실제 물리 시험이 아니다.",
+      "pipeline": [
+        {
+          "title": "문제 설정과 source 데이터",
+          "detail": "§2.1에서 source task의 영상·행동·지시가 정렬된 D0를 보존하며 target task에는 초기 관측과 지시만 받는다. unified WAM은 미래 영상 생성, 영상 이해/평가, 행동 예측의 세 기능을 갖는다. LIBERO baseline은 40과제×50 시연(전처리 전 2,000개), Nano는 두 시점 RGB를 결합해 320×192 영상 및 10차원 행동(이동3·회전6·그리퍼1)으로 변환한다. 실물은 DROID checkpoint와 자체 10과제×20 시연을 활용한다.",
+          "io": "D0 + target initial observation/instruction → adaptation"
+        },
+        {
+          "title": "언어 증강과 생성기 LoRA",
+          "detail": "Appendix A.1에서 initial image와 지시로 목표 물체·목적지·행동 순서를 구조화한 뒤 영상 생성용 상세 caption을 생성한다. 과제별 K=2 caption을 사용한다. Nano의 영상 생성기는 source expert video로 LoRA 적응하며 rank/alpha=32/32, 학습 파라미터 0.2%, global batch 64, 10k steps, AdamW lr 5e−5, warmup 2k, original/caption1/caption2 비율 50/25/25%다(Table 4). 이 생성기는 target별 새 행동 데이터를 요구하지 않는다.",
+          "io": "초기 관측·지시 → 2 captions → adapted video generator"
+        },
+        {
+          "title": "여러 미래 영상 샘플링",
+          "detail": "과제별 50개 영상을 서로 다른 noise seed에서 open-loop 생성한다. Table 5에서 LIBERO Nano는 20fps, 193 frame×1 chunk; VPP2*는 5fps, 17 frame×4 chunk; 실물 Nano는 15fps, 33 frame×6 chunk이다. 각 chunk denoising 30 step. multi-chunk는 앞 chunk 마지막 frame으로 다음 chunk를 조건화한다. 이 단계의 영상 생성 길이는 이후 행동 정책의 action horizon과 다르다.",
+          "io": "initial frame + augmented captions + noise → 50 videos/task"
+        },
+        {
+          "title": "이진 self-reward 필터",
+          "detail": "원래 지시에 대해 영상 이해 모델이 target manipulation과 목표 관계의 충족 여부를 확인하고 비정상 상호작용, 물체 정체성 불일치, 궤적/목표 실패를 거른다. Table 6·Eq.5: 두 긍정 조건이 참이고 세 거절 flag가 모두 거짓인 경우에만 채택한다. 이는 영상에서 관찰 가능한 기준이며 힘이나 정확한 joint feasibility를 측정하지 않는다. VPP2*는 외부 Qwen3-VL-235B-A22B를 사용한다.",
+          "io": "generated video + original instruction → binary pass/reject"
+        },
+        {
+          "title": "선택된 영상과 실제 행동의 공동 후학습",
+          "detail": "Eq.4의 action loss는 D0에서만 계산하고 video loss는 D0 및 채택 영상 D1v 모두에서 계산한다. 전문가 영상:생성 영상 sampling 5:1, task-balanced sampling 및 temporal window 균등 샘플링. Nano LIBERO는 5k baseline에서 1k 추가 steps, batch 2048, video/action loss weights 10/10, video 17 frames/action horizon16; 실물은 3k baseline에서 600 추가 steps, batch512, 33 frames/horizon32, 8차원 action(Table 7). 둘 다 기존 learning-rate decay를 이어가고 새로운 target action loss는 없다. VPP2*는 781개 채택 영상으로 video model 2k steps 후 동결하고 action module을 source 실제 시연으로 4k steps 적응(Table 8).",
+          "io": "D0 video+action & D1v video-only → updated policy"
+        },
+        {
+          "title": "반복 dreaming과 실제 평가",
+          "detail": "Appendix A.5에서 다음 반복의 generator는 원래 pretrained checkpoint에서 다시 시작해 D0와 직전 반복의 채택 영상으로 학습한다. 새로운 50개 후보를 다시 필터링하고 정책 역시 원래 source baseline에서 현재 반복 영상과 D0로 적응한다. 이전 정책에 단순 누적 업데이트하는 방식이 아니다. 평가에는 원래 지시와 새로운 관측을 사용하며 LIBERO는 20Hz 및 dreaming과 겹치지 않는 reset seeds, 실물은 변화된 배치/방해물로 실행한다. 업데이트된 모델로 실제 성공률을 평가하는 단계와 영상 생성 단계는 분리한다.",
+          "io": "previous filtered dreams → refreshed generator → fresh filter → baseline adaptation → policy rollout"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "target 영상과 source 행동의 비대칭 감독",
+          "body": "target 영상에 존재하지 않는 joint action을 억지로 만들어 loss를 적용하지 않는다. source 행동 loss를 유지하면서 영상 loss가 공유 표현을 바꾸는 방식이며 VPP2*에서는 새 video model에 맞춰 source action module도 재적응한다.",
+          "watch": "Eq.4, Figure 2, Appendix A.4"
+        },
+        {
+          "title": "self-reward와 물리 성공은 다르다",
+          "body": "영상 이해로 잘못된 대상이나 목표를 걸러내지만 접촉력 및 궤적 실행 가능성은 직접 확인하지 않는다. expert rollout과 human filtering의 격차를 각각 영상 품질 및 scorer 한계의 단서로 사용한다.",
+          "watch": "Table 2, Table 6"
+        },
+        {
+          "title": "반복의 실제 초기화",
+          "body": "각 반복은 정책을 원래 baseline으로 되돌려 현재 채택 영상으로 학습한다. 이전 반복의 policy weight를 계속 이어 쓰는 것으로 오해하지 않는다.",
+          "watch": "Appendix A.5, D.4"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 1 — Cosmos3-Nano LIBERO-OOD",
+          "value": "5.0 → 25.1 → 38.3%",
+          "context": "baseline, iteration1, iteration2. Spatial/Object/Goal OOD 각 10과제×50회, 총 1,500회/조건; ID 40과제×50회. ID 94.7/95.6/94.5%. iteration2 object OOD는 10.4%로 여전히 낮고 goal OOD는 66.0%. reset seed 분리지만 target task 자체의 초기 관측·지시에는 접근하는 적응 조건이다."
+        },
+        {
+          "metric": "Table 1 — VPP2* 및 기존 정책",
+          "value": "64.1→89.4% OOD; π0.5 25.1%, Fast-WAM 10.2%",
+          "context": "VPP2*는 외부 Qwen 이해 모듈과 결합하며 ID 98.5→98.4%. 다른 architecture의 기존 pretraining·학습 예산이 동일하지 않다. Nano baseline과 VPP2* 차이를 joint 대 IDM의 순수한 효과로 해석할 수 없다."
+        },
+        {
+          "metric": "Table 2 — 생성·언어·필터 ablation",
+          "value": "25.1 / 51.1 / 19.3 / 10.9 / 34.5%",
+          "context": "Nano iteration1 / expert rollout video / 원래 caption / random filter / human filter 순의 OOD 평균. expert video는 별도 정책 실행에서 얻은 고품질 감독이므로 자체 생성과 비용이 다르다. human filter도 34.5%로 self보다 높다."
+        },
+        {
+          "metric": "Fig.3, Appendix D Table 15 — 실물 Franka",
+          "value": "29.1→69.1% unseen; 72→86% seen",
+          "context": "FR3+Robotiq 그리퍼, 손목 및 외부 2카메라, 5 seen 및 11 unseen 과제 각각 10회, 최대 600 rollout steps. π0.5 31.8%, DreamZero 36.4% unseen. 방법별 동일 자체 source 시연으로 후학습. DreamOne 76/110 성공에 해당(표의 반올림); 녹색 병 과제 30%에 그친다."
+        },
+        {
+          "metric": "§4.1–2, Appendix D Table 16 — expert 영상 스케일링",
+          "value": "13.1/39.8/58.1/67.2% OOD",
+          "context": "Nv=3/9/15/21 task의 별도 성공 expert rollout 영상, 과제당 20개(총 60/180/300/420). 3개 과제 감독 시 비감독 OOD 4.2%, 9개일 때 30.2%. 21 task에서 영상 1개씩만 사용한 별도 실험은 OOD 44.0%. 생성 영상으로 얻은 성능과 섞지 않는다."
+        },
+        {
+          "metric": "Table 3 및 Appendix C Table 14 — 행동 라벨 효과",
+          "value": "67.2 vs 67.7% (expert); 25.1 vs 16.7% (dreamed)",
+          "context": "expert video only vs video+GT action은 유사한 평균이나 suite별 차이가 있다. 별도의 generated video-action 검증 실험은 IDM reconstruction error 90th percentile 0.025로 거른 뒤 추가 행동 loss를 적용한다. 생성 행동 노이즈가 오히려 해로울 수 있음을 보이나 새로운 embodiment 또는 primitive에서 행동 감독이 불필요하다는 결론은 아니다."
+        },
+        {
+          "metric": "Appendix C Table 11 — 추가 학습 통제",
+          "value": "6.9 / 7.0 / 25.1% OOD",
+          "context": "ID-only 추가 후학습 / language augmentation 후학습 / DreamOne iteration1. 같은 1k 추가 학습 설정의 비교로 단순 훈련량 증가 설명을 줄인다."
+        },
+        {
+          "metric": "Appendix D Table 17 — 구조별 영상 감독",
+          "value": "OpenWAM 22.4→67.7; Joint 8.9→69.7; IDM 5.7→73.1; Direct 10.2→21.7%",
+          "context": "21개 OOD 과제 expert video를 사용한 별도 실험. Fast-WAM direct보다 미래 영상에 직접 연결된 Joint/IDM의 향상 폭이 큼. 이 수치는 DreamOne 자체 생성 영상 성과와 구분한다."
+        },
+        {
+          "metric": "Appendix D.4 — 반복 필터 통과율",
+          "value": "24.6→34.8%",
+          "context": "매 반복 30 OOD task×50 후보=1,500. 필터 자체의 accept rate이며 실제 성공률이나 검증된 물리 일치율이 아니다. 동일 scorer의 편향을 통과율 증가가 반영할 수도 있다."
+        }
+      ],
+      "evidence_note": "공식 arXiv v1 HTML §2–4, Appendix A–E, Tables 1–8·11·14–17 및 Figure 1·2·3·4 원본 PNG 확인. PDF 독립 교차 대조는 수행하지 않음. https://arxiv.org/html/2612.51192v1",
+      "comparison": "앞서 소개한 WAM 언어 경로 개입 연구(2612.51037)는 영상 토큰이 지시 정보를 전달하는 실험을 보고한다. DreamOne은 새 행동 라벨 없이 영상 감독만 추가할 때 실제 행동이 개선되는지를 묻는다. 두 결과는 서로 관련되나 DreamOne의 성능 증가 경로가 동일 중간층임을 직접 입증한 것은 아니다.",
+      "reading_guide": [
+        "공식 arXiv v1 HTML §2–4, Appendix A–E, Tables 1–8·11·14–17 및 Figure 1·2·3·4 원본 PNG 확인. PDF 독립 교차 대조는 수행하지 않음. https://arxiv.org/html/2612.51192v1",
+        "OOD라고 해도 목표 과제의 초기 관측과 지시를 사용해 가중치를 사전 적응하므로 미지의 모든 과제를 즉석에서 수행하는 zero-shot 정책으로 표현하지 않는다. 영상 감독만 사용한다는 말은 target 데이터에 한정된다. source 행동 데이터와 DROID 사전학습을 계속 사용하며 새 행동 기본기 획득을 검증한 것은 아니다. 생성 및 필터 오류는 자기증폭될 수 있고 접촉력·마찰·관절 도달 가능성이 영상에서 보이지 않을 수 있다. 실물은 방법별 11개 unseen 과제 각 10회로 표본과 환경이 제한적이다. 학습은 4×B200 180GB에서 수행되어 20% 추가 step이 곧 낮은 전체 비용을 뜻하지 않는다(생성기 학습 및 1,500개 영상 생성 비용 추가). 원문 Appendix A–E와 실제 Fig.1–4 PNG를 확인했고 PDF 독립 교차 대조 및 실험 재현은 하지 않았다.",
+        "Table 1의 생성 영상 적응, Table 3·17의 expert 영상 감독, Appendix C의 추가 계산량 통제를 분리해서 읽는다."
+      ],
+      "replication": {
+        "hypothesis": "같은 source action dataset과 학습 예산을 유지할 때 물리적으로 성공한 target 영상 감독이 ID-only 후학습보다 OOD 성공률을 높인다. 영상 다양성과 정확성을 분리하면 다른 task로의 transfer 조건을 확인할 수 있다.",
+        "setup": "LIBERO-40 baseline 5k steps에서 시작하고 OOD 30 task 및 dreaming/eval reset seed를 고정한다. rank32 LoRA, 2 caption, 50 후보, 30 denoising steps, 5:1 mixing 및 1k fine-tune을 원문과 맞춘다. 생성 및 학습 GPU-hour를 별도 기록하고 compute matched 비교를 추가한다.",
+        "baselines": "ID-only, 언어 증강만, random acceptance, self-reward, human filter, expert video, expert video+action. 동일 accept count를 샘플링하고 target 초기 장면 중 일부를 완전히 제외해 직접 적응과 cross-task transfer를 구분한다. 반복에서 baseline reset과 누적 업데이트를 독립 비교한다.",
+        "metrics": "suite 및 task별 성공률, ID retention, task bootstrap 및 학습 seed별 편차, scorer-human 일치율, 비정상 접촉 및 물체 identity 오류, 필터 통과율, video diversity와 전체 GPU-hour. unseen object/goal 및 새로운 primitive를 구분한다.",
+        "risks": "reset seed와 시연 episode의 누수, scorer 편향, 생성 영상 artifact, ID 동작 망각을 통제한다. 실제 로봇에서 생성 영상의 접촉 안전성을 보장하지 않으므로 힘·속도 제한 및 감독 하에서 평가한다."
+      },
+      "related": [
+        "2612.51037",
+        "2612.41454",
+        "2612.48815"
+      ]
+    }
   }
 }
