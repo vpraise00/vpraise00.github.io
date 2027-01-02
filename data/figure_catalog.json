@@ -3912,5 +3912,35 @@
         "verified_caption": "Figure 7 — Selective Object Placement 실제 로봇 수행의 정성 비교(한국어 요약)."
       }
     ]
+  },
+  "2612.51037": {
+    "heading": "언어 지시 경로 분석 — 원문 Figure 해설",
+    "intro": "Liu et al., arXiv:2612.51037v1, CC BY 4.0. 원본 PNG 직접 인용, 한국어 캡션 요약.",
+    "figures": [
+      {
+        "number": 1,
+        "placement": "idea",
+        "reading_title": "언어 지시의 두 전달 경로",
+        "context": "같은 장면의 목표 지시가 영상 토큰을 통해 행동에 전달될 가능성을 보여준다. 오른쪽의 성공률은 개별 사례가 아니라 120과제 평균이며 영상 query의 지시 차단에서 하락한다.",
+        "steps": [
+          "가운데 직접 경로와 영상 경로를 비교한다.",
+          "오른쪽 세 모델의 video/action mask 조건을 Table 3과 대조한다.",
+          "캡션의 simulator camera 좌우 반전 설명에 주의한다."
+        ],
+        "verified_caption": "Figure 1 — 세 WAM의 지시 전달 경로와 중간층 video/action query 마스킹 비교(원문 캡션 한국어 요약)."
+      },
+      {
+        "number": 6,
+        "placement": "findings",
+        "reading_title": "조건별 과제 수준 성공률",
+        "context": "각 칸은 한 과제에서 두 번 실행한 성공 횟수다. 마스크가 특정 과제에서 어떤 영향을 주는지 평균값 외의 이질성을 보여준다.",
+        "steps": [
+          "열별 0·1·2회 성공의 색을 확인한다.",
+          "초기/중간 layer 및 instruction/template 마스크 행을 비교한다.",
+          "attention steering 행은 첫 pair만 보여 480회 합산 결과와 다르다."
+        ],
+        "verified_caption": "Figure 6 — RoboLab 120개 과제의 조건별 두 번 실행 중 성공 횟수(원문 캡션 한국어 요약)."
+      }
+    ]
   }
 }

@@ -18509,5 +18509,137 @@
         "2612.49157"
       ]
     }
+  },
+  "2612.51037": {
+    "summary_ko": "WAM의 언어 지시가 행동 토큰에 직접 전달되는 경로와 미래 영상 토큰을 거치는 간접 경로를 층별 마스킹 및 활성값 교환으로 구분한다. Nano·FLUX 3·Praxis-1의 개입 실험은 attention 크기만으로 언어 사용을 판단할 수 없음을 보여준다.",
+    "reading_minutes": 18,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2027-01-02",
+    "editorial_published_at": "2027-01-02",
+    "source_scope_ko": "공식 arXiv v1 HTML §3–6, Appendix A–K의 방법·실험·조건을 대조하고 Figure 1·6의 원본 PNG를 직접 열어 확인했다. PDF 별도 교차 검토 및 독립 실험은 수행하지 않았다. 원문: https://arxiv.org/html/2612.51037v1",
+    "review": {
+      "one_line": "WAM의 언어 지시가 행동 토큰에 직접 전달되는 경로와 미래 영상 토큰을 거치는 간접 경로를 층별 마스킹 및 활성값 교환으로 구분한다. Nano·FLUX 3·Praxis-1의 개입 실험은 attention 크기만으로 언어 사용을 판단할 수 없음을 보여준다.",
+      "problem": "영상과 행동을 공동 생성하는 WAM은 장면을 이해하고 언어 지시에 맞는 로봇 궤적을 출력해야 한다. 하지만 attention map에서 특정 단어에 큰 값이 나타난다고 그 단어가 실제 성공을 결정하는 것은 아니다. 잔차 연결을 통해 앞에서 얻은 정보가 남을 수 있고, 인과적 텍스트 인코더에서는 지시 뒤의 토큰에도 지시 정보가 포함될 수 있다. 이 연구의 질문은 모델이 지시를 읽는 위치와 그 정보가 행동으로 전달되는 경로를 실험적으로 분리할 수 있는가이다. 새로운 모델을 학습하는 연구가 아니라 공개된 정책의 추론을 개입하여 분석하는 연구다.",
+      "idea": "예를 들어 같은 탁자에 머스터드와 두 개의 통이 있을 때, 왼쪽 통에 넣으라는 지시와 오른쪽 통에 넣으라는 지시는 초기 관측을 바꾸지 않는다. 모델이 미래 영상에서 어느 통으로 물체가 이동하는지 먼저 결정하고 행동 토큰이 그 표현을 읽는다면, 행동 토큰에서 지시 단어를 직접 가려도 성공할 수 있다. 반대로 영상 쿼리가 지시를 읽지 못하게 하면 실패할 수 있다. Figure 1에서 이 대비가 세 정책에 걸쳐 나타난다. 그림에 보이는 카메라의 좌우 방향은 정책 입력과 다르다는 캡션의 설명에 주의한다.",
+      "method": "공개 정책의 생성 경로\n§3의 Nano는 16B DROID checkpoint이며 텍스트를 causal understanding tower에서 인코딩하고 36층 generation tower의 영상·행동 쿼리가 그 텍스트 K/V와 생성 토큰을 함께 읽는다. 현재 상태는 첫 행동 row, 이후 32개 row는 예측할 행동이다. 조건 입력과 noisy prediction을 구분한다. 연구 자체에서는 가중치를 다시 학습하지 않는다.\n\n행동 샘플링과 계측\nAppendix A–B의 UniPC 4 step, CFG scale 3으로 conditional/unconditional velocity를 결합하고 32 control step을 실행한 뒤 새 관측을 입력한다. 각 step의 36층 conditional attention을 기록한다(추론 호출당 144 layer-step). head 평균은 특정 key 구간에 놓인 softmax 확률을 합한 뒤 query와 head에 대해 평균한다. 영상 계측은 8개 예측 프레임에서 256개 query를 샘플링하지만 마스킹은 전체 해당 query에 적용한다.\n\n지시 내용과 길이의 통제\n120개 과제의 동일 초기 상태에 기본·모호·구체 지시를 넣고, 빈 지시·과제 중립 지시·중립 문장 padding을 비교한다. Appendix C에서 120개 중 113개는 구체 지시와 token count가 정확히 일치하며 평균 기본 8.85, 구체 18.94, padded 18.86 tokens다. 길이 증가와 의미 추가의 효과를 분리하는 실험이다.\n\n층별·쿼리별 마스킹\nEq.4에 해당하는 조작은 선택한 text key의 logit을 음의 무한대로 두고 남은 key에서 softmax를 다시 정규화하는 것과 같다. conditional branch에만 적용하며 첫 token과 chat header는 유지한다. 지시 자체와 뒤따르는 template·종료 token을 구분한다. causal text encoding 때문에 뒤 토큰이 지시 정보를 담을 수 있어 전체 텍스트 제거와 지시 token 제거를 동일하게 해석하면 안 된다. Nano에서 33 action/state query와 3,060 video query를 분리하여 각각 7–13층에서 개입한다.\n\n영상 활성값 교환과 지시 변경\n초기 상태가 같고 대상 물체가 다른 A/B 과제 쌍에서 동일 noisy input으로 두 conditional forward를 수행하고 A의 video 위치 출력만 B의 것으로 교체한다. 매 denoising step에서 시행하며 6층 뒤와 13층 뒤를 비교한다. 또 첫 두 청크(64 step) 이후 실제 지시를 A에서 B로 바꾸고 중간층 마스크의 영향을 관찰한다. 이는 단순 시각화보다 강한 개입이지만 정상 분포 밖의 activation 조작이므로 경로의 완전한 인과 분해를 보장하지 않는다.\n\n다른 구조에 대한 교차 검증\nFLUX 3은 28개 joint block에서 text/video/action token이 함께 갱신되고 Praxis-1은 14 encoder block을 action expert가 cross-attention으로 읽는다. Praxis의 action query 마스크는 encoder 7·9·11·13을 읽는 expert layer에 적용한다. 절대 layer 번호가 같은 의미라고 가정하지 않고 각 모델에서 video 경로와 action 경로를 비교한다. Edge는 지시 유형과 실패 분석 비교에는 포함되나 같은 수준의 경로 개입 실험은 아니다.",
+      "findings": "Table 2 — 언어 내용의 필요성 — 35.4 / 24.6 / 43.3 / 0.4 / 0.8 / 34.6%\n기본/모호/구체/빈/중립/padded 순. 조건별 120과제×2 episode=240회, 고정 초기 상태 및 sampling noise 반복. 기본 95% task bootstrap CI 28.3–42.5%. 구체 지시는 기본 대비 +7.9%p (task sign test p=.013), padding은 p=1.\n\nTable 2 — 층별 마스킹 — 34.6% (L0–6) vs 12.5% (L7–13)\n지시 token만 제거. 전체 지시+template 마스킹은 각각 6.3%, 2.9%; L14–35 전체 text 마스킹은 34.2%. 지시 token과 그 뒤의 causal representation이 다르다는 증거.\n\nAppendix D Table 7 — attention과 사용 — 0.075→0.0036 (action); 0.071→0.0028 (video)\nL0–6에서 L7–13으로의 평균 지시 attention mass. 후자의 가장 큰 head도 video 0.030, action 0.018이다. 큰 attention이 있어야만 중요한 정보가 전달된다는 해석과 어긋난다.\n\nTable 3 — 세 정책의 경로 개입 — Nano 35.4→11.2 / 39.6%; FLUX 40.0→25.8 / 40.8%; Praxis 45.0→9.6 / 43.8%\n기본→중간 window video 마스크/action 마스크 순. 120과제×2회. Praxis는 초기 window 전체 instruction 마스크에서도 0.4%로 하락하고 FLUX는 뒤 window에서도 text 의존이 남는다. action 마스크의 숫자 상승을 일반적인 성능 개선이라고 보지 않는다.\n\n§4.2.5–6 및 Appendix I — 지시 전환·교환 — 6.9→56.9% (switch); 60.6% (L13 video interchange)\n80 ordered pairs, 37 B tasks, 160 episodes. B 단독 55.6%, L6 교환 5.6%, 지시 전환 중 L7–13 마스크 11.2%. 선별에서 B가 한 번 이상 성공한 쌍만 포함; 전환 후에도 A 대상 물체를 들어 올린 경우 54/160이다.\n\n§4.2.7 및 Appendix J — attention 강화 — 40.2 / 38.3 / 37.1 / 31.2%\n중간층 지시 attention 배율 2/4/8/16, 각 480 episode. 기본은 175/480. 기본 대비 유의한 개선 없음(p≥.12). 단순 attention 증폭은 해결책으로 검증되지 않았다.\n\nAppendix K — 실제 DROID 기록의 offline 진단 — 0.509→0.540 / 0.512 rad\n200개 성공 기록, 1,577 요청. 기본→video/action 마스크의 7관절 목표 오차, 실제 로봇 폐루프 성공률 아님. 현재 관절 유지 baseline은 전체 0.447 rad로 더 낮으며 움직임 상위 절반에서는 정책 0.530 vs 유지 0.614 rad.",
+      "limitations": "RoboLab은 시뮬레이션이며 과제당 두 번의 실행은 초기 상태 변동이나 seed 분산을 충분히 포착하지 못한다. task bootstrap은 과제간 변동에 대한 구간이다. 중간층 경로의 중요성은 세 checkpoint에 대한 결과로 모든 WAM이나 VLA에 적용할 수 없다. 영상 query의 직접 지시 access가 중요하더라도 행동이 다른 텍스트 위치에 저장된 지시 정보를 사용할 수 있으므로 유일한 언어 경로라고 단정할 수 없다. Appendix B의 계측은 graph compilation을 끄며 synthetic check에서 그 영향이 관찰되었다. DROID 기록 분석은 offline joint target prediction이며 실제 로봇 성공률이 아니다. 공개 HTML의 Appendix A–K를 사용했으며 별도 제공된 코드·episode 결과 파일은 확보하지 않았다. Figure 2–5의 개별 원본 URL은 확인되지 않아 임의 이미지 대신 본문 수치로 설명한다.",
+      "questions": [
+        "영상 경로와 causal text 후속 토큰 경로를 동시에 차단하면 어떤 효과가 발생하는가?",
+        "동일 장면에서 다른 명령을 주는 학습 데이터로 언어 grounding을 강화할 수 있는가?",
+        "폐루프 실물 로봇에서도 중간층 개입 결과가 유지되는가?"
+      ]
+    },
+    "deep_dive": {
+      "lead": "영상과 행동을 공동 생성하는 WAM은 장면을 이해하고 언어 지시에 맞는 로봇 궤적을 출력해야 한다. 하지만 attention map에서 특정 단어에 큰 값이 나타난다고 그 단어가 실제 성공을 결정하는 것은 아니다. 잔차 연결을 통해 앞에서 얻은 정보가 남을 수 있고, 인과적 텍스트 인코더에서는 지시 뒤의 토큰에도 지시 정보가 포함될 수 있다. 이 연구의 질문은 모델이 지시를 읽는 위치와 그 정보가 행동으로 전달되는 경로를 실험적으로 분리할 수 있는가이다. 새로운 모델을 학습하는 연구가 아니라 공개된 정책의 추론을 개입하여 분석하는 연구다.\n\n예를 들어 같은 탁자에 머스터드와 두 개의 통이 있을 때, 왼쪽 통에 넣으라는 지시와 오른쪽 통에 넣으라는 지시는 초기 관측을 바꾸지 않는다. 모델이 미래 영상에서 어느 통으로 물체가 이동하는지 먼저 결정하고 행동 토큰이 그 표현을 읽는다면, 행동 토큰에서 지시 단어를 직접 가려도 성공할 수 있다. 반대로 영상 쿼리가 지시를 읽지 못하게 하면 실패할 수 있다. Figure 1에서 이 대비가 세 정책에 걸쳐 나타난다. 그림에 보이는 카메라의 좌우 방향은 정책 입력과 다르다는 캡션의 설명에 주의한다.",
+      "pipeline": [
+        {
+          "title": "공개 정책의 생성 경로",
+          "detail": "§3의 Nano는 16B DROID checkpoint이며 텍스트를 causal understanding tower에서 인코딩하고 36층 generation tower의 영상·행동 쿼리가 그 텍스트 K/V와 생성 토큰을 함께 읽는다. 현재 상태는 첫 행동 row, 이후 32개 row는 예측할 행동이다. 조건 입력과 noisy prediction을 구분한다. 연구 자체에서는 가중치를 다시 학습하지 않는다.",
+          "io": "관측·지시 → text K/V → video/action generation"
+        },
+        {
+          "title": "행동 샘플링과 계측",
+          "detail": "Appendix A–B의 UniPC 4 step, CFG scale 3으로 conditional/unconditional velocity를 결합하고 32 control step을 실행한 뒤 새 관측을 입력한다. 각 step의 36층 conditional attention을 기록한다(추론 호출당 144 layer-step). head 평균은 특정 key 구간에 놓인 softmax 확률을 합한 뒤 query와 head에 대해 평균한다. 영상 계측은 8개 예측 프레임에서 256개 query를 샘플링하지만 마스킹은 전체 해당 query에 적용한다.",
+          "io": "noisy state → 4 sampling steps → 32 actions → observation"
+        },
+        {
+          "title": "지시 내용과 길이의 통제",
+          "detail": "120개 과제의 동일 초기 상태에 기본·모호·구체 지시를 넣고, 빈 지시·과제 중립 지시·중립 문장 padding을 비교한다. Appendix C에서 120개 중 113개는 구체 지시와 token count가 정확히 일치하며 평균 기본 8.85, 구체 18.94, padded 18.86 tokens다. 길이 증가와 의미 추가의 효과를 분리하는 실험이다.",
+          "io": "같은 observation + 다른 text → paired evaluation"
+        },
+        {
+          "title": "층별·쿼리별 마스킹",
+          "detail": "Eq.4에 해당하는 조작은 선택한 text key의 logit을 음의 무한대로 두고 남은 key에서 softmax를 다시 정규화하는 것과 같다. conditional branch에만 적용하며 첫 token과 chat header는 유지한다. 지시 자체와 뒤따르는 template·종료 token을 구분한다. causal text encoding 때문에 뒤 토큰이 지시 정보를 담을 수 있어 전체 텍스트 제거와 지시 token 제거를 동일하게 해석하면 안 된다. Nano에서 33 action/state query와 3,060 video query를 분리하여 각각 7–13층에서 개입한다.",
+          "io": "layer / query group / text span → masked attention"
+        },
+        {
+          "title": "영상 활성값 교환과 지시 변경",
+          "detail": "초기 상태가 같고 대상 물체가 다른 A/B 과제 쌍에서 동일 noisy input으로 두 conditional forward를 수행하고 A의 video 위치 출력만 B의 것으로 교체한다. 매 denoising step에서 시행하며 6층 뒤와 13층 뒤를 비교한다. 또 첫 두 청크(64 step) 이후 실제 지시를 A에서 B로 바꾸고 중간층 마스크의 영향을 관찰한다. 이는 단순 시각화보다 강한 개입이지만 정상 분포 밖의 activation 조작이므로 경로의 완전한 인과 분해를 보장하지 않는다.",
+          "io": "A instruction + B video activations → B task success?"
+        },
+        {
+          "title": "다른 구조에 대한 교차 검증",
+          "detail": "FLUX 3은 28개 joint block에서 text/video/action token이 함께 갱신되고 Praxis-1은 14 encoder block을 action expert가 cross-attention으로 읽는다. Praxis의 action query 마스크는 encoder 7·9·11·13을 읽는 expert layer에 적용한다. 절대 layer 번호가 같은 의미라고 가정하지 않고 각 모델에서 video 경로와 action 경로를 비교한다. Edge는 지시 유형과 실패 분석 비교에는 포함되나 같은 수준의 경로 개입 실험은 아니다.",
+          "io": "architecture-specific intervention → cross-model comparison"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "attention은 정보량이 아니다",
+          "body": "softmax 확률은 value vector의 내용·크기·후속 계산을 설명하지 못한다. 낮은 mass에도 결정적인 목표 정보가 들어갈 수 있다.",
+          "watch": "Fig. 1–2, Table 2, Appendix D"
+        },
+        {
+          "title": "텍스트 뒤 토큰의 우회 경로",
+          "body": "causal encoder의 instruction 뒤 토큰이 이미 지시를 인코딩한다. early layer에서 지시만 제거하면 우회 경로가 남으며, template을 앞에 옮겼을 때 마스크 결과가 바뀌는 실험이 이를 뒷받침한다.",
+          "watch": "§4.2.3, Appendix J"
+        },
+        {
+          "title": "영상 토큰 교환의 인과적 의미",
+          "body": "B의 text 전체를 넣는 대신 B에서 얻은 video activation만 교환할 때 B 행동이 나오는 것은 영상 표현이 목표 정보를 전달한다는 증거다. 전체 video generator의 픽셀 품질 개선이 성공을 높인다는 주장과는 구별한다.",
+          "watch": "§4.2.6, Table 3"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 2 — 언어 내용의 필요성",
+          "value": "35.4 / 24.6 / 43.3 / 0.4 / 0.8 / 34.6%",
+          "context": "기본/모호/구체/빈/중립/padded 순. 조건별 120과제×2 episode=240회, 고정 초기 상태 및 sampling noise 반복. 기본 95% task bootstrap CI 28.3–42.5%. 구체 지시는 기본 대비 +7.9%p (task sign test p=.013), padding은 p=1."
+        },
+        {
+          "metric": "Table 2 — 층별 마스킹",
+          "value": "34.6% (L0–6) vs 12.5% (L7–13)",
+          "context": "지시 token만 제거. 전체 지시+template 마스킹은 각각 6.3%, 2.9%; L14–35 전체 text 마스킹은 34.2%. 지시 token과 그 뒤의 causal representation이 다르다는 증거."
+        },
+        {
+          "metric": "Appendix D Table 7 — attention과 사용",
+          "value": "0.075→0.0036 (action); 0.071→0.0028 (video)",
+          "context": "L0–6에서 L7–13으로의 평균 지시 attention mass. 후자의 가장 큰 head도 video 0.030, action 0.018이다. 큰 attention이 있어야만 중요한 정보가 전달된다는 해석과 어긋난다."
+        },
+        {
+          "metric": "Table 3 — 세 정책의 경로 개입",
+          "value": "Nano 35.4→11.2 / 39.6%; FLUX 40.0→25.8 / 40.8%; Praxis 45.0→9.6 / 43.8%",
+          "context": "기본→중간 window video 마스크/action 마스크 순. 120과제×2회. Praxis는 초기 window 전체 instruction 마스크에서도 0.4%로 하락하고 FLUX는 뒤 window에서도 text 의존이 남는다. action 마스크의 숫자 상승을 일반적인 성능 개선이라고 보지 않는다."
+        },
+        {
+          "metric": "§4.2.5–6 및 Appendix I — 지시 전환·교환",
+          "value": "6.9→56.9% (switch); 60.6% (L13 video interchange)",
+          "context": "80 ordered pairs, 37 B tasks, 160 episodes. B 단독 55.6%, L6 교환 5.6%, 지시 전환 중 L7–13 마스크 11.2%. 선별에서 B가 한 번 이상 성공한 쌍만 포함; 전환 후에도 A 대상 물체를 들어 올린 경우 54/160이다."
+        },
+        {
+          "metric": "§4.2.7 및 Appendix J — attention 강화",
+          "value": "40.2 / 38.3 / 37.1 / 31.2%",
+          "context": "중간층 지시 attention 배율 2/4/8/16, 각 480 episode. 기본은 175/480. 기본 대비 유의한 개선 없음(p≥.12). 단순 attention 증폭은 해결책으로 검증되지 않았다."
+        },
+        {
+          "metric": "Appendix K — 실제 DROID 기록의 offline 진단",
+          "value": "0.509→0.540 / 0.512 rad",
+          "context": "200개 성공 기록, 1,577 요청. 기본→video/action 마스크의 7관절 목표 오차, 실제 로봇 폐루프 성공률 아님. 현재 관절 유지 baseline은 전체 0.447 rad로 더 낮으며 움직임 상위 절반에서는 정책 0.530 vs 유지 0.614 rad."
+        }
+      ],
+      "evidence_note": "공식 arXiv v1 HTML §3–6, Appendix A–K의 방법·실험·조건을 대조하고 Figure 1·6의 원본 PNG를 직접 열어 확인했다. PDF 별도 교차 검토 및 독립 실험은 수행하지 않았다. 원문: https://arxiv.org/html/2612.51037v1",
+      "comparison": "기존 WAM 대 VLA 비교가 행동 성능의 평균 차이를 묻는다면 여기서는 이미 학습된 WAM 안에서 지시 정보의 실제 사용 경로를 묻는다. 미래 영상을 실제로 decode하지 않더라도 내부 영상 토큰이 행동에 중요할 수 있다는 가설을 제공하지만 모든 WAM에서 증명된 것은 아니다.",
+      "reading_guide": [
+        "공식 arXiv v1 HTML §3–6, Appendix A–K의 방법·실험·조건을 대조하고 Figure 1·6의 원본 PNG를 직접 열어 확인했다. PDF 별도 교차 검토 및 독립 실험은 수행하지 않았다. 원문: https://arxiv.org/html/2612.51037v1",
+        "RoboLab은 시뮬레이션이며 과제당 두 번의 실행은 초기 상태 변동이나 seed 분산을 충분히 포착하지 못한다. task bootstrap은 과제간 변동에 대한 구간이다. 중간층 경로의 중요성은 세 checkpoint에 대한 결과로 모든 WAM이나 VLA에 적용할 수 없다. 영상 query의 직접 지시 access가 중요하더라도 행동이 다른 텍스트 위치에 저장된 지시 정보를 사용할 수 있으므로 유일한 언어 경로라고 단정할 수 없다. Appendix B의 계측은 graph compilation을 끄며 synthetic check에서 그 영향이 관찰되었다. DROID 기록 분석은 offline joint target prediction이며 실제 로봇 성공률이 아니다. 공개 HTML의 Appendix A–K를 사용했으며 별도 제공된 코드·episode 결과 파일은 확보하지 않았다. Figure 2–5의 개별 원본 URL은 확인되지 않아 임의 이미지 대신 본문 수치로 설명한다.",
+        "Figure 6의 과제별 0/1/2회 성공 표시를 통해 평균의 이질성을 확인하고 Appendix K의 offline 결과를 실제 성공률과 구분한다."
+      ],
+      "replication": {
+        "hypothesis": "중간층 영상 query의 언어 접근은 동일 장면에서 다른 목표를 선택하는 능력에 직접 기여하며 단순 attention 증폭보다 activation 교환과 마스킹으로 더 잘 검증된다.",
+        "setup": "공개 DROID checkpoint와 RoboLab-120을 고정하고 조건별 동일 초기 상태 및 공통 sampling seeds를 사용한다. 원문의 2회/과제를 먼저 반복하고 10개 seed로 확장하는 것은 본 해설의 제안이다. Nano의 4-step UniPC, CFG=3, 32-step 실행을 기준으로 원본 serving 출력과 hook 출력의 오차를 검증한다.",
+        "baselines": "기본/빈/모호/구체/길이 맞춤 지시; early/middle/late window × instruction/template × video/action query. 같은 수의 무작위 text key 마스크와 norm-matched activation 교환을 추가해 분포 이동의 영향을 측정한다. A/B 동일 scene 쌍에서 교환 대상과 위치를 바꿔 대조한다.",
+        "metrics": "과제별 성공률, task bootstrap CI, paired sign test, 목표 물체 선택과 이후 조작 실패의 분리, A/B target switch 정확도, 개입 전후 action 변화 및 계산 비용을 기록한다. DROID에서 hold baseline과 움직임 정도별 joint error를 별도로 보고한다.",
+        "risks": "여러 layer/seed를 탐색하면 다중 검정 보정 및 사전 지정 검증 set이 필요하다. 실제 로봇에서 prompt 교체나 hidden state 교환은 안전 검증 없이 바로 수행하지 않는다. 비교군마다 토큰 구성과 layer 의미가 다르므로 동일 번호를 직접 비교하지 않는다."
+      },
+      "related": [
+        "2612.41454",
+        "2612.36753",
+        "2612.48670"
+      ]
+    }
   }
 }

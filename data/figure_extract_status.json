@@ -2728,5 +2728,23 @@
       "caption": "Figure 7 — Selective Object Placement 실제 로봇 수행의 정성 비교(한국어 요약).",
       "review": "2027-01-01 공식 HTML 캡션과 실제 PNG 직접 확인, PDF 교차 확인"
     }
+  },
+  "2612.51037": {
+    "1": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.51037v1/fig_overview.png",
+      "source": "https://arxiv.org/html/2612.51037v1/fig_overview.png",
+      "paper_source": "https://arxiv.org/html/2612.51037v1",
+      "caption": "Figure 1 — 세 WAM의 지시 전달 경로와 중간층 video/action query 마스킹 비교(원문 캡션 한국어 요약).",
+      "review": "2027-01-02 공식 HTML 캡션과 실제 PNG 확인"
+    },
+    "6": {
+      "method": "arxiv_html_exact_figure",
+      "remote_url": "https://arxiv.org/html/2612.51037v1/fig_app_pertask.png",
+      "source": "https://arxiv.org/html/2612.51037v1/fig_app_pertask.png",
+      "paper_source": "https://arxiv.org/html/2612.51037v1",
+      "caption": "Figure 6 — RoboLab 120개 과제의 조건별 두 번 실행 중 성공 횟수(원문 캡션 한국어 요약).",
+      "review": "2027-01-02 공식 HTML 캡션과 실제 PNG 확인"
+    }
   }
 }
