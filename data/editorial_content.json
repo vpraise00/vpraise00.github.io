@@ -18783,5 +18783,142 @@
         "2612.48815"
       ]
     }
+  },
+  "2612.51021": {
+    "summary_ko": "실패 궤적 전체를 학습하거나 버리는 대신 실패가 시작된 국소 행동을 음성 조건으로 학습하고, 교정 시연의 양성 속도장과 음성 속도장의 차이로 flow-matching 정책의 행동을 유도한다. 적은 교정 예산에서 실패 자체를 활용하는 π0.5 후학습법이다.",
+    "reading_minutes": 19,
+    "featured": true,
+    "curated": true,
+    "editorial_verified": true,
+    "editorial_status": "source_crosschecked",
+    "reviewed_at": "2027-01-02",
+    "editorial_published_at": "2027-01-02",
+    "source_scope_ko": "공식 arXiv v1 HTML §3–5, Appendix A–G, Tables 1–4·S1–S11 및 Figure 1 실제 PNG 대조. Figure 1은 공식 URL 직접 인용. 별도 PDF 대조 없음. https://arxiv.org/html/2612.51021v1",
+    "review": {
+      "one_line": "실패 궤적 전체를 학습하거나 버리는 대신 실패가 시작된 국소 행동을 음성 조건으로 학습하고, 교정 시연의 양성 속도장과 음성 속도장의 차이로 flow-matching 정책의 행동을 유도한다. 적은 교정 예산에서 실패 자체를 활용하는 π0.5 후학습법이다.",
+      "problem": "행동 모방으로 학습한 로봇은 시연 분포를 벗어나면 작은 오차가 누적되어 실패한다. DAgger는 학습자가 방문한 상태에서 전문가 행동을 수집하지만 모든 실패에 사람 교정을 붙이면 비용이 크다. HG-DAgger는 교정된 행동을 활용하는 대신 실패 행동을 버린다. 반면 RECAP처럼 critic으로 전체 궤적의 advantage를 추정하는 방법은 실패가 많은 데이터에서 잘못된 양성 라벨을 만들 수 있다. CFG-DAgger의 문제 설정은 제한된 교정 예산에서 실패 행동을 직접 감독 신호로 활용하되, 실패 전의 정상 행동까지 무조건 나쁘다고 학습하지 않는 것이다. 새 foundation model이나 world model을 학습하는 연구는 아니다.",
+      "idea": "두 팔로 블록을 건네는 상황에서 그리퍼가 제대로 잡히기 전에 반대쪽 손이 물러나면 블록이 떨어진다. 떨어지기 전까지의 접근 행동에는 좋은 부분도 있다. 실패 직전의 분기점을 표시하고 그 상태에서 시작한 국소 행동을 음성 사례로, 가능하다면 동일 상태로 복귀하여 전문가가 올바르게 잡는 교정을 양성 사례로 기록한다. 생성형 정책은 두 행동의 방향을 각각 예측한 뒤 양성 방향에서 음성 방향을 빼는 방식으로 실패 쪽의 확률을 줄이려 한다. Figure 1의 분기점, rollback, 조건 dropout 및 guidance 벡터가 이 직관을 구체화한다. 사람 교정이 0%인 실험에서도 실패 수집과 분기점 표시는 필요하다.",
+      "method": "초기 시연으로 SFT 정책 학습\n사전학습 π0.5를 simulation에서 과제당 50개, 실물에서 100개 시연으로 후학습해 배포한다. RoboTwin은 3개 시점과 14차원 관절·그리퍼 표현을 쓰며 모델의 행동 텐서 폭은 32로 맞춘다. 실물은 20차원 end-effector action을 기록한다. 동일 초기 정책의 자율 실행 실패를 모아 비교군이 공유할 interaction pool을 만든다.\n\n실패 분기점과 제한된 Rollback\n§4.1 및 Appendix A에서 실패가 시작되기 직전의 t_b를 표시한다. 음성 시작점은 [t_b, min(t_b+50,t_end))에 한정하며 H=50의 완전한 chunk를 우선 추출한다. 시작점 최대 50개라는 뜻이지 전체 target 행동이 50프레임 안에 끝난다는 뜻은 아니다. 시뮬레이션에서는 SimPT가 t_b를 표시하고 simulator state를 복원해 CuRobo로 전문가 교정을 수집한다. 실물의 복귀는 reverse action replay이며 물체 상태까지 정확히 되돌린다는 보장은 없다. 실패 중 p_teleop만 교정하고 나머지에서도 음성 데이터를 추출한다.\n\n양성·음성 pool과 세 조건\n초기 시연과 전문가 교정이 D+이며 실패 분기점 주변 행동이 D−이다. 실패 전 정상 prefix, 성공 자율 rollout, rollback 역방향 동작은 제외한다. 과제 문장 뒤에 Advantage: positive/negative를 붙이고 각 조건에서 독립적으로 0.3 확률로 indicator만 제거한다. 지시와 영상 및 proprioception은 유지한다. 따라서 I=∅는 모든 정보를 제거한 조건이 아니라 양·음성의 혼합 조건이다. 기본 simulation은 retained chunk를 균일 샘플링하고 음성 loss 가중치 1을 사용한다. 실물의 cup/block은 최소 20개 실제 frame이 있는 음성 segment를 허용하고 음성 batch 비중을 12%로 조정한다.\n\n공유 velocity model 후학습\n동일 π0.5가 관측, 지시, noisy action tensor x_t, flow time과 indicator로 목표 velocity를 회귀한다. 음성 label이 붙은 행동도 해당 조건에서는 정상적인 flow-matching MSE로 맞춘다. 음성에 음의 loss를 곱하거나 reward gradient를 역전시키지 않는다. Appendix B: simulation 50×32 action tensor, AdamW(0.9,0.95), ε=1e−8, weight decay 1e−10, batch128, gradient clipping1, EMA0.99, 1k warmup, peak lr 2.5e−5, final lr 2.5e−6, seed42. task별 4k–8k 기본 cap 및 100% 교정 시 최대14k, 실물8k. 실제 평가 checkpoint는 Table S5 참조.\n\n추론에서 차이 방향으로 유도\nEq.3의 v_cfg=v_r+β(v_+−v_r)=v_++(β−1)(v_+−v_r). r은 음성 또는 indicator-free reference이다. 동일 x_t, t, 관측과 지시로 두 branch를 계산한다. β=1이면 양성 단독이며 β=2에서는 v_cfg=2v_+−v_r이다. Appendix C: 정규화 행동 공간의 Gaussian noise에서 t=1→0으로 Euler 10회 적분하고 50-step chunk를 비정규화한다. simulation은 관절 delta를 절대 관절 목표로 변환한다. 실물은 3Hz로 chunk를 요청하고 30Hz 제어를 수행하며 최대 초기 4 step을 버린 후 buffer와 선형 보간한다.\n\n이론과 실제 성능의 간극\n§4.3, Appendix D에서 indicator-free 분포는 ρp_++(1−ρ)p_−이다. 이상적인 product policy는 p_+·(p_+/p_r)^(β−1)로 재가중되며 positive-source posterior가 실제 advantage와 단조 관계이고 support 및 정규화 조건이 성립할 때 개선을 논한다. Eq.10에서 v_∅=η_t v_++(1−η_t)v_−이므로 indicator-free guidance의 유효 scale은 1+(β−1)(1−η_t)이다. 실제 신경망의 선형 속도장 결합이 이상적 density ratio를 정확히 샘플링한다는 보장은 없다. Eq.11의 개선 상한과 Eq.12의 오차 증폭은 교정이 충분하거나 reference 추정이 나쁘면 guidance 이점이 작아지는 이유를 설명한다.",
+      "findings": "Table 1 — 교정 0%, RoboTwin — SFT 63.71% → CFG 71.21%\n7과제×200 동일 held-out scene, 892→997/1400. β=1 공동학습 70.00%. Hammer 14.0→60.5%가 개선의 대부분(93/105 성공 증가)을 설명한다. Hammer 제외 시 1.0%p, p=.48; 모든 과제에서 큰 개선이 증명된 것은 아니다.\n\nTable 1 — 교정 25% — HG 71.79%, RECAP 70.14%, CFG 78.14%\n동일 1,400 scene, CFG 1,094 성공; β=1은 75.57%. fixed β=2, 음성 reference. 같은 25% 교정에서도 나머지 실패의 국소 행동을 추가로 학습한다. 사후 oracle scale의 79.07%를 주 성과로 사용하지 않는다.\n\nTable 1 — 교정 100% — HG 87.29%, CFG 87.86%\n1222 vs 1230/1400, p=.643. β=1 CFG 81.64%로 HG보다 낮으며 β=2가 이를 만회한다. 전체 교정이 가능할 때 추가 branch가 반드시 효율적이지 않다.\n\nTable 2 — AgileX PiPER 실물 — HG 53.3%, RECAP 46.7%, CFG 66.7%\n과제별 초기 100시연·200실패·25교정(p=12.5%), 10 trials/task. Ethernet 4/10, cup 8/10, block 8/10으로 20/30. 평균 정규화 progress는 각각 69.3/62.0/77.6%로 binary success와 다르다. SFT Ethernet 미평가, cup/block 성공 행은 3/10 및 1/10. 캡션의 SFT 20/46% 표기가 행별 성공률과 다르므로 표의 성공 횟수와 별도 progress 행을 우선하며 전체 SFT 평균은 만들지 않는다.\n\nTable 3 — 음성 pool 크기 ablation — 0/25/100% neg: 71.79/75.29/78.14%\n교정 25% 고정, 200 scenes/task, 동일 normalization. Handover는 45실패에서 69.5%, 180실패에서 58.0%로 감소. 음성 데이터가 많을수록 항상 유리하다는 주장은 아니다.\n\nTable S10, S11 — 국소 window와 분기점 — Hammer 86.0→71.5% (전체 suffix)\n음성 비중 32.6% 일치. Place Can Basket은 정확한 t_b 82.5%, ±15 jitter 79.0%, ±30 74.5%, t_b 없이 전체 실패 72.5%. 짧은 Hammer에서는 분기점 제거 시 89.5%로 예외가 있으므로 multi-stage task와 구분한다.\n\n§5.2, Appendix F — bad-mode proxy — m=0.881 / 0.374 / 0.010\n교정 0/25/100%에서 pure-positive SFT/HG의 branch-point 행동 K=16개씩을 샘플링하여 실패 chunk와 교정 chunk 중 어느 쪽 L2 거리가 가까운지 센다. 직접 측정한 실패확률이 아니며 교정이 늘면 억제할 mode가 감소한다는 진단이다.\n\nAppendix E Table S4 — RECAP 라벨 감사 — 34.6–51.6% I=1 frames from failures\n실패 분기점 이후로 한정하면 17.6–39.8%. 25% 교정 single-round full-trajectory RECAP 재구현에서 관찰. 실패 궤적의 모든 행동이 나쁘다는 뜻은 아니며 원래 RECAP은 성공 자율 rollout도 사용한다.",
+      "limitations": "시뮬레이션은 단일 post-training seed42 및 7과제이며 paired McNemar 검정은 scene 수준의 불확실성을 평가할 뿐 재학습 seed 분산을 측정하지 않는다. 일부 방법별 학습 step과 RECAP normalization이 다르므로 계산량을 완전히 맞춘 비교가 아니다. RECAP 결과는 이 논문의 failure-focused 재구현에 한정된다. 0% 교정에도 표시 노동 및 실패 수집이 필요하다. 실물 평가는 3과제 각 10회, recoverable failure의 rollback과 일부 짧은 음성 segment 처리 및 sampling 조정에 의존한다. 실패 억제는 물리 안전 보장이 아니고 두 velocity 평가로 연산이 증가하지만 독립 latency 수치는 제공되지 않는다. 이론은 positive support와 라벨 posterior에 관한 가정에 의존하며 학습된 CFG의 무조건적 정책 개선 보장이 아니다. Figure 1 원본 PNG만 직접 확인했고 나머지 plot의 개별 원본은 검증하지 못해 수치·캡션 해설로 대신했다. PDF 별도 교차 대조 및 로봇 실험 재현은 하지 않았다.",
+      "questions": [
+        "교정 예산을 늘렸을 때 CFG의 추가 연산을 정당화할 수 있는가?",
+        "실패 분기점 표시가 자동화되면 real-world 노동량은 얼마나 줄어드는가?",
+        "bad-mode 거리 proxy가 실제 폐루프 실패 위험을 예측하는가?"
+      ]
+    },
+    "deep_dive": {
+      "lead": "행동 모방으로 학습한 로봇은 시연 분포를 벗어나면 작은 오차가 누적되어 실패한다. DAgger는 학습자가 방문한 상태에서 전문가 행동을 수집하지만 모든 실패에 사람 교정을 붙이면 비용이 크다. HG-DAgger는 교정된 행동을 활용하는 대신 실패 행동을 버린다. 반면 RECAP처럼 critic으로 전체 궤적의 advantage를 추정하는 방법은 실패가 많은 데이터에서 잘못된 양성 라벨을 만들 수 있다. CFG-DAgger의 문제 설정은 제한된 교정 예산에서 실패 행동을 직접 감독 신호로 활용하되, 실패 전의 정상 행동까지 무조건 나쁘다고 학습하지 않는 것이다. 새 foundation model이나 world model을 학습하는 연구는 아니다.\n\n두 팔로 블록을 건네는 상황에서 그리퍼가 제대로 잡히기 전에 반대쪽 손이 물러나면 블록이 떨어진다. 떨어지기 전까지의 접근 행동에는 좋은 부분도 있다. 실패 직전의 분기점을 표시하고 그 상태에서 시작한 국소 행동을 음성 사례로, 가능하다면 동일 상태로 복귀하여 전문가가 올바르게 잡는 교정을 양성 사례로 기록한다. 생성형 정책은 두 행동의 방향을 각각 예측한 뒤 양성 방향에서 음성 방향을 빼는 방식으로 실패 쪽의 확률을 줄이려 한다. Figure 1의 분기점, rollback, 조건 dropout 및 guidance 벡터가 이 직관을 구체화한다. 사람 교정이 0%인 실험에서도 실패 수집과 분기점 표시는 필요하다.",
+      "pipeline": [
+        {
+          "title": "초기 시연으로 SFT 정책 학습",
+          "detail": "사전학습 π0.5를 simulation에서 과제당 50개, 실물에서 100개 시연으로 후학습해 배포한다. RoboTwin은 3개 시점과 14차원 관절·그리퍼 표현을 쓰며 모델의 행동 텐서 폭은 32로 맞춘다. 실물은 20차원 end-effector action을 기록한다. 동일 초기 정책의 자율 실행 실패를 모아 비교군이 공유할 interaction pool을 만든다.",
+          "io": "expert demonstrations → SFT policy → rollout failures"
+        },
+        {
+          "title": "실패 분기점과 제한된 Rollback",
+          "detail": "§4.1 및 Appendix A에서 실패가 시작되기 직전의 t_b를 표시한다. 음성 시작점은 [t_b, min(t_b+50,t_end))에 한정하며 H=50의 완전한 chunk를 우선 추출한다. 시작점 최대 50개라는 뜻이지 전체 target 행동이 50프레임 안에 끝난다는 뜻은 아니다. 시뮬레이션에서는 SimPT가 t_b를 표시하고 simulator state를 복원해 CuRobo로 전문가 교정을 수집한다. 실물의 복귀는 reverse action replay이며 물체 상태까지 정확히 되돌린다는 보장은 없다. 실패 중 p_teleop만 교정하고 나머지에서도 음성 데이터를 추출한다.",
+          "io": "failure + branch mark → negative windows; optional expert correction"
+        },
+        {
+          "title": "양성·음성 pool과 세 조건",
+          "detail": "초기 시연과 전문가 교정이 D+이며 실패 분기점 주변 행동이 D−이다. 실패 전 정상 prefix, 성공 자율 rollout, rollback 역방향 동작은 제외한다. 과제 문장 뒤에 Advantage: positive/negative를 붙이고 각 조건에서 독립적으로 0.3 확률로 indicator만 제거한다. 지시와 영상 및 proprioception은 유지한다. 따라서 I=∅는 모든 정보를 제거한 조건이 아니라 양·음성의 혼합 조건이다. 기본 simulation은 retained chunk를 균일 샘플링하고 음성 loss 가중치 1을 사용한다. 실물의 cup/block은 최소 20개 실제 frame이 있는 음성 segment를 허용하고 음성 batch 비중을 12%로 조정한다.",
+          "io": "D+, D− → positive/negative/indicator-free conditions"
+        },
+        {
+          "title": "공유 velocity model 후학습",
+          "detail": "동일 π0.5가 관측, 지시, noisy action tensor x_t, flow time과 indicator로 목표 velocity를 회귀한다. 음성 label이 붙은 행동도 해당 조건에서는 정상적인 flow-matching MSE로 맞춘다. 음성에 음의 loss를 곱하거나 reward gradient를 역전시키지 않는다. Appendix B: simulation 50×32 action tensor, AdamW(0.9,0.95), ε=1e−8, weight decay 1e−10, batch128, gradient clipping1, EMA0.99, 1k warmup, peak lr 2.5e−5, final lr 2.5e−6, seed42. task별 4k–8k 기본 cap 및 100% 교정 시 최대14k, 실물8k. 실제 평가 checkpoint는 Table S5 참조.",
+          "io": "conditioned noisy action → shared velocity prediction → MSE"
+        },
+        {
+          "title": "추론에서 차이 방향으로 유도",
+          "detail": "Eq.3의 v_cfg=v_r+β(v_+−v_r)=v_++(β−1)(v_+−v_r). r은 음성 또는 indicator-free reference이다. 동일 x_t, t, 관측과 지시로 두 branch를 계산한다. β=1이면 양성 단독이며 β=2에서는 v_cfg=2v_+−v_r이다. Appendix C: 정규화 행동 공간의 Gaussian noise에서 t=1→0으로 Euler 10회 적분하고 50-step chunk를 비정규화한다. simulation은 관절 delta를 절대 관절 목표로 변환한다. 실물은 3Hz로 chunk를 요청하고 30Hz 제어를 수행하며 최대 초기 4 step을 버린 후 buffer와 선형 보간한다.",
+          "io": "shared noise → 10 guided Euler steps → action chunk → closed loop"
+        },
+        {
+          "title": "이론과 실제 성능의 간극",
+          "detail": "§4.3, Appendix D에서 indicator-free 분포는 ρp_++(1−ρ)p_−이다. 이상적인 product policy는 p_+·(p_+/p_r)^(β−1)로 재가중되며 positive-source posterior가 실제 advantage와 단조 관계이고 support 및 정규화 조건이 성립할 때 개선을 논한다. Eq.10에서 v_∅=η_t v_++(1−η_t)v_−이므로 indicator-free guidance의 유효 scale은 1+(β−1)(1−η_t)이다. 실제 신경망의 선형 속도장 결합이 이상적 density ratio를 정확히 샘플링한다는 보장은 없다. Eq.11의 개선 상한과 Eq.12의 오차 증폭은 교정이 충분하거나 reference 추정이 나쁘면 guidance 이점이 작아지는 이유를 설명한다.",
+          "io": "conditional density assumptions → ideal guidance; finite network → empirical test"
+        }
+      ],
+      "mechanisms": [
+        {
+          "title": "실패를 회귀 목표로 사용하는 이유",
+          "body": "양성 및 음성 조건이 서로 다른 행동 분포를 모델링한다. 음성 sample은 삭제 대상이 아니라 실패 방향을 추정하는 데이터다. 음성 loss에 음수를 곱하는 방식과 다르다.",
+          "watch": "Fig.1, §4.2, Appendix B"
+        },
+        {
+          "title": "혼합 reference의 유효 scale",
+          "body": "같은 β에서 indicator-free reference는 positive posterior가 큰 상태일수록 음성 방향에서 멀어지는 크기가 작다. 음성 reference의 직접 차이는 더 강할 수 있으나 신경망 reference의 오차도 확대한다.",
+          "watch": "Eq.10–12, Appendix D"
+        },
+        {
+          "title": "교정 예산과 음성 비중은 별개",
+          "body": "25% teleop은 실패 중 교정 수를 뜻하고 25% neg는 학습에 유지한 실패 subset을 뜻한다. 교정 비율과 실패 수집 및 표시 노동을 구분하지 않으면 비용을 잘못 평가한다.",
+          "watch": "Tables 1,3,S1"
+        }
+      ],
+      "evidence": [
+        {
+          "metric": "Table 1 — 교정 0%, RoboTwin",
+          "value": "SFT 63.71% → CFG 71.21%",
+          "context": "7과제×200 동일 held-out scene, 892→997/1400. β=1 공동학습 70.00%. Hammer 14.0→60.5%가 개선의 대부분(93/105 성공 증가)을 설명한다. Hammer 제외 시 1.0%p, p=.48; 모든 과제에서 큰 개선이 증명된 것은 아니다."
+        },
+        {
+          "metric": "Table 1 — 교정 25%",
+          "value": "HG 71.79%, RECAP 70.14%, CFG 78.14%",
+          "context": "동일 1,400 scene, CFG 1,094 성공; β=1은 75.57%. fixed β=2, 음성 reference. 같은 25% 교정에서도 나머지 실패의 국소 행동을 추가로 학습한다. 사후 oracle scale의 79.07%를 주 성과로 사용하지 않는다."
+        },
+        {
+          "metric": "Table 1 — 교정 100%",
+          "value": "HG 87.29%, CFG 87.86%",
+          "context": "1222 vs 1230/1400, p=.643. β=1 CFG 81.64%로 HG보다 낮으며 β=2가 이를 만회한다. 전체 교정이 가능할 때 추가 branch가 반드시 효율적이지 않다."
+        },
+        {
+          "metric": "Table 2 — AgileX PiPER 실물",
+          "value": "HG 53.3%, RECAP 46.7%, CFG 66.7%",
+          "context": "과제별 초기 100시연·200실패·25교정(p=12.5%), 10 trials/task. Ethernet 4/10, cup 8/10, block 8/10으로 20/30. 평균 정규화 progress는 각각 69.3/62.0/77.6%로 binary success와 다르다. SFT Ethernet 미평가, cup/block 성공 행은 3/10 및 1/10. 캡션의 SFT 20/46% 표기가 행별 성공률과 다르므로 표의 성공 횟수와 별도 progress 행을 우선하며 전체 SFT 평균은 만들지 않는다."
+        },
+        {
+          "metric": "Table 3 — 음성 pool 크기 ablation",
+          "value": "0/25/100% neg: 71.79/75.29/78.14%",
+          "context": "교정 25% 고정, 200 scenes/task, 동일 normalization. Handover는 45실패에서 69.5%, 180실패에서 58.0%로 감소. 음성 데이터가 많을수록 항상 유리하다는 주장은 아니다."
+        },
+        {
+          "metric": "Table S10, S11 — 국소 window와 분기점",
+          "value": "Hammer 86.0→71.5% (전체 suffix)",
+          "context": "음성 비중 32.6% 일치. Place Can Basket은 정확한 t_b 82.5%, ±15 jitter 79.0%, ±30 74.5%, t_b 없이 전체 실패 72.5%. 짧은 Hammer에서는 분기점 제거 시 89.5%로 예외가 있으므로 multi-stage task와 구분한다."
+        },
+        {
+          "metric": "§5.2, Appendix F — bad-mode proxy",
+          "value": "m=0.881 / 0.374 / 0.010",
+          "context": "교정 0/25/100%에서 pure-positive SFT/HG의 branch-point 행동 K=16개씩을 샘플링하여 실패 chunk와 교정 chunk 중 어느 쪽 L2 거리가 가까운지 센다. 직접 측정한 실패확률이 아니며 교정이 늘면 억제할 mode가 감소한다는 진단이다."
+        },
+        {
+          "metric": "Appendix E Table S4 — RECAP 라벨 감사",
+          "value": "34.6–51.6% I=1 frames from failures",
+          "context": "실패 분기점 이후로 한정하면 17.6–39.8%. 25% 교정 single-round full-trajectory RECAP 재구현에서 관찰. 실패 궤적의 모든 행동이 나쁘다는 뜻은 아니며 원래 RECAP은 성공 자율 rollout도 사용한다."
+        }
+      ],
+      "evidence_note": "공식 arXiv v1 HTML §3–5, Appendix A–G, Tables 1–4·S1–S11 및 Figure 1 실제 PNG 대조. Figure 1은 공식 URL 직접 인용. 별도 PDF 대조 없음. https://arxiv.org/html/2612.51021v1",
+      "comparison": "DreamOne은 target 영상 감독을 추가해 행동 일반화를 개선하는 방식이고 CFG-DAgger는 실제 학습자 실패에서 국소 음성 행동을 수집해 flow velocity를 조건화한다. 둘 다 추가 감독으로 정책을 후학습하지만 데이터 획득 비용 및 추론 계산 방식은 다르다.",
+      "reading_guide": [
+        "공식 arXiv v1 HTML §3–5, Appendix A–G, Tables 1–4·S1–S11 및 Figure 1 실제 PNG 대조. Figure 1은 공식 URL 직접 인용. 별도 PDF 대조 없음. https://arxiv.org/html/2612.51021v1",
+        "시뮬레이션은 단일 post-training seed42 및 7과제이며 paired McNemar 검정은 scene 수준의 불확실성을 평가할 뿐 재학습 seed 분산을 측정하지 않는다. 일부 방법별 학습 step과 RECAP normalization이 다르므로 계산량을 완전히 맞춘 비교가 아니다. RECAP 결과는 이 논문의 failure-focused 재구현에 한정된다. 0% 교정에도 표시 노동 및 실패 수집이 필요하다. 실물 평가는 3과제 각 10회, recoverable failure의 rollback과 일부 짧은 음성 segment 처리 및 sampling 조정에 의존한다. 실패 억제는 물리 안전 보장이 아니고 두 velocity 평가로 연산이 증가하지만 독립 latency 수치는 제공되지 않는다. 이론은 positive support와 라벨 posterior에 관한 가정에 의존하며 학습된 CFG의 무조건적 정책 개선 보장이 아니다. Figure 1 원본 PNG만 직접 확인했고 나머지 plot의 개별 원본은 검증하지 못해 수치·캡션 해설로 대신했다. PDF 별도 교차 대조 및 로봇 실험 재현은 하지 않았다.",
+        "Table 1의 0/25/100% teleop과 Table 3의 negative-pool 비율, Appendix E의 RECAP 비교 조건을 분리해서 읽는다."
+      ],
+      "replication": {
+        "hypothesis": "같은 전문가 교정 예산과 초기 정책에서 분기점 국소 음성 행동이 양성-only 후학습보다 실패를 줄이며, 음성 reference의 유도 강도와 이득은 교정 비율 및 reference 품질에 따라 달라진다.",
+        "setup": "RoboTwin 7 tasks, 50 demos/task, 동일 SFT rollout pool과 200 paired eval scenes/task부터 맞춘다. Table S1의 valid start frame 수와 S5의 checkpoint를 재현하고 3–5 training seeds를 추가한다. 50-step action horizon, 10 Euler steps, 0.3 indicator dropout을 고정한 뒤 0/25/100% 교정과 0/25/100% 음성 subset을 독립 요인으로 변경한다.",
+        "baselines": "SFT, HG-DAgger, 동일 수집 조건 RECAP, CFG β=1/1.5/2/2.5/3, 음성 및 indicator-free reference. 같은 정규화와 step budget의 통제군, 전체 suffix 및 t_b jitter/무표시, 무작위 negative label을 추가한다. 양성 샘플 수 및 중복을 기록한다.",
+        "metrics": "scene-paired success 및 McNemar, training seed별 분산, task macro average, 분기점 이후 실패율, progress와 binary success 분리, K=16 bad-mode proxy와 실제 실행 성공의 calibration, action generation latency, 사람 표시·교정 시간, total compute를 측정한다.",
+        "risks": "negative chunk에 정상 행동이 섞일 수 있고 positive dilution 및 공유 용량 부족이 생긴다. scale은 별도 validation에서 고르고 held-out test oracle 성과와 분리한다. 실물은 실패 상태 복귀의 정확도·안전 제한을 우선 검증한다."
+      },
+      "related": [
+        "2612.51192",
+        "2612.51037",
+        "2612.46047"
+      ]
+    }
   }
 }

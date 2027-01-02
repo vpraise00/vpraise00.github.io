@@ -2,6 +2,44 @@
   "last_checked": "2026-11-05T02:00:06Z",
   "papers": [
     {
+      "id": "2612.51021",
+      "slug": "2612.51021",
+      "title": "CFG-DAgger: Learning from Corrections, Steering Away from Mistakes",
+      "authors": [
+        "Xi Zhang",
+        "Caicheng Wang",
+        "Ziyuan Qin",
+        "Shuo Li",
+        "Zipeng Ye",
+        "Jie Hu"
+      ],
+      "published": "2026-12-31",
+      "updated": "2026-12-31",
+      "abstract": "실패 궤적 전체를 학습하거나 버리는 대신 실패가 시작된 국소 행동을 음성 조건으로 학습하고, 교정 시연의 양성 속도장과 음성 속도장의 차이로 flow-matching 정책의 행동을 유도한다. 적은 교정 예산에서 실패 자체를 활용하는 π0.5 후학습법이다.",
+      "arxiv_categories": [
+        "cs.RO"
+      ],
+      "source_url": "https://arxiv.org/abs/2612.51021",
+      "pdf_url": "https://arxiv.org/pdf/2612.51021v1",
+      "primary_category": "vla",
+      "categories": [
+        "vla",
+        "robotics"
+      ],
+      "tags": [
+        "DAgger",
+        "classifier-free guidance",
+        "flow matching",
+        "failure learning",
+        "robot post-training"
+      ],
+      "featured": true,
+      "curated": true,
+      "origin": "arxiv",
+      "reading_minutes": 19,
+      "summary_ko": "실패 궤적 전체를 학습하거나 버리는 대신 실패가 시작된 국소 행동을 음성 조건으로 학습하고, 교정 시연의 양성 속도장과 음성 속도장의 차이로 flow-matching 정책의 행동을 유도한다. 적은 교정 예산에서 실패 자체를 활용하는 π0.5 후학습법이다."
+    },
+    {
       "id": "2612.51192",
       "slug": "2612.51192",
       "title": "DreamOne: Video-Only Dreaming Enables Self-Improving Unified World-Action Models",

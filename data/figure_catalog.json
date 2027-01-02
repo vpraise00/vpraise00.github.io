@@ -3992,5 +3992,23 @@
         "verified_caption": "Figure 4 — 시뮬레이션 및 실물에서 직접 선택 영상이 없는 과제에도 전이되는 사례(원문 캡션 요약)."
       }
     ]
+  },
+  "2612.51021": {
+    "heading": "CFG-DAgger — 원문 Figure 해설",
+    "intro": "Zhang et al., arXiv:2612.51021v1. 원본 PNG URL 직접 인용 및 한국어 캡션 요약. 별도 복제 저장은 하지 않음.",
+    "figures": [
+      {
+        "number": 1,
+        "placement": "method",
+        "reading_title": "국소 실패 수집과 조건부 속도 유도",
+        "context": "상단 rollback의 실패 branch point 및 선택적 교정, 아래의 positive/negative pool과 indicator dropout, inference velocity geometry가 하나의 pipeline으로 표현된다.",
+        "steps": [
+          "실패 전 정상 구간과 실패 분기점 주변 음성 chunk를 구분한다.",
+          "일부 실패에만 전문가 교정을 붙여도 모든 실패에서 음성 window를 얻는다는 점을 확인한다.",
+          "v_r와 v_+의 차이 방향 및 β=1일 때 양성 속도 복원을 확인한다."
+        ],
+        "verified_caption": "Figure 1 — Rollback 실패 분기점, 국소 음성 데이터와 선택적 교정 수집, indicator dropout을 이용한 flow-matching 학습 및 classifier-free guidance 추론(원문 캡션 한국어 요약)."
+      }
+    ]
   }
 }

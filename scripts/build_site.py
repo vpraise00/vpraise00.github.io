@@ -146,6 +146,8 @@ def render_visual_figures(p: dict) -> dict[str, str]:
         # arbitrary remote URLs from metadata as executable/embedded markup.
         remote=str(record.get('remote_url') or '')
         author_remote=bool(
+          (pid == '2612.51021' and record.get('method') == 'arxiv_html_exact_figure' and remote in {'https://arxiv.org/html/2612.51021v1/cfg-dagger-overview.png'})
+          or
           (pid == '2612.51192' and record.get('method') == 'arxiv_html_exact_figure' and remote in {'https://arxiv.org/html/2612.51192v1/DreamOne_teaser_manuscript.png', 'https://arxiv.org/html/2612.51192v1/img_framework.png', 'https://arxiv.org/html/2612.51192v1/img_real_world_main.png', 'https://arxiv.org/html/2612.51192v1/img_baseline_dreaming_dreamone.png'})
           or
           (pid == '2612.51037' and record.get('method') == 'arxiv_html_exact_figure' and remote in {'https://arxiv.org/html/2612.51037v1/fig_overview.png', 'https://arxiv.org/html/2612.51037v1/fig_app_pertask.png'})
